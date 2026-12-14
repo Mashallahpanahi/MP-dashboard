@@ -8,7 +8,7 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 const SCORES_URL = `${API_URL}/student-scores`;
 
 /* ------------------------------------------------------------------ */
-/* Types                                                               */
+/* Types                                                              */
 /* ------------------------------------------------------------------ */
 
 export interface StudentScore {
@@ -24,7 +24,10 @@ export interface StudentScore {
   notes: string;
   createdAt: string;
   updatedAt: string;
-  // Enriched fields
+  // ✅ Enriched fields from backend
+  passingScore?: number | null;
+  result?: "Passed" | "Failed" | null;
+  // Enriched relations
   student?: any;
   book?: any;
   teacher?: any;
