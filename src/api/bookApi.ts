@@ -18,7 +18,7 @@ export interface Book {
   description: string;
   level: string;
   category: string;
-  author: string;
+  bookFee: string;
   publisher: string;
   isbn: string;
   bookPrice: number;
@@ -41,7 +41,7 @@ export interface CreateBookData {
   description?: string;
   level?: string;
   category?: string;
-  author?: string;
+  bookFee?: string;
   publisher?: string;
   isbn?: string;
   bookPrice?: number;

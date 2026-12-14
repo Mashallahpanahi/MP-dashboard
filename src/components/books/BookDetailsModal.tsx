@@ -115,13 +115,13 @@ const BookDetailsModal = ({
             </div>
           </div>
 
-          {/* Author & Publisher */}
+          {/* Book Fee & Publisher */}
           <div className="mt-4 bg-gray-50 rounded-lg p-4">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">
-              Author & Publisher
+              Book Fee 
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <InfoRow label="Author" value={book.author} />
+              <InfoRow label="Book Fee (af)" value={book.bookFee} />
               <InfoRow label="Publisher" value={book.publisher} />
             </div>
           </div>
