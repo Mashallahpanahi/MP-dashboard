@@ -861,7 +861,7 @@ const StudentEnrollmentModal = ({
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                       <div>
                         <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                          Fee ($) <span className="text-red-500">*</span>
+                          Fee (af) <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="number"
@@ -876,7 +876,7 @@ const StudentEnrollmentModal = ({
                       </div>
                       <div>
                         <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                          Discount ($)
+                          Discount (af)
                         </label>
                         <input
                           type="number"
