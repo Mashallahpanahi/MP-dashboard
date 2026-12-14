@@ -93,7 +93,7 @@ const SummaryCard = ({
     </div>
     <div className="min-w-0 flex-1">
       <p className="text-xs font-medium text-gray-500">{title}</p>
-      <p className="mt-1 truncate text-xl font-bold text-gray-900 sm:text-2xl">
+      <p className="mt-1 truncate text-xl font-semibold text-gray-900 sm:text-2xl">
         {value}
       </p>
     </div>

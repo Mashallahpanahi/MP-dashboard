@@ -91,10 +91,10 @@ const getScoreBadgeColor = (score: number | null): string => {
 // ============================================
 
 const formatCurrency = (value: string | number | undefined): string => {
-  if (value === undefined || value === null) return "$0.00";
+  if (value === undefined || value === null) return "af 0.00";
   const num = typeof value === "string" ? parseFloat(value) : value;
-  if (isNaN(num)) return "$0.00";
-  return `$${num.toFixed(2)}`;
+  if (isNaN(num)) return "af 0.00";
+  return `af ${num.toFixed(2)}`;
 };
 
 // ✅ Shamsi date — replaces the old toLocaleDateString version

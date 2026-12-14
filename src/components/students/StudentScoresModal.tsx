@@ -48,6 +48,22 @@ const StudentScoresModal = ({
     return Array.isArray(rawScores) ? rawScores : [];
   }, [rawScores]);
 
+  // ✅ Average total score (same formula as backend: sum / count-with-total)
+  const average = useMemo(() => {
+    const valid = scores
+      .map((s) => {
+        const v = s.totalScore;
+        if (v === null || v === undefined) return null;
+        const n = typeof v === "number" ? v : parseFloat(String(v));
+        return isNaN(n) ? null : n;
+      })
+      .filter((n): n is number => n !== null);
+
+    if (valid.length === 0) return null;
+    const sum = valid.reduce((acc, n) => acc + n, 0);
+    return Number((sum / valid.length).toFixed(2));
+  }, [scores]);
+
   const books: Book[] = Array.isArray(rawBooks) ? rawBooks : [];
   const teachers: Teacher[] = Array.isArray(rawTeachers) ? rawTeachers : [];
 
@@ -168,6 +184,18 @@ const StudentScoresModal = ({
     return "text-red-600 font-bold";
   };
 
+  // ✅ Result pill colors
+  const getResultColor = (result: string | null | undefined): string => {
+    switch (result) {
+      case "Passed":
+        return "bg-green-100 text-green-700";
+      case "Failed":
+        return "bg-red-100 text-red-700";
+      default:
+        return "bg-gray-100 text-gray-600";
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -184,6 +212,12 @@ const StudentScoresModal = ({
                 <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
                   {scores.length}
                 </span>
+                {/* ✅ Average badge */}
+                {average !== null && (
+                  <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                    Avg: {average.toFixed(2)}
+                  </span>
+                )}
               </div>
               <p className="mt-1 text-sm text-gray-500">
                 {studentName} - All score records
@@ -344,6 +378,10 @@ const StudentScoresModal = ({
                       <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                         Total
                       </th>
+                      {/* ✅ New Result column */}
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        Result
+                      </th>
                       <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                         Date
                       </th>
@@ -382,6 +420,16 @@ const StudentScoresModal = ({
                             )}`}
                           >
                             {formatNumber(score.totalScore)}
+                          </span>
+                        </td>
+                        {/* ✅ Result pill */}
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${getResultColor(
+                              score.result,
+                            )}`}
+                          >
+                            {score.result || "N/A"}
                           </span>
                         </td>
                         {/* ✅ Date — Shamsi */}

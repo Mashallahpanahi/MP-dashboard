@@ -41,7 +41,7 @@ const BookUpdateModal = ({
         description: book.description,
         level: book.level,
         category: book.category,
-        author: book.author,
+        bookFee: book.bookFee,
         publisher: book.publisher,
         isbn: book.isbn,
         bookPrice: book.bookPrice,
@@ -347,11 +347,11 @@ const BookUpdateModal = ({
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Author
+                  Book Fee (af)
                 </label>
                 <input
-                  name="author"
-                  value={formData.author || ""}
+                  name="bookFee"
+                  value={formData.bookFee || ""}
                   onChange={handleChange}
                   disabled={isLoading || isSubmitting}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
@@ -371,7 +371,7 @@ const BookUpdateModal = ({
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Price ($)
+                  Price (af)
                 </label>
                 <input
                   name="bookPrice"

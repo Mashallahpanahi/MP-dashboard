@@ -309,7 +309,7 @@ const BookFeeCard = () => {
             {/* Fee */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Fee ($) <span className="text-red-500">*</span>
+                Fee (af) <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -452,7 +452,7 @@ const BookFeeCard = () => {
                     </td>
                     <td className="px-4 py-3">
                       <span className="font-semibold text-gray-900">
-                        ${formatFee(fee.fee)}
+                        af {formatFee(fee.fee)}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600">

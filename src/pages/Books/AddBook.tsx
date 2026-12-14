@@ -38,7 +38,7 @@ const AddBook = () => {
     name: "",
     level: "",
     category: "",
-    author: "",
+    bookFee: "",
     bookPrice: 0,
     durationWeeks: 0,
     totalLessons: 0,
@@ -107,7 +107,7 @@ const AddBook = () => {
       "passingScore",
       "level",
       "category",
-      "author",
+      "bookFee",
       "bookPrice",
       "totalLessons",
       "isActive",
@@ -272,21 +272,38 @@ const AddBook = () => {
                   Score required to pass the book (Required)
                 </p>
               </div>
+
+              {/* Book Fee - moved into Required section */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Book Fee (af)
+                </label>
+                <input
+                  name="bookFee"
+                  value={formData.bookFee || ""}
+                  onChange={handleChange}
+                  placeholder="Book fee (optional)"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+
+              {/* More options button — beside Book Fee */}
+              {!showOptional && (
+                <div className="flex items-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowOptional(true)}
+                    className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                  >
+                    See Optional Information
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* ===== OPTIONAL TOGGLE ===== */}
-          {!showOptional ? (
-            <div className="mb-8 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setShowOptional(true)}
-                className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-              >
-                See Optional Information
-              </button>
-            </div>
-          ) : (
+          {/* ===== OPTIONAL FIELDS (revealed via toggle) ===== */}
+          {showOptional && (
             <>
               {/* ===== SEPARATOR LINE ===== */}
               <div className="relative mb-8">
@@ -355,20 +372,6 @@ const AddBook = () => {
                     <p className="mt-1 text-xs text-gray-500">
                       Type any value or select from dropdown
                     </p>
-                  </div>
-
-                  {/* Author - Optional */}
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-                      Author
-                    </label>
-                    <input
-                      name="author"
-                      value={formData.author || ""}
-                      onChange={handleChange}
-                      placeholder="Author name (optional)"
-                      className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    />
                   </div>
 
                   {/* Book Price - Optional */}
