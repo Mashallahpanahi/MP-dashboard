@@ -280,10 +280,10 @@ const StudentEditModal = ({
   };
 
   const formatCurrency = (value: any): string => {
-    if (value === null || value === undefined || value === "") return "$0.00";
+    if (value === null || value === undefined || value === "") return "af0.00";
     const num = typeof value === "number" ? value : parseFloat(value);
-    if (isNaN(num)) return "$0.00";
-    return `$${num.toFixed(2)}`;
+    if (isNaN(num)) return "af0.00";
+    return `af ${num.toFixed(2)}`;
   };
 
   const getStatusColor = (status: string) => {
@@ -763,7 +763,7 @@ const StudentEditModal = ({
 
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Fee ($)
+                                          Fee (af)
                                         </label>
                                         <input
                                           type="number"
@@ -796,7 +796,7 @@ const StudentEditModal = ({
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Discount ($)
+                                          Discount (af)
                                         </label>
                                         <input
                                           type="number"
