@@ -72,10 +72,10 @@ const getResultColor = (result: string) => {
 };
 
 const formatCurrency = (value: string | number | undefined): string => {
-  if (value === undefined || value === null) return "$0.00";
+  if (value === undefined || value === null) return "af 0.00";
   const num = typeof value === "string" ? parseFloat(value) : value;
-  if (isNaN(num)) return "$0.00";
-  return `$${num.toFixed(2)}`;
+  if (isNaN(num)) return "af 0.00";
+  return `af ${num.toFixed(2)}`;
 };
 
 // ✅ Shamsi date — replaces toLocaleDateString
@@ -124,7 +124,7 @@ const StudentEnrollmentModal = ({
     error: historyError,
   } = useEnrollmentHistory(
     student?.id ?? "",
-    viewMode === "history" && !!student?.id
+    viewMode === "history" && !!student?.id,
   );
 
   // ✅ Create hook
@@ -204,7 +204,7 @@ const StudentEnrollmentModal = ({
   const handleInputChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >
+    >,
   ) => {
     const { name, value, type } = e.target;
 
@@ -338,8 +338,7 @@ const StudentEnrollmentModal = ({
 
   // History display derivation
   const isInHistory = viewMode === "history";
-  const isHistoryInitialLoading =
-    isInHistory && !historyData && !historyError;
+  const isHistoryInitialLoading = isInHistory && !historyData && !historyError;
   const isHistoryLoadingForDisplay =
     isInHistory && (historyLoading || isHistoryInitialLoading);
   const displayHistory = isHistoryLoadingForDisplay
@@ -471,7 +470,7 @@ const StudentEnrollmentModal = ({
                             Total Amount
                           </p>
                           <p className="mt-1 text-xl font-bold text-blue-600">
-                            ${Number(summary.totalAmount).toFixed(2)}
+                            {formatCurrency(summary.totalAmount)}
                           </p>
                         </div>
                         <div className="rounded-lg border border-gray-200 bg-white p-3">
@@ -559,8 +558,7 @@ const StudentEnrollmentModal = ({
                                   )}
                                 </td>
                                 <td className="px-3 py-3 text-xs text-gray-700">
-                                  {record.teacherName}{" "}
-                                  {record.teacherLastName}
+                                  {record.teacherName} {record.teacherLastName}
                                 </td>
                                 <td className="px-3 py-3">
                                   <p className="text-xs text-gray-900">
@@ -585,7 +583,7 @@ const StudentEnrollmentModal = ({
                                 <td className="px-3 py-3">
                                   <span
                                     className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${getEnrollmentStatusColor(
-                                      record.enrollmentStatus
+                                      record.enrollmentStatus,
                                     )}`}
                                   >
                                     {record.enrollmentStatus}
@@ -594,7 +592,7 @@ const StudentEnrollmentModal = ({
                                 <td className="px-3 py-3">
                                   <span
                                     className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${getResultColor(
-                                      record.result
+                                      record.result,
                                     )}`}
                                   >
                                     {record.result}
@@ -612,7 +610,7 @@ const StudentEnrollmentModal = ({
                                 <td className="px-3 py-3">
                                   <span
                                     className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${getPaymentStatusColor(
-                                      record.paymentStatus
+                                      record.paymentStatus,
                                     )}`}
                                   >
                                     {record.paymentStatus}
@@ -639,8 +637,8 @@ const StudentEnrollmentModal = ({
                                   displayHistory.reduce(
                                     (sum, r) =>
                                       sum + (parseFloat(String(r.fee)) || 0),
-                                    0
-                                  )
+                                    0,
+                                  ),
                                 )}
                               </td>
                               <td className="px-3 py-3 text-right text-xs font-semibold text-orange-600">
@@ -650,8 +648,8 @@ const StudentEnrollmentModal = ({
                                     (sum, r) =>
                                       sum +
                                       (parseFloat(String(r.discount)) || 0),
-                                    0
-                                  )
+                                    0,
+                                  ),
                                 )}
                               </td>
                               <td className="px-3 py-3 text-right text-xs font-bold text-blue-700">
@@ -660,8 +658,8 @@ const StudentEnrollmentModal = ({
                                     (sum, r) =>
                                       sum +
                                       (parseFloat(String(r.finalFee)) || 0),
-                                    0
-                                  )
+                                    0,
+                                  ),
                                 )}
                               </td>
                               <td colSpan={2}></td>
@@ -906,8 +904,7 @@ const StudentEnrollmentModal = ({
                       {/* Payment Date — Shamsi picker */}
                       <div>
                         <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                          Payment Date{" "}
-                          <span className="text-red-500">*</span>
+                          Payment Date <span className="text-red-500">*</span>
                         </label>
                         <ShamsiDatePicker
                           value={formData.date || ""}

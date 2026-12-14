@@ -341,7 +341,7 @@ const MonthlyFeeCard = () => {
             {/* Fee */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Fee ($) <span className="text-red-500">*</span>
+                Fee (af) <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
