@@ -1,4 +1,5 @@
 // src/components/students/StudentEnrollmentModal.tsx
+//
 import { useState, useEffect } from "react";
 import {
   useCreateEnrollmentWithPayment,
@@ -219,6 +220,22 @@ const StudentEnrollmentModal = ({
             ? 0
             : parseFloat(value)
           : value,
+    }));
+  };
+
+  // ✅ NEW: When a book is selected, auto-fill the fee from book.bookFee.
+  //    The user can still edit the fee afterwards.
+  const handleBookChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const bookId = e.target.value;
+    const selectedBook = books.find((b) => b.id === bookId);
+    const bookFee = selectedBook?.bookFee
+      ? parseFloat(String(selectedBook.bookFee))
+      : 0;
+
+    setFormData((prev) => ({
+      ...prev,
+      bookId,
+      fee: isNaN(bookFee) ? 0 : bookFee,
     }));
   };
 
@@ -700,7 +717,7 @@ const StudentEnrollmentModal = ({
                         <select
                           name="bookId"
                           value={formData.bookId || ""}
-                          onChange={handleInputChange}
+                          onChange={handleBookChange}
                           required
                           className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         >
