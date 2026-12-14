@@ -108,6 +108,9 @@ const StudentEnrollmentModal = ({
 }: StudentEnrollmentModalProps) => {
   const [viewMode, setViewMode] = useState<"form" | "history">("form");
 
+  // ✅ NEW: toggles visibility of Status, Result, and Payment Status fields
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
   // ✅ Dropdown data hooks (auto-fetch on mount)
   const { data: teachersData, loading: teachersLoading } = useActiveTeachers();
   const { data: booksData, loading: booksLoading } = useActiveBooks();
@@ -186,6 +189,7 @@ const StudentEnrollmentModal = ({
       setSuccess("");
       setLocalError("");
       setViewMode("form");
+      setShowAdvanced(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, student]);
@@ -223,7 +227,7 @@ const StudentEnrollmentModal = ({
     }));
   };
 
-  // ✅ NEW: When a book is selected, auto-fill the fee from book.bookFee.
+  // ✅ When a book is selected, auto-fill the fee from book.bookFee.
   //    The user can still edit the fee afterwards.
   const handleBookChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const bookId = e.target.value;
@@ -261,6 +265,7 @@ const StudentEnrollmentModal = ({
     setLocalError("");
     setSuccess("");
     setViewMode("form");
+    setShowAdvanced(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -744,8 +749,7 @@ const StudentEnrollmentModal = ({
                           <option value="">Select class</option>
                           {classes.map((classItem) => (
                             <option key={classItem.id} value={classItem.id}>
-                              {classItem.className} -{" "}
-                              {classItem.block || "No block"}
+                              {classItem.className} - {classItem.block || ""}
                             </option>
                           ))}
                         </select>
@@ -771,39 +775,44 @@ const StudentEnrollmentModal = ({
                         </select>
                       </div>
 
-                      <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                          Status
-                        </label>
-                        <select
-                          name="status"
-                          value={formData.status || "Studying"}
-                          onChange={handleInputChange}
-                          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                        >
-                          <option value="Studying">Studying</option>
-                          <option value="Pending">Pending</option>
-                          <option value="Completed">Completed</option>
-                          <option value="Dropped">Dropped</option>
-                        </select>
-                      </div>
+                      {/* ✅ Hidden by default — revealed via "Show More" */}
+                      {showAdvanced && (
+                        <>
+                          <div>
+                            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                              Status
+                            </label>
+                            <select
+                              name="status"
+                              value={formData.status || "Studying"}
+                              onChange={handleInputChange}
+                              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            >
+                              <option value="Studying">Studying</option>
+                              <option value="Pending">Pending</option>
+                              <option value="Completed">Completed</option>
+                              <option value="Dropped">Dropped</option>
+                            </select>
+                          </div>
 
-                      <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                          Result
-                        </label>
-                        <select
-                          name="result"
-                          value={formData.result || "In Progress"}
-                          onChange={handleInputChange}
-                          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                        >
-                          <option value="In Progress">In Progress</option>
-                          <option value="Passed">Passed</option>
-                          <option value="Failed">Failed</option>
-                          <option value="Pending">Pending</option>
-                        </select>
-                      </div>
+                          <div>
+                            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                              Result
+                            </label>
+                            <select
+                              name="result"
+                              value={formData.result || "In Progress"}
+                              onChange={handleInputChange}
+                              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            >
+                              <option value="In Progress">In Progress</option>
+                              <option value="Passed">Passed</option>
+                              <option value="Failed">Failed</option>
+                              <option value="Pending">Pending</option>
+                            </select>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -851,9 +860,10 @@ const StudentEnrollmentModal = ({
                       </div>
                       <div>
                         <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                          Time
+                          Time <span className="text-red-500">*</span>
                         </label>
                         <input
+                          required
                           type="text"
                           name="time"
                           value={formData.time || ""}
@@ -938,27 +948,62 @@ const StudentEnrollmentModal = ({
                         </p>
                       </div>
 
-                      <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                          Payment Status
-                        </label>
-                        <select
-                          name="paymentStatus"
-                          value={formData.paymentStatus || "Paid"}
-                          onChange={handleInputChange}
-                          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                        >
-                          <option value="Paid">Paid</option>
-                          <option value="Pending">Pending</option>
-                          <option value="Partial">Partial</option>
-                          <option value="Unpaid">Unpaid</option>
-                          <option value="Overdue">Overdue</option>
-                        </select>
-                        <p className="mt-1 text-xs text-blue-600">
-                          ✅ Default: Paid
-                        </p>
-                      </div>
+                      {/* ✅ Hidden by default — revealed via "Show More" */}
+                      {showAdvanced && (
+                        <div>
+                          <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                            Payment Status
+                          </label>
+                          <select
+                            name="paymentStatus"
+                            value={formData.paymentStatus || "Paid"}
+                            onChange={handleInputChange}
+                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                          >
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Partial">Partial</option>
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Overdue">Overdue</option>
+                          </select>
+                          <p className="mt-1 text-xs text-blue-600">
+                            ✅ Default: Paid
+                          </p>
+                        </div>
+                      )}
                     </div>
+                  </div>
+
+                  {/* ✅ Show More / Show Less toggle */}
+                  <div className="mb-4">
+                    <button
+                      type="button"
+                      onClick={() => setShowAdvanced((prev) => !prev)}
+                      className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    >
+                      <svg
+                        className={`h-4 w-4 transition-transform ${
+                          showAdvanced ? "rotate-180" : ""
+                        }`}
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 9l-7 7-7-7"
+                        />
+                      </svg>
+                      <span>{showAdvanced ? "Show Less" : "Show More"}</span>
+                    </button>
+                    {!showAdvanced && (
+                      <p className="mt-1.5 text-xs text-gray-400">
+                        Status, Result, and Payment Status use their defaults
+                        (Studying, In Progress, Paid).
+                      </p>
+                    )}
                   </div>
 
                   {/* Messages */}
