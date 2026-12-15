@@ -311,7 +311,7 @@ const EnrollmentHistoryModal = ({
                       Total Amount
                     </p>
                     <p className="mt-1 text-xl font-bold text-blue-700">
-                      ${Number(summary.totalAmount).toFixed(2)}
+                      af {Number(summary.totalAmount).toFixed(2)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-green-200 bg-gradient-to-br from-green-50 to-white p-3 shadow-sm">
