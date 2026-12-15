@@ -107,6 +107,14 @@ const formatDate = (dateStr: string | undefined): string => {
   }
 };
 
+// ✅ Period of pay — "1 mo", "3 mo", "—" for empty/0
+const formatPeriod = (value: string | number | null | undefined): string => {
+  if (value === null || value === undefined) return "—";
+  const num = typeof value === "string" ? parseFloat(value) : value;
+  if (isNaN(num) || num <= 0) return "—";
+  return `${num} month`;
+};
+
 const parseScore = (
   value: string | number | null | undefined,
 ): number | null => {
@@ -351,7 +359,7 @@ const EnrollmentHistoryModal = ({
               {/* HISTORY TABLE */}
               <div className="overflow-hidden rounded-xl border border-gray-200 shadow-sm">
                 <div className="max-h-[58vh] overflow-auto">
-                  <table className="w-full min-w-[1600px] border-collapse">
+                  <table className="w-full min-w-[1650px] border-collapse">
                     <thead className="sticky top-0 z-20">
                       <tr className="bg-gradient-to-r from-slate-800 to-slate-700 text-white">
                         <th
@@ -366,8 +374,9 @@ const EnrollmentHistoryModal = ({
                         >
                           💰 Financial
                         </th>
+                        {/* ✅ Payment group: 2 → 3 columns (added Period) */}
                         <th
-                          colSpan={2}
+                          colSpan={3}
                           className="border-r border-slate-600 px-4 py-2 text-left text-[10px] font-bold uppercase tracking-widest"
                         >
                           💳 Payment
@@ -416,6 +425,10 @@ const EnrollmentHistoryModal = ({
                         </th>
                         <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
                           Pay Date
+                        </th>
+                        {/* ✅ NEW column header */}
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          Period
                         </th>
                         <th className="border-b border-r border-slate-200 bg-indigo-50/60 px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-indigo-700">
                           Midterm
@@ -518,6 +531,10 @@ const EnrollmentHistoryModal = ({
                             <td className="border-r border-gray-100 px-4 py-3 text-xs text-gray-700">
                               {formatDate(record.paymentDate)}
                             </td>
+                            {/* ✅ NEW body cell — Period of pay */}
+                            <td className="border-r border-gray-100 px-4 py-3 text-xs font-medium tabular-nums text-gray-700">
+                              {formatPeriod(record.period_of_pay)}
+                            </td>
 
                             <td className="border-r border-gray-100 bg-indigo-50/20 px-4 py-3 text-right text-xs tabular-nums">
                               {hasScore ? (
@@ -564,6 +581,8 @@ const EnrollmentHistoryModal = ({
                       })}
                     </tbody>
 
+                    {/* ✅ Fixed tfoot colspans:
+                        7 (Course) + 1 + 1 + 1 (Financial) + 3 (Payment) + 4 (Score) = 17 */}
                     <tfoot className="sticky bottom-0 z-10">
                       <tr className="border-t-2 border-slate-300 bg-gradient-to-r from-slate-100 to-slate-50">
                         <td
@@ -600,7 +619,8 @@ const EnrollmentHistoryModal = ({
                             ),
                           )}
                         </td>
-                        <td colSpan={5} className="text-center">
+                        <td colSpan={3} className="px-4 py-3"></td>
+                        <td colSpan={4} className="px-4 py-3 text-center">
                           {summary?.averageTotalScore !== undefined &&
                             summary?.averageTotalScore !== null && (
                               <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">
