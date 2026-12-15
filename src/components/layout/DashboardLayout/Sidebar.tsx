@@ -1,7 +1,7 @@
 // src/components/layout/Sidebar/Sidebar.tsx
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useLanguageStore } from "@store/languageStore";
 import {
   FaHome,
@@ -29,6 +29,7 @@ import { TbDatabaseHeart } from "react-icons/tb";
 import MyInfoModal from "@/components/my-infromation/MyInfoModal";
 
 const Sidebar = () => {
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const { language } = useLanguageStore();
   const location = useLocation();
@@ -63,6 +64,7 @@ const Sidebar = () => {
       label: "sidebar.books",
       icon: <FaBook />,
       menuId: "books",
+      defaultPath: "/books/add",
       subItems: [
         { path: "/books/add", label: "sidebar.addBook", icon: <FaUserPlus /> },
         {
@@ -76,6 +78,7 @@ const Sidebar = () => {
       label: "sidebar.teachers",
       icon: <FaUsers />,
       menuId: "teachers",
+      defaultPath: "/teachers/all",
       subItems: [
         {
           path: "/teachers/register",
@@ -93,6 +96,7 @@ const Sidebar = () => {
       label: "sidebar.classes",
       icon: <FaChalkboardTeacher />,
       menuId: "classes",
+      defaultPath: "/classes/all",
       subItems: [
         {
           path: "/classes/add",
@@ -111,6 +115,7 @@ const Sidebar = () => {
       label: "sidebar.students",
       icon: <FaUserGraduate />,
       menuId: "students",
+      defaultPath: "/students/all",
       subItems: [
         {
           path: "/students/register",
@@ -139,6 +144,7 @@ const Sidebar = () => {
     {
       label: "sidebar.payment",
       icon: <FaMoneyBillWave />,
+      defaultPath: "/payment/expenses",
       menuId: "payment",
       subItems: [
         {
@@ -243,14 +249,21 @@ const Sidebar = () => {
               }
 
               const isActive = isSubItemActive(
-                item.subItems.map((sub) => sub.path)
+                item.subItems.map((sub) => sub.path),
               );
               const isExpanded = expandedMenu === item.menuId;
 
               return (
                 <li key={item.menuId}>
                   <button
-                    onClick={() => toggleMenu(item.menuId!)}
+                    onClick={() => {
+                      if (isCollapsed) {
+                        navigate(item.defaultPath ?? item.subItems[0].path);
+                      } else {
+                        toggleMenu(item.menuId!);
+                      }
+                    }}
+                    title={isCollapsed ? t(item.label) : undefined}
                     className={`w-full flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 ${
                       isActive
                         ? "bg-blue-700/70 text-white shadow-md"
