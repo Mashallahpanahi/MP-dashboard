@@ -1,110 +1,104 @@
 // src/components/settings/BookFeeCard.tsx
-import { useState, useEffect } from "react";
-import {
-  useBookFees,
-  useCreateBookFee,
-  useUpdateBookFee,
-  useDeleteBookFee,
-  useUpdateBookFeeStatus,
-  type BookFee,
-  type CreateBookFeeData,
-} from "@/api/bookFeeApi";
-import { useBooks, type Book } from "@/api/bookApi";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useActiveBooks, useUpdateBook, type Book } from "@/api/bookApi";
 
-const BookFeeCard = () => {
-  // ✅ List hooks (replace getBookFees + getBooks + local loading/error)
+interface BookFeeCardProps {
+  /**
+   * The currently selected payment method.
+   * When it is not "per_book", this card shows a friendly notice
+   * instead of the books table.
+   */
+  paymentMethod?: string;
+  /**
+   * Route to the "Add Book" page.
+   * Must be the ROUTE path defined in your <Route path="..."> config
+   * (NOT a file path). Adjust if your route differs, e.g. "/books/add-book".
+   */
+  addBookPath?: string;
+}
+
+const BookFeeCard = ({
+  paymentMethod,
+  addBookPath = "/books/add",
+}: BookFeeCardProps) => {
+  const navigate = useNavigate();
+
+  // ---------- data ----------
   const {
-    data: feesData,
-    loading: loadingFees,
+    data: booksData,
+    loading,
     error: fetchError,
-    refetch: refetchFees,
-  } = useBookFees();
+    refetch,
+  } = useActiveBooks();
 
-  const { data: booksData, loading: loadingBooks } = useBooks();
+  const { update: updateBook, loading: saving } = useUpdateBook();
 
-  // ✅ Mutation hooks
-  const { create: createBookFee, loading: creating } = useCreateBookFee();
-  const { update: updateBookFee, loading: updating } = useUpdateBookFee();
-  const { remove: deleteBookFee } = useDeleteBookFee();
-  const { updateStatus } = useUpdateBookFeeStatus();
-
-  const saving = creating || updating;
-
-  // ✅ Derived lists
-  const bookFees: BookFee[] = Array.isArray(feesData) ? feesData : [];
   const books: Book[] = Array.isArray(booksData) ? booksData : [];
 
-  const loading = loadingFees || loadingBooks;
-
-  // Local error/success (fetchError surfaces through `error`)
+  // ---------- local UI state ----------
   const [localError, setLocalError] = useState("");
   const [success, setSuccess] = useState("");
   const error = localError || fetchError || "";
 
-  const [showAddForm, setShowAddForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [showEditForm, setShowEditForm] = useState(false);
 
-  // Form state
-  const [formData, setFormData] = useState<Partial<CreateBookFeeData>>({
-    bookId: "",
-    fee: 0,
-    description: "",
-    isActive: true,
+  const [formData, setFormData] = useState<{
+    id: string;
+    name: string;
+    bookFee: number;
+    durationWeeks: number;
+  }>({
+    id: "",
+    name: "",
+    bookFee: 0,
+    durationWeeks: 0,
   });
 
-  // Helper function to safely format fee
+  // ---------- helpers ----------
   const formatFee = (fee: any): string => {
-    if (fee === undefined || fee === null || fee === "") {
-      return "0.00";
-    }
+    if (fee === undefined || fee === null || fee === "") return "0.00";
     const numFee = typeof fee === "string" ? parseFloat(fee) : fee;
-    if (isNaN(numFee)) {
-      return "0.00";
-    }
+    if (isNaN(numFee)) return "0.00";
     return numFee.toFixed(2);
   };
 
-  // Reset local error on mount
-  useEffect(() => {
-    setLocalError("");
-  }, []);
-
-  const handleInputChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
-  ) => {
-    const { name, value, type } = e.target;
-
-    if (type === "checkbox") {
-      const checked = (e.target as HTMLInputElement).checked;
-      setFormData((prev) => ({ ...prev, [name]: checked }));
-    } else if (type === "number") {
-      setFormData((prev) => ({
-        ...prev,
-        [name]: value === "" ? 0 : Number(value),
-      }));
-    } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
-    }
+  const formatDuration = (weeks: any): string => {
+    const n = Number(weeks);
+    if (isNaN(n) || n <= 0) return "—";
+    return `${n} week${n === 1 ? "" : "s"}`;
   };
 
-  // Get books that don't have a fee yet
-  const getAvailableBooks = () => {
-    const existingBookIds = bookFees.map((fee) => fee.bookId);
-    return books.filter((book) => !existingBookIds.includes(book.id));
+  // ✅ Safe navigation helper (route path, not file path)
+  const goToAddBook = () => {
+    // Log to help you debug if it still doesn't work
+    console.log("[BookFeeCard] navigating to:", addBookPath);
+    navigate(addBookPath);
+  };
+
+  // ---------- handlers ----------
+  const handleEdit = (book: Book) => {
+    setEditingId(book.id);
+    setFormData({
+      id: book.id,
+      name: book.name,
+      bookFee:
+        typeof book.bookFee === "string"
+          ? parseFloat(book.bookFee)
+          : book.bookFee,
+      durationWeeks: book.durationWeeks || 0,
+    });
+    setShowEditForm(true);
+    setLocalError("");
+    setSuccess("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!editingId) return;
 
-    // Validate required fields
-    if (!formData.bookId) {
-      setLocalError("Please select a book");
-      return;
-    }
-
-    if (!formData.fee || formData.fee <= 0) {
+    if (!formData.bookFee || formData.bookFee <= 0) {
       setLocalError("Fee must be greater than 0");
       return;
     }
@@ -112,105 +106,35 @@ const BookFeeCard = () => {
     setLocalError("");
     setSuccess("");
 
-    // Prepare the data to send to backend
-    const submitData: CreateBookFeeData = {
-      bookId: formData.bookId,
-      fee: Number(formData.fee),
-      description: formData.description || "",
-      isActive: formData.isActive !== undefined ? formData.isActive : true,
-    };
+    const ok = await updateBook(editingId, {
+      bookFee: String(formData.bookFee),
+      durationWeeks: Number(formData.durationWeeks),
+    });
 
-    console.log("Submitting data:", submitData);
-
-    // ✅ Branch on editingId — same as before, but call the right hook
-    if (editingId) {
-      const ok = await updateBookFee(editingId, submitData);
-      if (!ok) {
-        setLocalError("Failed to save book fee");
-        return;
-      }
-      setSuccess("Book fee updated successfully!");
-    } else {
-      const ok = await createBookFee(submitData);
-      if (!ok) {
-        setLocalError("Failed to save book fee");
-        return;
-      }
-      setSuccess("Book fee created successfully!");
+    if (!ok) {
+      setLocalError("Failed to update book fee");
+      return;
     }
 
+    setSuccess("Book fee updated successfully!");
     setTimeout(() => {
-      setShowAddForm(false);
+      setShowEditForm(false);
       setEditingId(null);
-      setFormData({ bookId: "", fee: 0, description: "", isActive: true });
-      refetchFees();
+      setFormData({ id: "", name: "", bookFee: 0, durationWeeks: 0 });
+      refetch();
       setSuccess("");
     }, 1500);
   };
 
-  const handleEdit = (fee: BookFee) => {
-    setEditingId(fee.id);
-    setFormData({
-      bookId: fee.bookId,
-      fee: typeof fee.fee === "string" ? parseFloat(fee.fee) : fee.fee,
-      description: fee.description || "",
-      isActive: fee.isActive,
-    });
-    setShowAddForm(true);
-    setLocalError("");
-    setSuccess("");
-  };
-
-  const handleToggleStatus = async (fee: BookFee) => {
-    const newStatus = !fee.isActive;
-    const action = newStatus ? "activate" : "deactivate";
-
-    if (
-      !confirm(
-        `Are you sure you want to ${action} the fee for "${fee.book?.name || "this book"}"?`,
-      )
-    ) {
-      return;
-    }
-
-    // ✅ Signature change: updateStatus(id, boolean) — no object wrapper
-    const ok = await updateStatus(fee.id, newStatus);
-
-    if (!ok) {
-      setLocalError("Failed to update book fee status");
-      return;
-    }
-
-    setSuccess(`Book fee ${action}d successfully!`);
-    refetchFees();
-    setTimeout(() => setSuccess(""), 3000);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this book fee?")) return;
-
-    const ok = await deleteBookFee(id);
-
-    if (!ok) {
-      setLocalError("Failed to delete book fee");
-      return;
-    }
-
-    setSuccess("Book fee deleted successfully!");
-    refetchFees();
-    setTimeout(() => setSuccess(""), 3000);
-  };
-
   const handleCancel = () => {
-    setShowAddForm(false);
+    setShowEditForm(false);
     setEditingId(null);
-    setFormData({ bookId: "", fee: 0, description: "", isActive: true });
+    setFormData({ id: "", name: "", bookFee: 0, durationWeeks: 0 });
     setLocalError("");
     setSuccess("");
   };
 
-  const availableBooks = getAvailableBooks();
-
+  // ---------- loading ----------
   if (loading) {
     return (
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -224,85 +148,126 @@ const BookFeeCard = () => {
     );
   }
 
-  const feesList = Array.isArray(bookFees) ? bookFees : [];
+  // ---------- gate: only "per_book" payment method ----------
+  if (paymentMethod && paymentMethod !== "per_book") {
+    return (
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="mb-4">
+          <h3 className="text-lg font-semibold text-gray-900">Book Fees</h3>
+          <p className="mt-1 text-sm text-gray-500">
+            Per-book fees are only applied when the payment method is set to{" "}
+            <span className="font-medium text-gray-700">"Per Book"</span>.
+          </p>
+        </div>
 
+        <div className="flex items-start gap-4 rounded-lg border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 p-5">
+          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
+            <svg
+              className="h-5 w-5 text-blue-600"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
+          <div className="flex-1">
+            <h4 className="text-sm font-semibold text-blue-900">
+              Book fees are currently disabled
+            </h4>
+            <p className="mt-1 text-sm text-blue-700">
+              To manage and apply per-book fees, switch your payment method to{" "}
+              <span className="font-semibold">"Per Book"</span> in the payment
+              settings above.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- main render ----------
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
       {/* Header */}
-      <div className="mb-4 flex items-start justify-between">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h3 className="text-lg font-semibold text-gray-900">Book Fees</h3>
           <p className="mt-1 text-sm text-gray-500">
-            Configure base fees for each book (one fee per book)
+            Each book has its own fee and duration, configured when the book is
+            created.
           </p>
         </div>
-        {!showAddForm && (
-          <button
-            onClick={() => setShowAddForm(true)}
-            disabled={availableBooks.length === 0}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition ${
-              availableBooks.length === 0
-                ? "cursor-not-allowed bg-gray-400"
-                : "bg-blue-600 hover:bg-blue-700"
-            }`}
-            title={
-              availableBooks.length === 0
-                ? "All books already have fees"
-                : "Add a new book fee"
-            }
+
+        {/* Styled Add Book button */}
+        <button
+          type="button"
+          onClick={goToAddBook}
+          className="group inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        >
+          <svg
+            className="h-4 w-4 transition-transform group-hover:rotate-90"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            Add Book Fee
-            {availableBooks.length === 0 && " (All books have fees)"}
-          </button>
-        )}
+            <path
+              fillRule="evenodd"
+              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+              clipRule="evenodd"
+            />
+          </svg>
+          Add Book
+        </button>
       </div>
 
-      {/* Success Message */}
+      {/* Success */}
       {success && (
         <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3">
           <p className="text-sm font-medium text-green-700">{success}</p>
         </div>
       )}
 
-      {/* Error Message */}
+      {/* Error */}
       {error && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
           <p className="text-sm font-medium text-red-700">{error}</p>
         </div>
       )}
 
-      {/* Add/Edit Form */}
-      {showAddForm && (
+      {/* Edit form */}
+      {showEditForm && editingId && (
         <form
           onSubmit={handleSubmit}
           className="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4"
         >
+          <div className="mb-3 flex items-center justify-between">
+            <h4 className="text-sm font-semibold text-gray-900">
+              Edit Book Fee
+            </h4>
+            <span className="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+              Editing
+            </span>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {/* Book Selection */}
+            {/* Book (read-only) */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Book <span className="text-red-500">*</span>
+                Book
               </label>
-              <select
-                name="bookId"
-                value={formData.bookId || ""}
-                onChange={handleInputChange}
-                required
-                disabled={saving}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <option value="">Select a book</option>
-                {(editingId ? books : availableBooks).map((book) => (
-                  <option key={book.id} value={book.id}>
-                    {book.name} (Level: {book.level}){" "}
-                    {book.code ? `[${book.code}]` : ""}
-                  </option>
-                ))}
-              </select>
+              <input
+                type="text"
+                value={formData.name || "Unknown Book"}
+                disabled
+                className="w-full rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-600"
+              />
               <p className="mt-1 text-xs text-gray-500">
-                {editingId
-                  ? "Current book for this fee"
-                  : "Select the book for this fee"}
+                The book cannot be changed for an existing fee
               </p>
             </div>
 
@@ -313,68 +278,58 @@ const BookFeeCard = () => {
               </label>
               <input
                 type="number"
-                name="fee"
-                value={formData.fee || ""}
-                onChange={handleInputChange}
+                name="bookFee"
+                value={formData.bookFee || ""}
+                onChange={(e) =>
+                  setFormData((p) => ({
+                    ...p,
+                    bookFee: e.target.value === "" ? 0 : Number(e.target.value),
+                  }))
+                }
                 placeholder="Enter fee amount"
                 min="0"
                 step="0.01"
                 required
                 disabled={saving}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               />
-              <p className="mt-1 text-xs text-gray-500">
-                Enter the base fee for this book
-              </p>
             </div>
 
-            {/* Description */}
+            {/* Duration */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Description
+                Duration (weeks)
               </label>
               <input
-                type="text"
-                name="description"
-                value={formData.description || ""}
-                onChange={handleInputChange}
-                placeholder="Optional description"
+                type="number"
+                name="durationWeeks"
+                value={formData.durationWeeks || ""}
+                onChange={(e) =>
+                  setFormData((p) => ({
+                    ...p,
+                    durationWeeks:
+                      e.target.value === "" ? 0 : Number(e.target.value),
+                  }))
+                }
+                placeholder="Enter duration in weeks"
+                min="0"
+                step="1"
                 disabled={saving}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               />
               <p className="mt-1 text-xs text-gray-500">
-                Optional description for this fee
+                How long the book (and its fee) applies
               </p>
-            </div>
-
-            {/* Active Status */}
-            <div className="md:col-span-2">
-              <label className="flex cursor-pointer items-center gap-3">
-                <input
-                  type="checkbox"
-                  name="isActive"
-                  checked={
-                    formData.isActive !== undefined ? formData.isActive : true
-                  }
-                  onChange={handleInputChange}
-                  disabled={saving}
-                  className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span className="text-sm font-medium text-gray-700">
-                  Active
-                </span>
-              </label>
             </div>
           </div>
 
-          {/* Form Actions */}
           <div className="mt-4 flex gap-3 border-t border-gray-200 pt-4">
             <button
               type="submit"
               disabled={saving}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {saving ? "Saving..." : editingId ? "Update" : "Create"}
+              {saving ? "Saving..." : "Update"}
             </button>
             <button
               type="button"
@@ -388,15 +343,49 @@ const BookFeeCard = () => {
         </form>
       )}
 
-      {/* Book Fees Table */}
-      {feesList.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-8 text-center">
-          <p className="text-sm text-gray-500">No book fees configured yet.</p>
-          <p className="mt-1 text-xs text-gray-400">
-            {availableBooks.length > 0
-              ? `Click "Add Book Fee" to configure fees for ${availableBooks.length} book(s).`
-              : "All books already have fees configured."}
+      {/* Books table */}
+      {books.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
+            <svg
+              className="h-6 w-6 text-gray-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"
+              />
+            </svg>
+          </div>
+          <p className="text-sm font-medium text-gray-700">
+            No active books yet
           </p>
+          <p className="mt-1 text-xs text-gray-500">
+            Book fees appear here automatically once active books exist.
+          </p>
+          <button
+            type="button"
+            onClick={goToAddBook}
+            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                clipRule="evenodd"
+              />
+            </svg>
+            Add your first book
+          </button>
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-gray-200">
@@ -408,13 +397,13 @@ const BookFeeCard = () => {
                     Book
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Level
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Level Order
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Fee
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Duration
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Description
@@ -428,38 +417,34 @@ const BookFeeCard = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {feesList.map((fee) => (
-                  <tr key={fee.id} className="hover:bg-gray-50">
+                {books.map((book) => (
+                  <tr key={book.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3">
                       <div>
-                        <p className="font-medium text-gray-900">
-                          {fee.book?.name || "Unknown Book"}
-                        </p>
+                        <p className="font-medium text-gray-900">{book.name}</p>
                         <p className="text-xs text-gray-500">
-                          {fee.book?.code || "No code"}
+                          {book.code || "No code"}
                         </p>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700">
-                        {fee.book?.level || "N/A"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-gray-900">
-                        {fee.book?.levelOrder ?? "N/A"}
+                      <span className="inline-flex min-w-[2rem] items-center justify-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                        {book.levelOrder ?? "—"}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <span className="font-semibold text-gray-900">
-                        af {formatFee(fee.fee)}
+                        af {formatFee(book.bookFee)}
                       </span>
                     </td>
+                    <td className="px-4 py-3 text-sm text-gray-700">
+                      {formatDuration(book.durationWeeks)}
+                    </td>
                     <td className="px-4 py-3 text-sm text-gray-600">
-                      {fee.description || "—"}
+                      {book.description || "—"}
                     </td>
                     <td className="px-4 py-3">
-                      {fee.isActive ? (
+                      {book.isActive ? (
                         <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">
                           <span className="mr-1 h-1.5 w-1.5 rounded-full bg-green-500" />
                           Active
@@ -472,30 +457,12 @@ const BookFeeCard = () => {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleEdit(fee)}
-                          className="rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-100"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleToggleStatus(fee)}
-                          className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                            fee.isActive
-                              ? "bg-yellow-50 text-yellow-600 hover:bg-yellow-100"
-                              : "bg-green-50 text-green-600 hover:bg-green-100"
-                          }`}
-                        >
-                          {fee.isActive ? "Deactivate" : "Activate"}
-                        </button>
-                        <button
-                          onClick={() => handleDelete(fee.id)}
-                          className="rounded-lg bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-100"
-                        >
-                          Delete
-                        </button>
-                      </div>
+                      <button
+                        onClick={() => handleEdit(book)}
+                        className="rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-100"
+                      >
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 ))}
