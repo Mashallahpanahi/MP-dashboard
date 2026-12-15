@@ -25,6 +25,8 @@ export interface StudentEnrollment {
   finalFee: number;
   date: string;
   paymentStatus: "Paid" | "Pending" | "Partially Paid" | "Overdue";
+  /** ✅ Period of pay (months) — optional */
+  period_of_pay?: number | null;
   score: number | null;
   scoreDate: string | null;
   scoreTime: string | null;
@@ -73,6 +75,8 @@ export interface CreateEnrollmentWithPaymentData {
   finalFee: number;
   date: string;
   paymentStatus?: "Paid" | "Pending" | "Partially Paid" | "Overdue";
+  /** ✅ Period of pay (months) — optional. Sent in POST body as `month_num`. */
+  period_of_pay?: number;
   score?: number;
   scoreDate?: string;
   scoreTime?: string;
@@ -97,6 +101,8 @@ export interface UpdatePaymentData {
   finalFee?: number;
   date?: string;
   paymentStatus?: "Paid" | "Pending" | "Partially Paid" | "Overdue";
+  /** ✅ Period of pay (months) — optional */
+  period_of_pay?: number;
 }
 
 export interface UpdateScoreData {
@@ -121,6 +127,8 @@ export interface UpdateBothData {
   finalFee?: number;
   date?: string;
   paymentStatus?: "Paid" | "Pending" | "Partially Paid" | "Overdue";
+  /** ✅ Period of pay (months) — optional */
+  period_of_pay?: number;
 }
 
 export interface ScoreData {
@@ -169,6 +177,7 @@ export interface EnrollmentHistoryRecord {
   finalFee: string | number;
   paymentDate: string;
   paymentStatus: string;
+  period_of_pay?: string | number | null;
   score: EnrollmentScore | null;
   createdAt: string;
   updatedAt: string;
@@ -341,7 +350,12 @@ export const useScoresByStudent = (studentId: string, enabled = true) =>
 /* Mutation hooks                                                     */
 /* ================================================================== */
 
-/** POST /student-enrollment-payment */
+/**
+ * POST /student-enrollment-payment
+ *
+ * Body: CreateEnrollmentWithPaymentData (now includes optional `month_num`)
+ * Route: {VITE_API_URL}/student-enrollment-payment
+ */
 export const useCreateEnrollmentWithPayment = () => {
   const { data, message, loading, error, send } =
     useRawMutation<StudentEnrollment>();
