@@ -483,6 +483,9 @@
   },
   "common": {
     "cancel": "Cancel",
+    "edit": "Edit",
+    "save": "Save",
+    "creating": "Creating...",
     "saveChanges": "Save Changes",
     "saving": "Saving...",
     "delete": "Delete",
@@ -584,6 +587,46 @@
       "checkbox": {
         "isActive": "Class is active"
       }
+    }
+  },
+  "notes": {
+    "subtitle": "Write down important notes, meeting minutes, and reminders",
+    "errors": {
+      "emptyContent": "Please write something before creating a note",
+      "createFailed": "Failed to create note",
+      "emptyOnSave": "Note content cannot be empty",
+      "updateFailed": "Failed to update note",
+      "deleteFailed": "Failed to delete note"
+    },
+    "success": {
+      "created": "Note created successfully!",
+      "updated": "Note updated successfully!",
+      "deleted": "Note deleted successfully!"
+    },
+    "newNote": {
+      "label": "Write a new note",
+      "placeholder": "Type your note here... (Ctrl/Cmd + Enter to save)",
+      "tipBefore": "Tip: Press",
+      "tipAfter": "to save"
+    },
+    "buttons": {
+      "create": "Create Note",
+      "refresh": "Refresh"
+    },
+    "list": {
+      "title": "All Notes ({{count}})"
+    },
+    "loading": "Loading notes...",
+    "empty": {
+      "title": "No notes yet",
+      "subtitle": "Write your first note above to get started."
+    },
+    "card": {
+      "edited": "Edited",
+      "confirmDelete": "Delete this note?",
+      "no": "No",
+      "yesDelete": "Yes, delete",
+      "lastEdited": "Last edited: {{date}}"
     }
   }
 }

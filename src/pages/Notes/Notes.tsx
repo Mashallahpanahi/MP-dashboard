@@ -1,6 +1,7 @@
 // src/pages/Notes/Notes.tsx
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useNotes,
   useCreateNote,
@@ -39,6 +40,8 @@ const wasEdited = (note: Note): boolean => {
 // ============================================
 const Notes = () => {
   const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
 
   // ✅ List hook (replaces getNotes + local notes/loading/error state)
   const {
@@ -97,7 +100,7 @@ const Notes = () => {
   const handleCreate = async () => {
     const trimmed = newContent.trim();
     if (!trimmed) {
-      setLocalError("Please write something before creating a note");
+      setLocalError(t("notes.errors.emptyContent"));
       return;
     }
 
@@ -108,12 +111,12 @@ const Notes = () => {
     const ok = await createNote({ content: trimmed });
 
     if (!ok) {
-      setLocalError("Failed to create note");
+      setLocalError(t("notes.errors.createFailed"));
       return;
     }
 
     setNewContent("");
-    setSuccess("Note created successfully!");
+    setSuccess(t("notes.success.created"));
     setTimeout(() => setSuccess(""), 2500);
     // Hook's data will re-fetch automatically if useCreate triggers a refresh
     // or we refetch explicitly to guarantee the list updates:
@@ -145,7 +148,7 @@ const Notes = () => {
   const handleSaveEdit = async (id: string) => {
     const trimmed = editContent.trim();
     if (!trimmed) {
-      setLocalError("Note content cannot be empty");
+      setLocalError(t("notes.errors.emptyOnSave"));
       return;
     }
 
@@ -157,14 +160,14 @@ const Notes = () => {
     const ok = await updateNote(id, { content: trimmed });
 
     if (!ok) {
-      setLocalError("Failed to update note");
+      setLocalError(t("notes.errors.updateFailed"));
       setSavingId(null);
       return;
     }
 
     setEditingId(null);
     setEditContent("");
-    setSuccess("Note updated successfully!");
+    setSuccess(t("notes.success.updated"));
     setTimeout(() => setSuccess(""), 2500);
     setSavingId(null);
     refetchNotes();
@@ -203,13 +206,13 @@ const Notes = () => {
     const ok = await deleteNote(id);
 
     if (!ok) {
-      setLocalError("Failed to delete note");
+      setLocalError(t("notes.errors.deleteFailed"));
       setDeletingId(null);
       return;
     }
 
     setConfirmDeleteId(null);
-    setSuccess("Note deleted successfully!");
+    setSuccess(t("notes.success.deleted"));
     setTimeout(() => setSuccess(""), 2500);
     setDeletingId(null);
     refetchNotes();
@@ -219,15 +222,13 @@ const Notes = () => {
   // RENDER
   // ============================================
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">
           {t("sidebar.notes") || "Notes"}
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Write down important notes, meeting minutes, and reminders
-        </p>
+        <p className="mt-1 text-sm text-gray-500">{t("notes.subtitle")}</p>
       </div>
 
       {/* Messages */}
@@ -277,19 +278,19 @@ const Notes = () => {
       {/* ============================================ */}
       <div className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <label className="mb-2 block text-sm font-semibold text-gray-700">
-          Write a new note
+          {t("notes.newNote.label")}
         </label>
         <textarea
           value={newContent}
           onChange={(e) => setNewContent(e.target.value)}
           onKeyDown={handleNewKeyDown}
           rows={4}
-          placeholder="Type your note here... (Ctrl/Cmd + Enter to save)"
+          placeholder={t("notes.newNote.placeholder")}
           className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
         <div className="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-gray-400">
-            Tip: Press{" "}
+            {t("notes.newNote.tipBefore")}{" "}
             <kbd className="rounded border border-gray-300 bg-gray-50 px-1.5 py-0.5 font-mono text-[10px]">
               Ctrl
             </kbd>{" "}
@@ -297,7 +298,7 @@ const Notes = () => {
             <kbd className="rounded border border-gray-300 bg-gray-50 px-1.5 py-0.5 font-mono text-[10px]">
               Enter
             </kbd>{" "}
-            to save
+            {t("notes.newNote.tipAfter")}
           </p>
           <button
             type="button"
@@ -326,7 +327,7 @@ const Notes = () => {
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                   />
                 </svg>
-                Creating...
+                {t("common.creating")}
               </>
             ) : (
               <>
@@ -343,7 +344,7 @@ const Notes = () => {
                     d="M12 4v16m8-8H4"
                   />
                 </svg>
-                Create Note
+                {t("notes.buttons.create")}
               </>
             )}
           </button>
@@ -355,7 +356,7 @@ const Notes = () => {
       {/* ============================================ */}
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500">
-          All Notes ({notes.length})
+          {t("notes.list.title", { count: notes.length })}
         </h2>
         <button
           onClick={loadNotes}
@@ -375,7 +376,7 @@ const Notes = () => {
               d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
             />
           </svg>
-          Refresh
+          {t("notes.buttons.refresh")}
         </button>
       </div>
 
@@ -384,7 +385,7 @@ const Notes = () => {
         <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-gray-200 bg-white">
           <div className="text-center">
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-            <p className="mt-3 text-sm text-gray-500">Loading notes...</p>
+            <p className="mt-3 text-sm text-gray-500">{t("notes.loading")}</p>
           </div>
         </div>
       )}
@@ -408,10 +409,10 @@ const Notes = () => {
             </svg>
           </div>
           <h3 className="text-base font-semibold text-gray-900">
-            No notes yet
+            {t("notes.empty.title")}
           </h3>
           <p className="mt-1 text-sm text-gray-500">
-            Write your first note above to get started.
+            {t("notes.empty.subtitle")}
           </p>
         </div>
       )}
@@ -451,7 +452,7 @@ const Notes = () => {
                   </div>
                   {edited && (
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700">
-                      Edited
+                      {t("notes.card.edited")}
                     </span>
                   )}
                 </div>
@@ -482,7 +483,7 @@ const Notes = () => {
                         disabled={isSaving}
                         className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        Cancel
+                        {t("common.cancel")}
                       </button>
                       <button
                         type="button"
@@ -511,17 +512,17 @@ const Notes = () => {
                                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                               />
                             </svg>
-                            Saving
+                            {t("common.saving")}
                           </>
                         ) : (
-                          <>Save</>
+                          <>{t("common.save")}</>
                         )}
                       </button>
                     </>
                   ) : isConfirming ? (
                     <>
                       <p className="text-xs font-medium text-red-600">
-                        Delete this note?
+                        {t("notes.card.confirmDelete")}
                       </p>
                       <div className="flex items-center gap-2">
                         <button
@@ -530,7 +531,7 @@ const Notes = () => {
                           disabled={isDeleting}
                           className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          No
+                          {t("notes.card.no")}
                         </button>
                         <button
                           type="button"
@@ -538,7 +539,9 @@ const Notes = () => {
                           disabled={isDeleting}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {isDeleting ? "Deleting..." : "Yes, delete"}
+                          {isDeleting
+                            ? t("common.deleting")
+                            : t("notes.card.yesDelete")}
                         </button>
                       </div>
                     </>
@@ -562,7 +565,7 @@ const Notes = () => {
                             d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                           />
                         </svg>
-                        Edit
+                        {t("common.edit")}
                       </button>
                       <button
                         type="button"
@@ -582,7 +585,7 @@ const Notes = () => {
                             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"
                           />
                         </svg>
-                        Delete
+                        {t("common.delete")}
                       </button>
                     </>
                   )}
@@ -591,7 +594,9 @@ const Notes = () => {
                 {/* Edited timestamp when in edit mode */}
                 {isEditing && edited && (
                   <p className="mt-2 text-[10px] text-gray-400">
-                    Last edited: {formatDateTime(note.updatedAt)}
+                    {t("notes.card.lastEdited", {
+                      date: formatDateTime(note.updatedAt),
+                    })}
                   </p>
                 )}
               </div>
