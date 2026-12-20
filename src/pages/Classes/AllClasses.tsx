@@ -1,5 +1,8 @@
 // src/pages/Classes/AllClasses.tsx
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom"; // ✅ ADDED
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useClasses,
   useActiveClasses, // ✅ Added for active-only view
@@ -14,6 +17,11 @@ import ClassUpdateModal from "@/components/classes/ClassUpdateModal";
 import ClassDeleteModal from "@/components/classes/ClassDeleteModal";
 
 const AllClasses = () => {
+  const navigate = useNavigate(); // ✅ ADDED
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Toggle state: false = active only, true = all classes
   const [showAll, setShowAll] = useState(true);
 
@@ -94,11 +102,14 @@ const AllClasses = () => {
   // Status toggle handler
   const handleToggleStatus = async (classItem: Class) => {
     const newStatus = !classItem.isActive;
-    const action = newStatus ? "activate" : "deactivate";
 
-    if (
-      !confirm(`Are you sure you want to ${action} "${classItem.className}"?`)
-    ) {
+    const confirmMsg = newStatus
+      ? t("classes.allClasses.confirmActivate", { name: classItem.className })
+      : t("classes.allClasses.confirmDeactivate", {
+          name: classItem.className,
+        });
+
+    if (!confirm(confirmMsg)) {
       return;
     }
 
@@ -107,7 +118,11 @@ const AllClasses = () => {
     setStatusLoading(null);
 
     if (!ok) {
-      setLocalError(`Failed to ${action} class`);
+      setLocalError(
+        newStatus
+          ? t("classes.allClasses.failedActivate")
+          : t("classes.allClasses.failedDeactivate"),
+      );
       return;
     }
 
@@ -123,7 +138,11 @@ const AllClasses = () => {
       );
     }
 
-    alert(`Class ${action}d successfully!`);
+    alert(
+      newStatus
+        ? t("classes.allClasses.activatedSuccess")
+        : t("classes.allClasses.deactivatedSuccess"),
+    );
   };
 
   // Delete handlers
@@ -142,7 +161,7 @@ const AllClasses = () => {
       setShowDeleteModal(false);
       setClassToDelete(null);
     } else {
-      setLocalError("Failed to delete class");
+      setLocalError(t("classes.allClasses.failedDelete"));
       setShowDeleteModal(false);
       setClassToDelete(null);
     }
@@ -161,7 +180,7 @@ const AllClasses = () => {
   const handleUpdateClass = async (id: string, data: UpdateClassData) => {
     const ok = await update(id, data);
     if (!ok) {
-      throw new Error("Failed to update class. Please try again.");
+      throw new Error(t("classes.allClasses.failedUpdate"));
     }
     setClassToUpdateId(null);
     await refetch();
@@ -176,14 +195,16 @@ const AllClasses = () => {
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-          <p className="mt-4 text-sm text-gray-500">Loading classes...</p>
+          <p className="mt-4 text-sm text-gray-500">
+            {t("classes.allClasses.loading")}
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header */}
       {/* Modernized Header Actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -191,7 +212,7 @@ const AllClasses = () => {
         <div className="inline-flex rounded-lg bg-gray-100 p-1">
           {/* Add Class Button */}
           <button
-            onClick={() => (window.location.href = "/classes/add")}
+            onClick={() => navigate("/classes/add")} /* ✅ FIXED */
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 hover:shadow focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
             <svg
@@ -207,7 +228,7 @@ const AllClasses = () => {
                 d="M12 4v16m8-8H4"
               />
             </svg>
-            Add New Class
+            {t("classes.allClasses.addNew")}
           </button>
           <button
             type="button"
@@ -221,7 +242,7 @@ const AllClasses = () => {
                 : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
             }`}
           >
-            All Classes
+            {t("classes.allClasses.tabs.all")}
           </button>
           <button
             type="button"
@@ -235,7 +256,7 @@ const AllClasses = () => {
                 : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50"
             }`}
           >
-            Active Classes
+            {t("classes.allClasses.tabs.active")}
           </button>
         </div>
         <div className="hidden h-6 w-px bg-gray-300 sm:block" /> {/* Divider */}
@@ -251,7 +272,7 @@ const AllClasses = () => {
               onClick={handleRefresh}
               className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
             >
-              Retry
+              {t("common.retry")}
             </button>
           </div>
         </div>
@@ -261,18 +282,20 @@ const AllClasses = () => {
       {classes.length === 0 && !loading && (
         <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
           <h3 className="text-lg font-semibold text-gray-900">
-            {showAll ? "No Classes Found" : "No Active Classes Found"}
+            {showAll
+              ? t("classes.allClasses.empty.allTitle")
+              : t("classes.allClasses.empty.activeTitle")}
           </h3>
           <p className="mt-2 text-sm text-gray-500">
             {showAll
-              ? "There are no classes registered yet."
-              : "There are no active classes currently. Add a new class or activate an existing one."}
+              ? t("classes.allClasses.empty.allSubtitle")
+              : t("classes.allClasses.empty.activeSubtitle")}
           </p>
           <button
-            onClick={() => (window.location.href = "/classes/add")}
+            onClick={() => navigate("/classes/add")} /* ✅ FIXED */
             className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
-            Add Your First Class
+            {t("classes.allClasses.empty.addFirst")}
           </button>
         </div>
       )}
@@ -284,17 +307,17 @@ const AllClasses = () => {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr className="border-b border-gray-200">
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Class Name
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("classes.allClasses.table.className")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Block
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("classes.allClasses.table.block")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Status
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("common.status")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Actions
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("classes.allClasses.table.actions")}
                   </th>
                 </tr>
               </thead>
@@ -322,12 +345,12 @@ const AllClasses = () => {
                       {classItem.isActive ? (
                         <span className="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                           <span className="mr-2 h-2 w-2 rounded-full bg-green-500" />
-                          Active
+                          {t("classes.allClasses.status.active")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
                           <span className="mr-2 h-2 w-2 rounded-full bg-red-500" />
-                          Inactive
+                          {t("classes.allClasses.status.inactive")}
                         </span>
                       )}
                     </td>
@@ -351,7 +374,7 @@ const AllClasses = () => {
                               d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                             />
                           </svg>
-                          Edit
+                          {t("classes.allClasses.actions.edit")}
                         </button>
                         <button
                           onClick={() => handleToggleStatus(classItem)}
@@ -399,7 +422,7 @@ const AllClasses = () => {
                                   d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
                                 />
                               </svg>
-                              Deactivate
+                              {t("classes.allClasses.actions.deactivate")}
                             </>
                           ) : (
                             <>
@@ -417,7 +440,7 @@ const AllClasses = () => {
                                   d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                                 />
                               </svg>
-                              Activate
+                              {t("classes.allClasses.actions.activate")}
                             </>
                           )}
                         </button>
@@ -440,7 +463,7 @@ const AllClasses = () => {
                               d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                             />
                           </svg>
-                          Delete
+                          {t("common.delete")}
                         </button>
                       </div>
                     </td>
@@ -473,4 +496,3 @@ const AllClasses = () => {
 };
 
 export default AllClasses;
-// new desgin

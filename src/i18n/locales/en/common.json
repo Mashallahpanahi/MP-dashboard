@@ -480,5 +480,110 @@
         "address": "Address"
       }
     }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "saveChanges": "Save Changes",
+    "saving": "Saving...",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "close": "Close",
+    "status": "Status",
+    "optional": "Optional - Can be left empty",
+    "noChanges": "No changes made.",
+    "retry": "Retry",
+    "loading": "Loading...",
+    "na": "N/A"
+  },
+  "classes": {
+    "addClass": {
+      "title": "Add New Class",
+      "subtitle": "Add a new class to the system",
+      "requiredNote": "indicates required field",
+      "success": "Class created successfully!",
+      "fields": {
+        "className": "Class Name",
+        "block": "Block"
+      },
+      "placeholders": {
+        "className": "Enter class name (e.g., Mathematics 101)",
+        "block": "Enter block (optional, e.g., Block A)"
+      },
+      "hints": {
+        "thisFieldRequired": "This field is required"
+      },
+      "checkbox": {
+        "isActive": "Class is active"
+      },
+      "buttons": {
+        "creating": "Creating...",
+        "create": "Create Class"
+      },
+      "errors": {
+        "classNameRequired": "Class name is required"
+      },
+      "duplicateError": "This class name is already taken. Please use a different name."
+    },
+    "allClasses": {
+      "loading": "Loading classes...",
+      "addNew": "Add New Class",
+      "tabs": {
+        "all": "All Classes",
+        "active": "Active Classes"
+      },
+      "empty": {
+        "allTitle": "No Classes Found",
+        "activeTitle": "No Active Classes Found",
+        "allSubtitle": "There are no classes registered yet.",
+        "activeSubtitle": "There are no active classes currently. Add a new class or activate an existing one.",
+        "addFirst": "Add Your First Class"
+      },
+      "table": {
+        "className": "Class Name",
+        "block": "Block",
+        "actions": "Actions"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "actions": {
+        "edit": "Edit",
+        "updating": "Updating...",
+        "deactivate": "Deactivate",
+        "activate": "Activate"
+      },
+      "confirmActivate": "Are you sure you want to activate \"{{name}}\"?",
+      "confirmDeactivate": "Are you sure you want to deactivate \"{{name}}\"?",
+      "activatedSuccess": "Class activated successfully!",
+      "deactivatedSuccess": "Class deactivated successfully!",
+      "failedActivate": "Failed to activate class",
+      "failedDeactivate": "Failed to deactivate class",
+      "failedDelete": "Failed to delete class",
+      "failedUpdate": "Failed to update class. Please try again."
+    },
+    "deleteModal": {
+      "title": "Delete Class",
+      "subtitle": "Are you sure you want to delete this class?",
+      "block": "Block",
+      "warning": "This action cannot be undone.",
+      "delete": "Delete Class"
+    },
+    "updateModal": {
+      "title": "Update Class",
+      "subtitle": "Edit class information",
+      "success": "Class updated successfully!",
+      "failed": "Failed to update class",
+      "fields": {
+        "className": "Class Name",
+        "block": "Block"
+      },
+      "placeholders": {
+        "block": "Enter block (optional)"
+      },
+      "checkbox": {
+        "isActive": "Class is active"
+      }
+    }
   }
 }

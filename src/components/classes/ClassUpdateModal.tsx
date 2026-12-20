@@ -1,5 +1,7 @@
 // src/components/classes/ClassUpdateModal.tsx
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import type { Class, UpdateClassData } from "@/api/classApi";
 
 interface ClassUpdateModalProps {
@@ -17,6 +19,10 @@ const ClassUpdateModal = ({
   onUpdate,
   isLoading = false,
 }: ClassUpdateModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   const [formData, setFormData] = useState<UpdateClassData>({});
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -84,7 +90,7 @@ const ClassUpdateModal = ({
       }
 
       if (Object.keys(changedData).length === 0) {
-        setSuccess("No changes made.");
+        setSuccess(t("common.noChanges"));
         setTimeout(() => {
           onClose();
           setFormData({});
@@ -95,7 +101,7 @@ const ClassUpdateModal = ({
 
       await onUpdate(classItem.id, changedData);
 
-      setSuccess("Class updated successfully!");
+      setSuccess(t("classes.updateModal.success"));
 
       setTimeout(() => {
         onClose();
@@ -105,7 +111,9 @@ const ClassUpdateModal = ({
     } catch (error) {
       console.error("Failed to update class:", error);
       setError(
-        error instanceof Error ? error.message : "Failed to update class",
+        error instanceof Error
+          ? error.message
+          : t("classes.updateModal.failed"),
       );
     } finally {
       setIsSubmitting(false);
@@ -123,13 +131,18 @@ const ClassUpdateModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Update Class
+              {t("classes.updateModal.title")}
             </h3>
-            <p className="mt-1 text-sm text-gray-500">Edit class information</p>
+            <p className="mt-1 text-sm text-gray-500">
+              {t("classes.updateModal.subtitle")}
+            </p>
           </div>
           <button
             type="button"
@@ -172,7 +185,7 @@ const ClassUpdateModal = ({
           {/* Class Name */}
           <div className="mb-4">
             <label className="mb-1.5 block text-sm font-medium text-gray-700">
-              Class Name *
+              {t("classes.updateModal.fields.className")} *
             </label>
             <input
               name="className"
@@ -188,20 +201,18 @@ const ClassUpdateModal = ({
           {/* Block - Optional */}
           <div className="mb-4">
             <label className="mb-1.5 block text-sm font-medium text-gray-700">
-              Block
+              {t("classes.updateModal.fields.block")}
             </label>
             <input
               name="block"
               type="text"
               value={formData.block || ""}
               onChange={handleChange}
-              placeholder="Enter block (optional)"
+              placeholder={t("classes.updateModal.placeholders.block")}
               disabled={isLoading || isSubmitting}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
             />
-            <p className="mt-1 text-xs text-gray-500">
-              Optional - Can be left empty
-            </p>
+            <p className="mt-1 text-xs text-gray-500">{t("common.optional")}</p>
           </div>
 
           {/* Status */}
@@ -216,7 +227,7 @@ const ClassUpdateModal = ({
                 className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
               <span className="text-sm font-medium text-gray-700">
-                Class is active
+                {t("classes.updateModal.checkbox.isActive")}
               </span>
             </label>
           </div>
@@ -229,14 +240,16 @@ const ClassUpdateModal = ({
               disabled={isLoading || isSubmitting}
               className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={isLoading || isSubmitting}
               className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isLoading || isSubmitting ? "Saving..." : "Save Changes"}
+              {isLoading || isSubmitting
+                ? t("common.saving")
+                : t("common.saveChanges")}
             </button>
           </div>
         </form>
