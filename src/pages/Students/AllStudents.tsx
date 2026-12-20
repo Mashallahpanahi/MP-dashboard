@@ -1,5 +1,7 @@
 // src/pages/Students/AllStudents.tsx
 import { useMemo, useState } from "react";
+import { useTranslation, Trans } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useStudentById,
   useDeleteStudent,
@@ -44,6 +46,9 @@ type SearchType = "name" | "studentNumber";
 
 const AllStudents = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
 
   // ============================================
   // VIEW MODE STATE (the driver for all hooks)
@@ -376,7 +381,7 @@ const AllStudents = () => {
       setShowDeleteModal(false);
       setStudentToDelete(null);
     } else {
-      setError("Failed to delete student. Please try again.");
+      setError(t("students.allStudents.deleteFailed"));
       setShowDeleteModal(false);
       setStudentToDelete(null);
     }
@@ -469,7 +474,7 @@ const AllStudents = () => {
     return (
       <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 bg-gray-50 px-6 py-4 sm:flex-row">
         <div className="flex items-center gap-2 text-sm text-gray-600">
-          <span>Showing</span>
+          <span>{t("students.allStudents.pagination.showing")}</span>
           <select
             value={pageSize}
             onChange={(e) => handlePageSizeChange(Number(e.target.value))}
@@ -481,7 +486,9 @@ const AllStudents = () => {
             <option value={50}>50</option>
           </select>
           <span>
-            of <strong>{totalCount}</strong> students
+            {t("students.allStudents.pagination.of")}{" "}
+            <strong>{totalCount}</strong>{" "}
+            {t("students.allStudents.pagination.students")}
           </span>
         </div>
 
@@ -491,7 +498,7 @@ const AllStudents = () => {
             disabled={currentPage === 1}
             className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            First
+            {t("students.allStudents.pagination.first")}
           </button>
           <button
             onClick={() => handlePageChange(currentPage - 1)}
@@ -553,7 +560,7 @@ const AllStudents = () => {
             disabled={currentPage === totalPages}
             className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Last
+            {t("students.allStudents.pagination.last")}
           </button>
         </div>
       </div>
@@ -565,20 +572,24 @@ const AllStudents = () => {
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-          <p className="mt-4 text-sm text-gray-500">Loading students...</p>
+          <p className="mt-4 text-sm text-gray-500">
+            {t("students.allStudents.loading")}
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       {/* HEADER */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">All Students</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("students.allStudents.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
-            View and manage all students in the system
+            {t("students.allStudents.subtitle")}
           </p>
         </div>
 
@@ -590,8 +601,12 @@ const AllStudents = () => {
             }
             className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           >
-            <option value="name">By Name</option>
-            <option value="studentNumber">By Student No.</option>
+            <option value="name">
+              {t("students.allStudents.search.type.name")}
+            </option>
+            <option value="studentNumber">
+              {t("students.allStudents.search.type.number")}
+            </option>
           </select>
 
           <div className="relative flex items-center">
@@ -602,8 +617,8 @@ const AllStudents = () => {
               onKeyPress={handleSearchKeyPress}
               placeholder={
                 searchType === "name"
-                  ? "Search by name..."
-                  : "Search by student no..."
+                  ? t("students.allStudents.search.placeholder.name")
+                  : t("students.allStudents.search.placeholder.number")
               }
               className="w-48 rounded-lg border border-gray-300 py-2.5 pl-4 pr-10 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-56"
             />
@@ -611,7 +626,7 @@ const AllStudents = () => {
               <button
                 onClick={handleClearSearch}
                 className="absolute right-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-                title="Clear search"
+                title={t("students.allStudents.search.clearTitle")}
               >
                 ✕
               </button>
@@ -625,15 +640,15 @@ const AllStudents = () => {
           >
             {loading &&
             (viewMode === "search-name" || viewMode === "search-number")
-              ? "Searching..."
-              : "Search"}
+              ? t("students.allStudents.search.button.searching")
+              : t("students.allStudents.search.button.search")}
           </button>
 
           <button
             onClick={handleAddStudent}
             className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
           >
-            + Add New Student
+            {t("students.allStudents.actions.addNew")}
           </button>
         </div>
       </div>
@@ -650,7 +665,7 @@ const AllStudents = () => {
                 className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
               <span className="text-sm font-medium text-gray-700">
-                Filter by date
+                {t("students.allStudents.filterBar.filterByDate")}
               </span>
             </label>
 
@@ -658,7 +673,7 @@ const AllStudents = () => {
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2">
                   <label className="text-xs font-medium text-gray-500">
-                    From:
+                    {t("students.allStudents.filterBar.from")}
                   </label>
                   <div className="w-32">
                     <ShamsiDatePicker
@@ -672,7 +687,7 @@ const AllStudents = () => {
 
                 <div className="flex items-center gap-2">
                   <label className="text-xs font-medium text-gray-500">
-                    To:
+                    {t("students.allStudents.filterBar.to")}
                   </label>
                   <div className="w-32">
                     <ShamsiDatePicker
@@ -689,7 +704,7 @@ const AllStudents = () => {
                   disabled={loading}
                   className="rounded-lg bg-gray-800 px-3 py-2 text-xs font-medium text-white transition hover:bg-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Apply
+                  {t("common.apply")}
                 </button>
               </div>
             )}
@@ -705,7 +720,7 @@ const AllStudents = () => {
                   : "border border-gray-300 text-gray-700 hover:bg-gray-50"
               }`}
             >
-              Show All Students
+              {t("students.allStudents.filterBar.showAll")}
             </button>
 
             <button
@@ -717,7 +732,7 @@ const AllStudents = () => {
                   : "border border-orange-300 text-orange-600 hover:bg-orange-50"
               }`}
             >
-              All Unenrolled
+              {t("students.allStudents.filterBar.allUnenrolled")}
             </button>
 
             <button
@@ -729,7 +744,7 @@ const AllStudents = () => {
                   : "border border-purple-300 text-purple-600 hover:bg-purple-50"
               }`}
             >
-              ⚙ More Filter
+              {t("students.allStudents.filterBar.moreFilter")}
               {hasActiveMoreFilters && (
                 <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
                   !
@@ -739,13 +754,15 @@ const AllStudents = () => {
 
             {viewMode === "search-name" && searchName && (
               <span className="rounded-full bg-indigo-100 px-3 py-1.5 text-xs font-medium text-indigo-700">
-                🔍 Name: "{searchName}"
+                {t("students.allStudents.badges.name", { name: searchName })}
               </span>
             )}
 
             {viewMode === "search-number" && searchNumber && (
               <span className="rounded-full bg-purple-100 px-3 py-1.5 text-xs font-medium text-purple-700">
-                🔍 Student No: "{searchNumber}"
+                {t("students.allStudents.badges.number", {
+                  number: searchNumber,
+                })}
               </span>
             )}
           </div>
@@ -754,31 +771,37 @@ const AllStudents = () => {
         {hasActiveMoreFilters && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
             <span className="text-xs font-medium text-gray-500">
-              Active filters:
+              {t("students.allStudents.filterBar.activeFilters")}
             </span>
             {moreFilters.teacherId && (
               <span className="rounded-full bg-purple-100 px-2 py-1 text-xs text-purple-700">
-                Teacher filtered
+                {t("students.allStudents.filterBar.teacherFiltered")}
               </span>
             )}
             {moreFilters.bookId && (
               <span className="rounded-full bg-purple-100 px-2 py-1 text-xs text-purple-700">
-                Book filtered
+                {t("students.allStudents.filterBar.bookFiltered")}
               </span>
             )}
             {moreFilters.time && (
               <span className="rounded-full bg-purple-100 px-2 py-1 text-xs text-purple-700">
-                Time: {moreFilters.time}
+                {t("students.allStudents.filterBar.time", {
+                  time: moreFilters.time,
+                })}
               </span>
             )}
             {moreFilters.fromDate && (
               <span className="rounded-full bg-purple-100 px-2 py-1 text-xs text-purple-700">
-                From: {moreFilters.fromDate}
+                {t("students.allStudents.filterBar.fromDate", {
+                  date: moreFilters.fromDate,
+                })}
               </span>
             )}
             {moreFilters.toDate && (
               <span className="rounded-full bg-purple-100 px-2 py-1 text-xs text-purple-700">
-                To: {moreFilters.toDate}
+                {t("students.allStudents.filterBar.toDate", {
+                  date: moreFilters.toDate,
+                })}
               </span>
             )}
             <button
@@ -789,7 +812,7 @@ const AllStudents = () => {
               }}
               className="ml-1 text-xs font-medium text-red-600 hover:underline"
             >
-              Clear
+              {t("common.clear")}
             </button>
           </div>
         )}
@@ -807,46 +830,57 @@ const AllStudents = () => {
         <p className="text-sm text-gray-600">
           {viewMode === "paginated" && (
             <>
-              Showing <strong>{students.length}</strong> of{" "}
-              <strong>{totalCount}</strong> students
+              <Trans
+                i18nKey="students.allStudents.results.paginated"
+                values={{ shown: students.length, total: totalCount }}
+                components={{ b: <strong /> }}
+              />
               {totalPages > 1 && (
                 <span className="ml-2 text-gray-400">
-                  (Page {currentPage} of {totalPages})
+                  {t("students.allStudents.results.paginatedPage", {
+                    current: currentPage,
+                    total: totalPages,
+                  })}
                 </span>
               )}
             </>
           )}
           {viewMode === "unenrolled" && (
-            <>
-              Found <strong>{students.length}</strong> unenrolled student
-              {students.length !== 1 ? "s" : ""}
-            </>
+            <Trans
+              i18nKey="students.allStudents.results.unenrolled"
+              count={students.length}
+              components={{ b: <strong /> }}
+            />
           )}
           {viewMode === "search-name" && (
-            <>
-              Found <strong>{students.length}</strong> result
-              {students.length !== 1 ? "s" : ""} for name "{searchName}"
-            </>
+            <Trans
+              i18nKey="students.allStudents.results.nameResult"
+              count={students.length}
+              values={{ name: searchName }}
+              components={{ b: <strong /> }}
+            />
           )}
           {viewMode === "search-number" && (
-            <>
-              Found <strong>{students.length}</strong> result
-              {students.length !== 1 ? "s" : ""} for student number "
-              {searchNumber}"
-            </>
+            <Trans
+              i18nKey="students.allStudents.results.numberResult"
+              count={students.length}
+              values={{ number: searchNumber }}
+              components={{ b: <strong /> }}
+            />
           )}
           {viewMode === "filtered" && (
-            <>
-              Found <strong>{filteredStudents.length}</strong> student
-              {filteredStudents.length !== 1 ? "s" : ""} matching filters
-            </>
+            <Trans
+              i18nKey="students.allStudents.results.filtered"
+              count={filteredStudents.length}
+              components={{ b: <strong /> }}
+            />
           )}
         </p>
 
         {loading && (
           <div className="flex items-center gap-2 text-sm text-gray-500">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-200 border-t-blue-600" />
-            Loading...
+            {t("common.loading")}
           </div>
         )}
       </div>
@@ -856,23 +890,27 @@ const AllStudents = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
           <h3 className="text-lg font-semibold text-gray-900">
             {viewMode === "unenrolled"
-              ? "No Unenrolled Students"
+              ? t("students.allStudents.empty.title.unenrolled")
               : viewMode === "search-name" || viewMode === "search-number"
-                ? "No Results Found"
+                ? t("students.allStudents.empty.title.search")
                 : viewMode === "filtered"
-                  ? "No Students Match Filters"
-                  : "No Students Found"}
+                  ? t("students.allStudents.empty.title.filtered")
+                  : t("students.allStudents.empty.title.paginated")}
           </h3>
           <p className="mt-2 text-sm text-gray-500">
             {viewMode === "unenrolled"
-              ? "All students are currently enrolled in courses."
+              ? t("students.allStudents.empty.subtitle.unenrolled")
               : viewMode === "search-name"
-                ? `No students found matching name "${searchName}". Try a different name.`
+                ? t("students.allStudents.empty.subtitle.searchName", {
+                    name: searchName,
+                  })
                 : viewMode === "search-number"
-                  ? `No student found with number "${searchNumber}". Try a different number.`
+                  ? t("students.allStudents.empty.subtitle.searchNumber", {
+                      number: searchNumber,
+                    })
                   : viewMode === "filtered"
-                    ? "No students match the selected filters. Try removing some filters."
-                    : "There are no students registered yet."}
+                    ? t("students.allStudents.empty.subtitle.filtered")
+                    : t("students.allStudents.empty.subtitle.paginated")}
           </p>
           {(viewMode === "search-name" ||
             viewMode === "search-number" ||
@@ -881,7 +919,7 @@ const AllStudents = () => {
               onClick={handleClearSearch}
               className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             >
-              Clear Filters
+              {t("students.allStudents.empty.clearFilters")}
             </button>
           )}
           {viewMode === "paginated" && (
@@ -889,7 +927,7 @@ const AllStudents = () => {
               onClick={handleAddStudent}
               className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             >
-              Add Your First Student
+              {t("students.allStudents.empty.addFirst")}
             </button>
           )}
         </div>
@@ -902,11 +940,11 @@ const AllStudents = () => {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr className="border-b border-gray-200">
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Student
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("students.allStudents.table.student")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Actions
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("students.allStudents.table.actions")}
                   </th>
                 </tr>
               </thead>
@@ -952,39 +990,41 @@ const AllStudents = () => {
                           onClick={() => handleViewClick(student)}
                           className="inline-flex w-24 items-center justify-center rounded-lg bg-purple-50 px-3 py-2 text-sm font-medium text-purple-600 transition hover:bg-purple-100"
                         >
-                          View
+                          {t("common.view")}
                         </button>
                         <button
                           onClick={() => handleEditClick(student)}
                           className="inline-flex w-24 items-center justify-center rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-100"
                         >
-                          Edit
+                          {t("common.edit")}
                         </button>
                         <button
                           onClick={() => handleViewEnrollments(student)}
                           className="inline-flex w-24 items-center justify-center rounded-lg bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-100"
                         >
-                          Enrollments
+                          {t("students.allStudents.actions.enrollments")}
                         </button>
                         <button
                           onClick={() => handleViewScores(student)}
                           className="inline-flex w-24 items-center justify-center rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-600 transition hover:bg-green-100"
                         >
-                          Scores
+                          {t("students.allStudents.actions.scores")}
                         </button>
                         <button
                           onClick={() => handleViewHistory(student)}
                           className="inline-flex w-24 items-center justify-center rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-100"
-                          title="View enrollment & payment history"
+                          title={t("students.allStudents.actions.historyTitle")}
                         >
-                          📋 History
+                          {t("students.allStudents.actions.history")}
                         </button>
                         <button
                           onClick={() => handleDeleteClick(student)}
                           disabled={deleteLoading}
                           className="inline-flex w-24 items-center justify-center rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {deleteLoading ? "Deleting..." : "Delete"}
+                          {deleteLoading
+                            ? t("common.deleting")
+                            : t("common.delete")}
                         </button>
                       </div>
                     </td>

@@ -1,5 +1,7 @@
 // src/components/students/EnrollmentHistoryModal.tsx
 import { useMemo } from "react";
+import { useTranslation, Trans } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useEnrollmentHistory,
   type EnrollmentHistoryResponse,
@@ -17,7 +19,7 @@ interface EnrollmentHistoryModalProps {
 }
 
 // ============================================
-// COLOR HELPERS
+// COLOR HELPERS (unchanged — DB values only)
 // ============================================
 
 const getStatusColor = (status: string) => {
@@ -87,7 +89,7 @@ const getScoreBadgeColor = (score: number | null): string => {
 };
 
 // ============================================
-// FORMAT HELPERS
+// FORMAT HELPERS (unchanged — no text needed)
 // ============================================
 
 const formatCurrency = (value: string | number | undefined): string => {
@@ -95,24 +97,6 @@ const formatCurrency = (value: string | number | undefined): string => {
   const num = typeof value === "string" ? parseFloat(value) : value;
   if (isNaN(num)) return "af 0.00";
   return `af ${num.toFixed(2)}`;
-};
-
-// ✅ Shamsi date — replaces the old toLocaleDateString version
-const formatDate = (dateStr: string | undefined): string => {
-  if (!dateStr) return "N/A";
-  try {
-    return formatShamsi(dateStr, "YYYY/MM/DD");
-  } catch {
-    return dateStr;
-  }
-};
-
-// ✅ Period of pay — "1 mo", "3 mo", "—" for empty/0
-const formatPeriod = (value: string | number | null | undefined): string => {
-  if (value === null || value === undefined) return "—";
-  const num = typeof value === "string" ? parseFloat(value) : value;
-  if (isNaN(num) || num <= 0) return "—";
-  return `${num} month`;
 };
 
 const parseScore = (
@@ -151,6 +135,10 @@ const EnrollmentHistoryModal = ({
   student,
   onClose,
 }: EnrollmentHistoryModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   const studentId = student?.id ?? "";
 
   // ✅ Hook replaces getStudentEnrollmentHistory + local loading/error state
@@ -175,6 +163,74 @@ const EnrollmentHistoryModal = ({
     );
   }, [historyData]);
 
+  // ✅ Shamsi date — needs `t` for the "N/A" fallback
+  const formatDate = (dateStr: string | undefined): string => {
+    if (!dateStr) return t("common.na");
+    try {
+      return formatShamsi(dateStr, "YYYY/MM/DD");
+    } catch {
+      return dateStr;
+    }
+  };
+
+  // ✅ Period of pay — needs `t` for "N month(s)"
+  const formatPeriod = (value: string | number | null | undefined): string => {
+    if (value === null || value === undefined) return "—";
+    const num = typeof value === "string" ? parseFloat(value) : value;
+    if (isNaN(num) || num <= 0) return "—";
+    return t("students.enrollmentHistory.periodMonth", { count: num });
+  };
+
+  // ✅ Display-only label helpers — DB values stay English, shown text is translated
+  const getPaymentStatusLabel = (status: string): string => {
+    switch (status) {
+      case "Paid":
+        return t("students.enrollmentHistory.status.paid");
+      case "Pending":
+        return t("students.enrollmentHistory.status.pending");
+      case "Partially Paid":
+        return t("students.enrollmentHistory.status.partiallyPaid");
+      case "Partial":
+        return t("students.enrollmentHistory.status.partial");
+      case "Unpaid":
+        return t("students.enrollmentHistory.status.unpaid");
+      case "Overdue":
+        return t("students.enrollmentHistory.status.overdue");
+      default:
+        return status;
+    }
+  };
+
+  const getEnrollmentStatusLabel = (status: string): string => {
+    switch (status) {
+      case "Studying":
+        return t("students.enrollmentHistory.enrollmentStatus.studying");
+      case "Completed":
+        return t("students.enrollmentHistory.enrollmentStatus.completed");
+      case "Pending":
+        return t("students.enrollmentHistory.enrollmentStatus.pending");
+      case "Dropped":
+        return t("students.enrollmentHistory.enrollmentStatus.dropped");
+      default:
+        return status;
+    }
+  };
+
+  const getResultLabel = (result: string): string => {
+    switch (result) {
+      case "Passed":
+        return t("students.enrollmentHistory.result.passed");
+      case "Failed":
+        return t("students.enrollmentHistory.result.failed");
+      case "In Progress":
+        return t("students.enrollmentHistory.result.inProgress");
+      case "Pending":
+        return t("students.enrollmentHistory.result.pending");
+      default:
+        return result;
+    }
+  };
+
   if (!isOpen) return null;
 
   const summary = historyData?.data?.summary;
@@ -191,6 +247,7 @@ const EnrollmentHistoryModal = ({
       <div
         className="flex max-h-[92vh] w-full max-w-[1500px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5"
         onClick={(e) => e.stopPropagation()}
+        dir={isRtl ? "rtl" : "ltr"}
       >
         {/* HEADER */}
         <div className="flex items-center justify-between border-b border-gray-200 bg-gradient-to-r from-slate-50 to-white px-6 py-4">
@@ -214,12 +271,13 @@ const EnrollmentHistoryModal = ({
             )}
             <div>
               <h2 className="text-lg font-bold text-gray-900">
-                Enrollment & Payment History
+                {t("students.enrollmentHistory.title")}
               </h2>
               <p className="text-xs text-gray-500">
                 {studentInfo
                   ? `${studentInfo.firstName} ${studentInfo.lastName} · ${
-                      studentInfo.studentNumber || "No ID"
+                      studentInfo.studentNumber ||
+                      t("students.enrollmentHistory.noId")
                     }`
                   : `${student?.firstName || ""} ${
                       student?.lastName || ""
@@ -230,7 +288,7 @@ const EnrollmentHistoryModal = ({
           <button
             onClick={onClose}
             className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
-            title="Close"
+            title={t("common.close")}
           >
             <svg
               className="h-5 w-5"
@@ -255,7 +313,7 @@ const EnrollmentHistoryModal = ({
               <div className="text-center">
                 <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
                 <p className="mt-4 text-sm text-gray-500">
-                  Loading enrollment history...
+                  {t("students.enrollmentHistory.loading")}
                 </p>
               </div>
             </div>
@@ -285,10 +343,10 @@ const EnrollmentHistoryModal = ({
                 </svg>
               </div>
               <h3 className="text-base font-semibold text-gray-900">
-                No Enrollment History
+                {t("students.enrollmentHistory.empty.title")}
               </h3>
               <p className="mt-2 text-sm text-gray-500">
-                This student has no enrollment records yet.
+                {t("students.enrollmentHistory.empty.subtitle")}
               </p>
             </div>
           )}
@@ -300,7 +358,7 @@ const EnrollmentHistoryModal = ({
                 <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                   <div className="rounded-xl border border-gray-200 bg-gradient-to-br from-white to-gray-50 p-3 shadow-sm">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                      Enrollments
+                      {t("students.enrollmentHistory.summary.enrollments")}
                     </p>
                     <p className="mt-1 text-xl font-bold text-gray-900">
                       {summary.totalEnrollments}
@@ -308,7 +366,7 @@ const EnrollmentHistoryModal = ({
                   </div>
                   <div className="rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-3 shadow-sm">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-600">
-                      Total Amount
+                      {t("students.enrollmentHistory.summary.totalAmount")}
                     </p>
                     <p className="mt-1 text-xl font-bold text-blue-700">
                       af {Number(summary.totalAmount).toFixed(2)}
@@ -316,7 +374,7 @@ const EnrollmentHistoryModal = ({
                   </div>
                   <div className="rounded-xl border border-green-200 bg-gradient-to-br from-green-50 to-white p-3 shadow-sm">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-green-600">
-                      Paid
+                      {t("students.enrollmentHistory.summary.paid")}
                     </p>
                     <p className="mt-1 text-xl font-bold text-green-700">
                       {summary.paidCount}
@@ -324,7 +382,7 @@ const EnrollmentHistoryModal = ({
                   </div>
                   <div className="rounded-xl border border-yellow-200 bg-gradient-to-br from-yellow-50 to-white p-3 shadow-sm">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-yellow-600">
-                      Pending
+                      {t("students.enrollmentHistory.summary.pending")}
                     </p>
                     <p className="mt-1 text-xl font-bold text-yellow-700">
                       {summary.pendingCount}
@@ -332,7 +390,7 @@ const EnrollmentHistoryModal = ({
                   </div>
                   <div className="rounded-xl border border-purple-200 bg-gradient-to-br from-purple-50 to-white p-3 shadow-sm">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-purple-600">
-                      Scored
+                      {t("students.enrollmentHistory.summary.scored")}
                     </p>
                     <p className="mt-1 text-xl font-bold text-purple-700">
                       {summary.scoredCount ?? scoredRecords}
@@ -340,7 +398,7 @@ const EnrollmentHistoryModal = ({
                   </div>
                   <div className="rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-3 shadow-sm">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
-                      Avg. Score
+                      {t("students.enrollmentHistory.summary.avgScore")}
                     </p>
                     <p
                       className={`mt-1 text-xl font-bold ${getScoreTextColor(
@@ -364,83 +422,81 @@ const EnrollmentHistoryModal = ({
                       <tr className="bg-gradient-to-r from-slate-800 to-slate-700 text-white">
                         <th
                           colSpan={7}
-                          className="border-r border-slate-600 px-4 py-2 text-left text-[10px] font-bold uppercase tracking-widest"
+                          className="border-r border-slate-600 px-4 py-2 text-start text-[10px] font-bold uppercase tracking-widest"
                         >
-                          📚 Course Details
+                          {t("students.enrollmentHistory.groups.course")}
                         </th>
                         <th
                           colSpan={3}
-                          className="border-r border-slate-600 px-4 py-2 text-left text-[10px] font-bold uppercase tracking-widest"
+                          className="border-r border-slate-600 px-4 py-2 text-start text-[10px] font-bold uppercase tracking-widest"
                         >
-                          💰 Financial
+                          {t("students.enrollmentHistory.groups.financial")}
                         </th>
-                        {/* ✅ Payment group: 2 → 3 columns (added Period) */}
                         <th
                           colSpan={3}
-                          className="border-r border-slate-600 px-4 py-2 text-left text-[10px] font-bold uppercase tracking-widest"
+                          className="border-r border-slate-600 px-4 py-2 text-start text-[10px] font-bold uppercase tracking-widest"
                         >
-                          💳 Payment
+                          {t("students.enrollmentHistory.groups.payment")}
                         </th>
                         <th
                           colSpan={4}
-                          className="px-4 py-2 text-left text-[10px] font-bold uppercase tracking-widest"
+                          className="px-4 py-2 text-start text-[10px] font-bold uppercase tracking-widest"
                         >
-                          📊 Score & Result
+                          {t("students.enrollmentHistory.groups.scoreResult")}
                         </th>
                       </tr>
 
                       <tr className="bg-slate-100 shadow-sm">
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          #
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.hash")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Book
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.book")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Teacher
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.teacher")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Class
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.class")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Time
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.time")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Duration
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.duration")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Status
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.status")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Fee
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.fee")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Discount
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.discount")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Final Fee
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.finalFee")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Payment
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.payment")}
                         </th>
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Pay Date
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.payDate")}
                         </th>
-                        {/* ✅ NEW column header */}
-                        <th className="border-b border-r border-slate-200 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Period
+                        <th className="border-b border-r border-slate-200 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          {t("students.enrollmentHistory.columns.period")}
                         </th>
-                        <th className="border-b border-r border-slate-200 bg-indigo-50/60 px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                          Midterm
+                        <th className="border-b border-r border-slate-200 bg-indigo-50/60 px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                          {t("students.enrollmentHistory.columns.midterm")}
                         </th>
-                        <th className="border-b border-r border-slate-200 bg-indigo-50/60 px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                          Final
+                        <th className="border-b border-r border-slate-200 bg-indigo-50/60 px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                          {t("students.enrollmentHistory.columns.final")}
                         </th>
-                        <th className="border-b border-r border-slate-200 bg-indigo-50/60 px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                          Total
+                        <th className="border-b border-r border-slate-200 bg-indigo-50/60 px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                          {t("students.enrollmentHistory.columns.total")}
                         </th>
-                        <th className="border-b border-slate-200 bg-indigo-50/60 px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                          Result
+                        <th className="border-b border-slate-200 bg-indigo-50/60 px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                          {t("students.enrollmentHistory.columns.result")}
                         </th>
                       </tr>
                     </thead>
@@ -463,17 +519,19 @@ const EnrollmentHistoryModal = ({
                               {idx + 1}
                               {idx === 0 && (
                                 <span className="ml-1.5 inline-flex items-center rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-700">
-                                  Latest
+                                  {t("students.enrollmentHistory.badge.latest")}
                                 </span>
                               )}
                             </td>
                             <td className="border-r border-gray-100 px-4 py-3">
                               <p className="text-sm font-semibold text-gray-900">
-                                {record.bookName || "N/A"}
+                                {record.bookName || t("common.na")}
                               </p>
                               {record.bookLevelOrder !== undefined && (
                                 <p className="text-[10px] font-medium text-gray-500">
-                                  Level {record.bookLevelOrder}
+                                  {t("students.enrollmentHistory.bookLevel", {
+                                    level: record.bookLevelOrder,
+                                  })}
                                 </p>
                               )}
                             </td>
@@ -482,7 +540,7 @@ const EnrollmentHistoryModal = ({
                             </td>
                             <td className="border-r border-gray-100 px-4 py-3">
                               <p className="text-sm text-gray-900">
-                                {record.className || "N/A"}
+                                {record.className || t("common.na")}
                               </p>
                               {record.classBlock && (
                                 <p className="text-[10px] text-gray-500">
@@ -507,16 +565,18 @@ const EnrollmentHistoryModal = ({
                                   record.enrollmentStatus,
                                 )}`}
                               >
-                                {record.enrollmentStatus}
+                                {getEnrollmentStatusLabel(
+                                  record.enrollmentStatus,
+                                )}
                               </span>
                             </td>
-                            <td className="border-r border-gray-100 px-4 py-3 text-right text-sm tabular-nums text-gray-700">
+                            <td className="border-r border-gray-100 px-4 py-3 text-end text-sm tabular-nums text-gray-700">
                               {formatCurrency(record.fee)}
                             </td>
-                            <td className="border-r border-gray-100 px-4 py-3 text-right text-sm tabular-nums text-orange-600">
+                            <td className="border-r border-gray-100 px-4 py-3 text-end text-sm tabular-nums text-orange-600">
                               -{formatCurrency(record.discount)}
                             </td>
-                            <td className="border-r border-gray-100 px-4 py-3 text-right text-sm font-bold tabular-nums text-blue-700">
+                            <td className="border-r border-gray-100 px-4 py-3 text-end text-sm font-bold tabular-nums text-blue-700">
                               {formatCurrency(record.finalFee)}
                             </td>
                             <td className="border-r border-gray-100 px-4 py-3">
@@ -525,18 +585,17 @@ const EnrollmentHistoryModal = ({
                                   record.paymentStatus,
                                 )}`}
                               >
-                                {record.paymentStatus}
+                                {getPaymentStatusLabel(record.paymentStatus)}
                               </span>
                             </td>
                             <td className="border-r border-gray-100 px-4 py-3 text-xs text-gray-700">
                               {formatDate(record.paymentDate)}
                             </td>
-                            {/* ✅ NEW body cell — Period of pay */}
                             <td className="border-r border-gray-100 px-4 py-3 text-xs font-medium tabular-nums text-gray-700">
                               {formatPeriod(record.period_of_pay)}
                             </td>
 
-                            <td className="border-r border-gray-100 bg-indigo-50/20 px-4 py-3 text-right text-xs tabular-nums">
+                            <td className="border-r border-gray-100 bg-indigo-50/20 px-4 py-3 text-end text-xs tabular-nums">
                               {hasScore ? (
                                 <span className="font-medium text-gray-800">
                                   {formatScore(midterm)}
@@ -545,7 +604,7 @@ const EnrollmentHistoryModal = ({
                                 <span className="text-gray-400">—</span>
                               )}
                             </td>
-                            <td className="border-r border-gray-100 bg-indigo-50/20 px-4 py-3 text-right text-xs tabular-nums">
+                            <td className="border-r border-gray-100 bg-indigo-50/20 px-4 py-3 text-end text-xs tabular-nums">
                               {hasScore && finalScore !== null ? (
                                 <span className="font-medium text-gray-800">
                                   {formatScore(finalScore)}
@@ -554,7 +613,7 @@ const EnrollmentHistoryModal = ({
                                 <span className="text-gray-400">—</span>
                               )}
                             </td>
-                            <td className="border-r border-gray-100 bg-indigo-50/20 px-4 py-3 text-right">
+                            <td className="border-r border-gray-100 bg-indigo-50/20 px-4 py-3 text-end">
                               {totalScore !== null ? (
                                 <span
                                   className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${getScoreBadgeColor(
@@ -573,7 +632,7 @@ const EnrollmentHistoryModal = ({
                                   record.result,
                                 )}`}
                               >
-                                {record.result}
+                                {getResultLabel(record.result)}
                               </span>
                             </td>
                           </tr>
@@ -581,17 +640,15 @@ const EnrollmentHistoryModal = ({
                       })}
                     </tbody>
 
-                    {/* ✅ Fixed tfoot colspans:
-                        7 (Course) + 1 + 1 + 1 (Financial) + 3 (Payment) + 4 (Score) = 17 */}
                     <tfoot className="sticky bottom-0 z-10">
                       <tr className="border-t-2 border-slate-300 bg-gradient-to-r from-slate-100 to-slate-50">
                         <td
                           colSpan={7}
-                          className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-600"
+                          className="px-4 py-3 text-end text-xs font-bold uppercase tracking-wider text-slate-600"
                         >
-                          Grand Total
+                          {t("students.enrollmentHistory.grandTotal")}
                         </td>
-                        <td className="px-4 py-3 text-right text-sm font-bold tabular-nums text-slate-800">
+                        <td className="px-4 py-3 text-end text-sm font-bold tabular-nums text-slate-800">
                           {formatCurrency(
                             history.reduce(
                               (sum, r) =>
@@ -600,7 +657,7 @@ const EnrollmentHistoryModal = ({
                             ),
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right text-sm font-bold tabular-nums text-orange-600">
+                        <td className="px-4 py-3 text-end text-sm font-bold tabular-nums text-orange-600">
                           -
                           {formatCurrency(
                             history.reduce(
@@ -610,7 +667,7 @@ const EnrollmentHistoryModal = ({
                             ),
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right text-sm font-extrabold tabular-nums text-blue-700">
+                        <td className="px-4 py-3 text-end text-sm font-extrabold tabular-nums text-blue-700">
                           {formatCurrency(
                             history.reduce(
                               (sum, r) =>
@@ -624,8 +681,14 @@ const EnrollmentHistoryModal = ({
                           {summary?.averageTotalScore !== undefined &&
                             summary?.averageTotalScore !== null && (
                               <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">
-                                Avg Score:{" "}
-                                {Number(summary.averageTotalScore).toFixed(1)}
+                                {t(
+                                  "students.enrollmentHistory.avgScoreFooter",
+                                  {
+                                    score: Number(
+                                      summary.averageTotalScore,
+                                    ).toFixed(1),
+                                  },
+                                )}
                               </span>
                             )}
                         </td>
@@ -642,24 +705,23 @@ const EnrollmentHistoryModal = ({
         <div className="flex items-center justify-between border-t border-gray-200 bg-slate-50 px-6 py-4">
           <p className="text-xs text-gray-500">
             {history.length > 0 && (
-              <>
-                Showing <strong>{history.length}</strong> record
-                {history.length !== 1 ? "s" : ""} ·{" "}
-                <span className="font-medium text-emerald-600">
-                  Newest first
-                </span>{" "}
-                ·{" "}
-                <span className="font-medium text-indigo-600">
-                  {scoredRecords} scored
-                </span>
-              </>
+              <Trans
+                i18nKey="students.enrollmentHistory.footer.showing"
+                count={history.length}
+                values={{ scored: scoredRecords }}
+                components={{
+                  b: <strong />,
+                  g: <span className="font-medium text-emerald-600" />,
+                  s: <span className="font-medium text-indigo-600" />,
+                }}
+              />
             )}
           </p>
           <button
             onClick={onClose}
             className="rounded-lg bg-slate-800 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-900"
           >
-            Close
+            {t("common.close")}
           </button>
         </div>
       </div>

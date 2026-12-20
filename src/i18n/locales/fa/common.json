@@ -161,7 +161,7 @@
         "bookNameRequired": "نام کتاب الزامی است",
         "levelOrderRequired": "ترتیب سطح الزامی است و باید بزرگتر از ۰ باشد",
         "durationWeeksRequired": "مدت هفته الزامی است و باید بزرگتر از ۰ باشد",
-        "passingScoreRequired": "نمره قبولی الزامی است و باید بزرگتر از ۰ باشد"
+        "passingScoreRequired": "نمره کامیابی الزامی است و باید بزرگتر از ۰ باشد"
       },
       "duplicateError": {
         "code": "این کد کتاب قبلاً استفاده شده است. لطفاً کد دیگری وارد کنید.",
@@ -496,7 +496,10 @@
     "noChanges": "هیچ تغییری انجام نشد.",
     "retry": "تلاش مجدد",
     "loading": "در حال بارگذاری...",
-    "na": "غیر موجود"
+    "na": "غیر موجود",
+    "view": "مشاهده",
+    "apply": "اعمال",
+    "clear": "پاک کردن"
   },
   "classes": {
     "addClass": {
@@ -627,6 +630,832 @@
       "no": "نه",
       "yesDelete": "بله، حذف کن",
       "lastEdited": "آخرین ویرایش: {{date}}"
+    }
+  },
+  "students": {
+    "register": {
+      "title": "راجستر نمودن شاگرد",
+      "subtitle": "افزودن یک شاگرد جدید به سیستم",
+      "requiredNote": "نشان‌دهنده فیلد الزامی است",
+      "success": "شاگرد با موفقیت راجستر شد!",
+      "optionalTag": "(اختیاری)",
+      "allOptionalTag": "(همه اختیاری)",
+      "imageAlt": "پیش‌نمایش شاگرد",
+      "errors": {
+        "invalidImageType": "لطفاً یک فایل تصویر معتبر آپلود کنید (jpg، jpeg یا png)",
+        "imageTooLarge": "اندازه تصویر باید کمتر از ۵ مگابایت باشد",
+        "firstNameRequired": "نام الزامی است",
+        "lastNameRequired": "تخلص الزامی است",
+        "phoneRequired": "شماره تماس الزامی است",
+        "phoneFormat": "شماره تماس باید با 07 شروع شود و ۱۰ رقم باشد (مثلاً 0777123456)",
+        "fatherPhoneFormat": "شماره تماس پدر باید با 07 شروع شود و ۱۰ رقم باشد (مثلاً 0777123456)"
+      },
+      "sections": {
+        "personal": "معلومات شخصی",
+        "additional": "معلومات اضافی"
+      },
+      "fields": {
+        "firstName": "نام",
+        "lastName": "تخلص",
+        "phone": "شماره تماس",
+        "studentImage": "عکس شاگرد",
+        "gender": "جنسیت",
+        "fatherName": "نام پدر",
+        "fatherPhone": "شماره تماس پدر",
+        "status": "وضعیت",
+        "notes": "یادداشت‌ها"
+      },
+      "placeholders": {
+        "firstName": "نام را وارد کنید",
+        "lastName": "تخلص را وارد کنید",
+        "phone": "0777123456",
+        "fatherName": "نام پدر را وارد کنید (اختیاری)",
+        "fatherPhone": "0777123456 (اختیاری)",
+        "notes": "یادداشت‌های اضافی درباره شاگرد (اختیاری)"
+      },
+      "hints": {
+        "phoneFormat": "باید با 07 شروع شود و ۱۰ رقم باشد (مثلاً 0777123456)",
+        "imageOptional": "اختیاری — JPG، JPEG، PNG (حداکثر ۵ مگابایت)",
+        "genderOptional": "اختیاری — به طور پیش‌فرض مرد",
+        "fatherPhoneOptional": "اختیاری — در صورت وارد کردن باید با 07 شروع شود و ۱۰ رقم باشد",
+        "statusOptional": "اختیاری — به طور پیش‌فرض فعال"
+      },
+      "gender": {
+        "male": "مرد",
+        "female": "زن"
+      },
+      "statusOptions": {
+        "active": "فعال",
+        "inactive": "غیرفعال",
+        "graduated": "فارغ‌التحصیل"
+      },
+      "buttons": {
+        "remove": "حذف",
+        "registering": "در حال راجستر...",
+        "register": "راجستر نمودن شاگرد"
+      }
+    },
+    "allStudents": {
+      "loading": "در حال بارگذاری شاگردان...",
+      "title": "همه شاگردان",
+      "subtitle": "مشاهده و مدیریت همه شاگردان در سیستم",
+      "deleteFailed": "حذف شاگرد ناکام ماند. لطفاً دوباره تلاش کنید.",
+      "search": {
+        "type": {
+          "name": "بر اساس نام",
+          "number": "بر اساس شماره شاگرد"
+        },
+        "placeholder": {
+          "name": "جستجو بر اساس نام...",
+          "number": "جستجو بر اساس شماره شاگرد..."
+        },
+        "clearTitle": "پاک کردن جستجو",
+        "button": {
+          "search": "جستجو",
+          "searching": "در حال جستجو..."
+        }
+      },
+      "actions": {
+        "addNew": "+ افزودن شاگرد جدید",
+        "enrollments": "ثبت نام",
+        "scores": "نمرات",
+        "history": "📋 تاریخچه",
+        "historyTitle": "مشاهده تاریخچه ثبت‌نام و پرداخت"
+      },
+      "filterBar": {
+        "filterByDate": "فیلتر بر اساس تاریخ",
+        "from": "از:",
+        "to": "به:",
+        "showAll": "نمایش همه شاگردان",
+        "allUnenrolled": "همه ثبت‌نام‌نشده‌ها",
+        "moreFilter": "⚙ فیلتر بیشتر",
+        "activeFilters": "فیلترهای فعال:",
+        "teacherFiltered": "فیلتر استاد",
+        "bookFiltered": "فیلتر کتاب",
+        "time": "زمان: {{time}}",
+        "fromDate": "از: {{date}}",
+        "toDate": "به: {{date}}"
+      },
+      "badges": {
+        "name": "🔍 نام: \"{{name}}\"",
+        "number": "🔍 شماره شاگرد: \"{{number}}\""
+      },
+      "results": {
+        "paginated": "نمایش <b>{{shown}}</b> از <b>{{total}}</b> شاگرد",
+        "paginatedPage": "(صفحه {{current}} از {{total}})",
+        "unenrolled_one": "<b>{{count}}</b> شاگرد ثبت‌نام‌نشده یافت شد",
+        "unenrolled_other": "<b>{{count}}</b> شاگرد ثبت‌نام‌نشده یافت شد",
+        "nameResult_one": "<b>{{count}}</b> نتیجه برای نام \"{{name}}\" یافت شد",
+        "nameResult_other": "<b>{{count}}</b> نتیجه برای نام \"{{name}}\" یافت شد",
+        "numberResult_one": "<b>{{count}}</b> نتیجه برای شماره شاگرد \"{{number}}\" یافت شد",
+        "numberResult_other": "<b>{{count}}</b> نتیجه برای شماره شاگرد \"{{number}}\" یافت شد",
+        "filtered_one": "<b>{{count}}</b> شاگرد مطابق فیلترها یافت شد",
+        "filtered_other": "<b>{{count}}</b> شاگرد مطابق فیلترها یافت شد"
+      },
+      "empty": {
+        "title": {
+          "unenrolled": "هیچ شاگرد ثبت‌نام‌نشده‌ای وجود ندارد",
+          "search": "نتیجه‌ای یافت نشد",
+          "filtered": "هیچ شاگردی با فیلترها مطابقت ندارد",
+          "paginated": "هیچ شاگردی یافت نشد"
+        },
+        "subtitle": {
+          "unenrolled": "همه شاگردان در حال حاضر در دوره‌ها ثبت‌نام شده‌اند.",
+          "searchName": "هیچ شاگردی با نام \"{{name}}\" یافت نشد. نام دیگری را امتحان کنید.",
+          "searchNumber": "هیچ شاگردی با شماره \"{{number}}\" یافت نشد. شماره دیگری را امتحان کنید.",
+          "filtered": "هیچ شاگردی با فیلترهای انتخاب‌شده مطابقت ندارد. برخی فیلترها را حذف کنید.",
+          "paginated": "هنوز هیچ شاگردی ثبت نشده است."
+        },
+        "clearFilters": "پاک کردن فیلترها",
+        "addFirst": "اولین شاگرد خود را اضافه کنید"
+      },
+      "table": {
+        "student": "شاگرد",
+        "actions": "عملکردها"
+      },
+      "pagination": {
+        "showing": "نمایش",
+        "of": "از",
+        "students": "شاگرد",
+        "first": "اول",
+        "last": "آخر"
+      }
+    },
+    "detailModal": {
+      "title": "جزئیات شاگرد",
+      "subtitle": "معلومات کامل این شاگرد",
+      "studentNumberLabel": "شاگرد #{{number}}",
+      "registeredLabel": "ثبت‌شده در: {{date}}",
+      "sections": {
+        "personal": "معلومات شخصی",
+        "familyStatus": "خانواده و وضعیت",
+        "system": "معلومات سیستم"
+      },
+      "fields": {
+        "firstName": "نام",
+        "lastName": "تخلص",
+        "gender": "جنسیت",
+        "phone": "شماره تماس",
+        "birthDate": "تاریخ تولد",
+        "fatherName": "نام پدر",
+        "fatherPhone": "شماره تماس پدر",
+        "status": "وضعیت",
+        "address": "آدرس",
+        "notes": "یادداشت‌ها",
+        "createdAt": "ایجاد شده در",
+        "updatedAt": "به‌روزرسانی شده در",
+        "id": "شناسه"
+      }
+    },
+    "enrollmentHistory": {
+      "title": "تاریخچه ثبت‌نام و پرداخت",
+      "noId": "بدون شناسه",
+      "loading": "در حال بارگذاری تاریخچه ثبت‌نام...",
+      "empty": {
+        "title": "تاریخچه ثبت‌نام موجود نیست",
+        "subtitle": "این شاگرد هنوز هیچ سابقه ثبت‌نامی ندارد."
+      },
+      "summary": {
+        "enrollments": "ثبت‌نام‌ها",
+        "totalAmount": "مبلغ کل",
+        "paid": "پرداخت‌شده",
+        "pending": "در انتظار",
+        "scored": "نمره‌دار",
+        "avgScore": "میانگین نمره"
+      },
+      "groups": {
+        "course": "📚 جزئیات دوره",
+        "financial": "💰 مالی",
+        "payment": "💳 پرداخت",
+        "scoreResult": "📊 نمره و نتیجه"
+      },
+      "columns": {
+        "hash": "#",
+        "book": "کتاب",
+        "teacher": "استاد",
+        "class": "صنف",
+        "time": "زمان",
+        "duration": "مدت",
+        "status": "وضعیت",
+        "fee": "فیس",
+        "discount": "تخفیف",
+        "finalFee": "فیس نهایی",
+        "payment": "پرداخت",
+        "payDate": "تاریخ پرداخت",
+        "period": "دوره",
+        "midterm": "میان‌ترم",
+        "final": "نهایی",
+        "total": "مجموع",
+        "result": "نتیجه"
+      },
+      "badge": {
+        "latest": "جدیدترین"
+      },
+      "bookLevel": "سطح {{level}}",
+      "grandTotal": "مجموع کل",
+      "avgScoreFooter": "میانگین نمره: {{score}}",
+      "periodMonth_one": "{{count}} ماه",
+      "periodMonth_other": "{{count}} ماه",
+      "footer": {
+        "showing_one": "نمایش <b>{{count}}</b> رکورد · <g>جدیدترین اول</g> · <s>{{scored}} نمره‌دار</s>",
+        "showing_other": "نمایش <b>{{count}}</b> رکورد · <g>جدیدترین اول</g> · <s>{{scored}} نمره‌دار</s>"
+      },
+      "status": {
+        "paid": "پرداخت‌شده",
+        "pending": "در انتظار",
+        "partiallyPaid": "پرداخت جزئی",
+        "partial": "جزئی",
+        "unpaid": "پرداخت‌نشده",
+        "overdue": "سرِ رسید"
+      },
+      "enrollmentStatus": {
+        "studying": "در حال تحصیل",
+        "completed": "تکمیل‌شده",
+        "pending": "در انتظار",
+        "dropped": "رها‌شده"
+      },
+      "result": {
+        "passed": "کامیاب",
+        "failed": "ناکام",
+        "inProgress": "در حال پیشرفت",
+        "pending": "در انتظار"
+      }
+    },
+    "moreFilter": {
+      "title": "فیلترهای بیشتر",
+      "subtitle": "فیلتر شاگردان بر اساس جزئیات ثبت‌نام (همه اختیاری)",
+      "fields": {
+        "teacher": "استاد",
+        "book": "کتاب",
+        "time": "زمان",
+        "fromDate": "از تاریخ",
+        "toDate": "تا تاریخ"
+      },
+      "options": {
+        "teachersLoading": "در حال بارگذاری اساتید...",
+        "allTeachers": "همه اساتید",
+        "allTeachersWithCount": "همه اساتید ({{count}})",
+        "booksLoading": "در حال بارگذاری کتاب‌ها...",
+        "allBooks": "همه کتاب‌ها",
+        "allBooksWithCount": "همه کتاب‌ها ({{count}})",
+        "anyTime": "هر زمان (بدون فیلتر)"
+      },
+      "hints": {
+        "customTime": "یا یک زمان دلخواه در زیر تایپ کنید"
+      },
+      "placeholders": {
+        "time": "مثلاً 4-6 PM"
+      },
+      "note": {
+        "label": "توجه:",
+        "text": "فقط شاگردانی که حداقل یک ثبت‌نام دارند نمایش داده می‌شوند. شاگردان جدید بدون ثبت‌نام حذف می‌شوند."
+      },
+      "buttons": {
+        "clearAll": "پاک کردن همه",
+        "applying": "در حال اعمال...",
+        "applyFilters": "اعمال فیلترها"
+      }
+    },
+    "scoreAdd": {
+      "title": "افزودن نمره جدید",
+      "subtitle": "افزودن رکورد نمره برای {{name}}",
+      "unknownTeacher": "استاد نامشخص",
+      "success": "نمره با موفقیت افزوده شد!",
+      "infoNoteLabel": "ℹ️ توجه:",
+      "infoNoteText": "شما فقط می‌توانید برای کتاب‌هایی که این شاگرد در آن‌ها ثبت‌نام کرده نمره اضافه کنید.",
+      "availableCount_one": "{{count}} کتاب برای نمره‌دهی موجود است",
+      "availableCount_other": "{{count}} کتاب برای نمره‌دهی موجود است",
+      "errors": {
+        "studentIdMissing": "شناسه شاگرد موجود نیست",
+        "bookRequired": "لطفاً یک کتاب انتخاب کنید",
+        "bookNotEnrolled": "لطفاً کتابی را انتخاب کنید که این شاگرد در آن ثبت‌نام کرده است",
+        "bookAlreadyScored": "این کتاب قبلاً رکورد نمره دارد. لطفاً به جای آن از ویرایش استفاده کنید.",
+        "teacherRequired": "لطفاً یک استاد انتخاب کنید",
+        "scoreRequired": "لطفاً حداقل نمره میان‌ترم یا نهایی را وارد کنید"
+      },
+      "emptyStates": {
+        "noEnrollments": {
+          "title": "هیچ ثبت‌نامی یافت نشد",
+          "subtitle": "این شاگرد هنوز در هیچ دوره‌ای ثبت‌نام نکرده است. لطفاً ابتدا شاگرد را در یک دوره ثبت‌نام کنید، سپس نمره اضافه نمایید."
+        },
+        "allScored": {
+          "title": "همه کتاب‌ها قبلاً نمره دارند",
+          "subtitle": "این شاگرد در حال حاضر برای همه کتاب‌های ثبت‌نام‌شده نمره دارد. برای ویرایش نمرات موجود از دکمه ویرایش استفاده کنید."
+        }
+      },
+      "fields": {
+        "selectBook": "انتخاب کتاب",
+        "midtermScore": "نمره میان‌ترم",
+        "finalScore": "نمره نهایی",
+        "totalScore": "نمره کل",
+        "date": "تاریخ",
+        "time": "زمان",
+        "notes": "یادداشت‌ها"
+      },
+      "bookCard": {
+        "book": "کتاب: {{name}}",
+        "teacher": "استاد: {{name}}",
+        "time": "زمان: {{time}}"
+      },
+      "hints": {
+        "optional": "اختیاری",
+        "autoCalculated": "محاسبه خودکار",
+        "autoFilledFromEnrollment": "✓ پر شده از ثبت‌نام",
+        "canBeEdited": "در صورت نیاز قابل ویرایش است"
+      },
+      "placeholders": {
+        "midtermScore": "نمره میان‌ترم را وارد کنید",
+        "finalScore": "نمره نهایی را وارد کنید",
+        "time": "مثلاً 3-4 PM",
+        "date": "انتخاب تاریخ",
+        "notes": "یادداشت‌های اضافی (اختیاری)"
+      },
+      "buttons": {
+        "add": "افزودن نمره"
+      }
+    },
+    "scoreUpdate": {
+      "title": "به‌روزرسانی نمره",
+      "subtitle": "ویرایش جزئیات نمره این شاگرد",
+      "success": "نمره با موفقیت به‌روزرسانی شد!",
+      "errors": {
+        "midtermRange": "نمره میان‌ترم باید بین ۰ و ۵۰ باشد",
+        "finalRange": "نمره نهایی باید بین ۰ و ۵۰ باشد"
+      },
+      "fields": {
+        "midtermScore": "نمره میان‌ترم",
+        "finalScore": "نمره نهایی",
+        "totalScore": "نمره کل",
+        "date": "تاریخ",
+        "time": "زمان",
+        "notes": "یادداشت‌ها"
+      },
+      "hints": {
+        "autoCalculated": "محاسبه خودکار: میان‌ترم + نهایی"
+      },
+      "placeholders": {
+        "date": "انتخاب تاریخ",
+        "time": "مثلاً 3-4 PM",
+        "notes": "یادداشت‌های اضافی (اختیاری)"
+      }
+    },
+    "deleteModal": {
+      "title": "حذف شاگرد",
+      "subtitle": "آیا مطمئن هستید که می‌خواهید این شاگرد را حذف کنید؟",
+      "noId": "بدون شناسه",
+      "noPhone": "بدون شماره تماس",
+      "warning": "این عمل قابل بازگشت نیست. این کار شاگرد و تمام معلومات وی را به طور دائمی حذف می‌کند.",
+      "delete": "حذف شاگرد"
+    },
+    "editModal": {
+      "title": "ویرایش شاگرد",
+      "titleEnrollments": "همه ثبت‌نام‌ها",
+      "enrollmentsCount_one": "{{count}} ثبت‌نام",
+      "enrollmentsCount_other": "{{count}} ثبت‌نام",
+      "backToMenu": "بازگشت به منو",
+      "invalidDate": "تاریخ نامعتبر",
+      "menu": {
+        "allEnrollments": {
+          "title": "همه ثبت‌نام‌ها",
+          "subtitle": "مشاهده همه ثبت‌نام‌ها و پرداخت‌های دوره"
+        },
+        "personalInfo": {
+          "title": "ویرایش معلومات شخصی",
+          "subtitle": "به‌روزرسانی معلومات شخصی شاگرد"
+        }
+      },
+      "enrollments": {
+        "book": "کتاب",
+        "teacher": "استاد",
+        "dates": "تاریخ‌ها",
+        "status": "وضعیت",
+        "fee": "فیس",
+        "payment": "پرداخت",
+        "actions": "عملکردها",
+        "start": "شروع:",
+        "end": "پایان:",
+        "result": "نتیجه",
+        "empty": {
+          "title": "هنوز ثبت‌نامی وجود ندارد",
+          "subtitle": "این شاگرد هنوز در هیچ دوره‌ای ثبت‌نام نکرده است."
+        },
+        "editForm": {
+          "book": "کتاب",
+          "teacher": "استاد",
+          "class": "صنف",
+          "startDate": "تاریخ شروع",
+          "endDate": "تاریخ پایان",
+          "fee": "فیس (افغانی)",
+          "discount": "تخفیف (افغانی)",
+          "finalFee": "فیس نهایی",
+          "autoCalculated": "محاسبه خودکار: فیس - تخفیف",
+          "paymentStatus": "وضعیت پرداخت",
+          "paymentDate": "تاریخ پرداخت",
+          "selectBook": "انتخاب کتاب",
+          "selectTeacher": "انتخاب استاد",
+          "selectClass": "انتخاب صنف",
+          "noBlock": "بدون بلاک",
+          "datePlaceholder": "انتخاب تاریخ",
+          "resultPlaceholder": "مثلاً 85%، کامیاب"
+        }
+      },
+      "enrollmentStatusOptions": {
+        "studying": "در حال تحصیل",
+        "completed": "تکمیل‌شده",
+        "passed": "کامیاب",
+        "dropped": "رها‌شده",
+        "pending": "در انتظار"
+      },
+      "paymentStatusOptions": {
+        "paid": "پرداخت‌شده",
+        "pending": "در انتظار",
+        "partial": "جزئی",
+        "unpaid": "پرداخت‌نشده",
+        "overdue": "سرِ رسید"
+      },
+      "messages": {
+        "updateSuccess": "✅ ثبت‌نام با موفقیت به‌روزرسانی شد!",
+        "deleteConfirm": "آیا مطمئن هستید که می‌خواهید این ثبت‌نام را حذف کنید؟ این کار پرداخت مرتبط را نیز حذف خواهد کرد.",
+        "deleteSuccess": "ثبت‌نام با موفقیت حذف شد!",
+        "deleteFailed": "حذف ثبت‌نام ناکام ماند"
+      }
+    },
+    "enrollmentModal": {
+      "title": "ثبت‌نام شاگرد",
+      "subtitle": "ثبت‌نام {{firstName}} {{lastName}} در یک دوره جدید",
+      "historyButton": "📋 تاریخچه",
+      "historyButtonTitle": "مشاهده تاریخچه ثبت‌نام و پرداخت",
+      "loadingData": "در حال بارگذاری معلومات...",
+      "sections": {
+        "course": {
+          "title": "معلومات دوره",
+          "subtitle": "دوره، صنف و استاد را انتخاب کنید"
+        },
+        "schedule": {
+          "title": "برنامه دوره",
+          "subtitle": "دوره چه زمانی شروع و تمام می‌شود؟"
+        },
+        "payment": {
+          "title": "معلومات پرداخت",
+          "subtitle": "فیس، تخفیف و تاریخ پرداخت"
+        },
+        "advanced": {
+          "title": "اختیارات پیشرفته",
+          "subtitle": "اختیاری — وضعیت پیش‌فرض ثبت‌نام را تغییر دهید"
+        }
+      },
+      "fields": {
+        "book": "کتاب",
+        "class": "صنف",
+        "teacher": "استاد",
+        "startDate": "تاریخ شروع",
+        "endDate": "تاریخ پایان",
+        "time": "زمان",
+        "fee": "فیس (افغانی)",
+        "discount": "تخفیف (افغانی)",
+        "finalFee": "فیس نهایی",
+        "paymentDate": "تاریخ پرداخت",
+        "periodOfPay": "مدت پرداخت (اختیاری)",
+        "status": "وضعیت",
+        "result": "نتیجه",
+        "paymentStatus": "وضعیت پرداخت"
+      },
+      "placeholders": {
+        "selectBook": "انتخاب کتاب",
+        "selectClass": "انتخاب صنف",
+        "selectTeacher": "انتخاب استاد",
+        "date": "انتخاب تاریخ",
+        "time": "مثلاً 4-6 PM"
+      },
+      "hints": {
+        "defaultToday": "پیش‌فرض: امروز",
+        "defaultOneMonth": "پیش‌فرض: یک ماه از امروز",
+        "timeHint": "مثلاً 4-6 PM، 10-12 AM",
+        "feeAutoFilled": "از کتاب پر شده، قابل ویرایش",
+        "finalFeeAutoCalc": "محاسبه خودکار: فیس - تخفیف",
+        "defaultStudying": "پیش‌فرض: در حال تحصیل",
+        "defaultInProgress": "پیش‌فرض: در حال پیشرفت",
+        "defaultPaid": "پیش‌فرض: پرداخت‌شده"
+      },
+      "toggle": {
+        "showMore": "نمایش بیشتر (اختیارات پیشرفته)",
+        "hideMore": "پنهان کردن اختیارات پیشرفته",
+        "hint": "وضعیت، نتیجه و وضعیت پرداخت به طور پیش‌فرض استفاده می‌شوند (در حال تحصیل، در حال پیشرفت، پرداخت‌شده) بهتر است تغییر داده نشوند."
+      },
+      "statusOptions": {
+        "studying": "در حال تحصیل",
+        "pending": "در انتظار",
+        "completed": "تکمیل‌شده",
+        "dropped": "رها‌شده"
+      },
+      "resultOptions": {
+        "inProgress": "در حال پیشرفت",
+        "passed": "کامیاب",
+        "failed": "ناکام",
+        "pending": "در انتظار"
+      },
+      "paymentStatusOptions": {
+        "paid": "پرداخت‌شده",
+        "pending": "در انتظار",
+        "partial": "جزئی",
+        "unpaid": "پرداخت‌نشده",
+        "overdue": "سرِ رسید"
+      },
+      "errors": {
+        "bookRequired": "لطفاً یک کتاب انتخاب کنید",
+        "classRequired": "لطفاً یک صنف انتخاب کنید",
+        "teacherRequired": "لطفاً یک استاد انتخاب کنید",
+        "startDateRequired": "لطفاً تاریخ شروع را انتخاب کنید",
+        "endDateRequired": "لطفاً تاریخ پایان را انتخاب کنید",
+        "feeRequired": "لطفاً مقدار فیس معتبری وارد کنید",
+        "paymentDateRequired": "لطفاً تاریخ پرداخت را انتخاب کنید",
+        "enrollFailed": "ثبت‌نام شاگرد ناکام ماند"
+      },
+      "success": {
+        "enrolled": "شاگرد با موفقیت ثبت‌نام شد!"
+      },
+      "buttons": {
+        "enrolling": "در حال ثبت‌نام...",
+        "enroll": "ثبت‌نام شاگرد"
+      }
+    },
+    "personalInfoModal": {
+      "title": "ویرایش معلومات شخصی",
+      "subtitle": "{{name}} - به‌روزرسانی معلومات شخصی",
+      "idLabel": "شناسه: {{id}}",
+      "imageAlt": "پیش‌نمایش شاگرد",
+      "success": "معلومات شاگرد با موفقیت به‌روزرسانی شد!",
+      "errors": {
+        "invalidImageType": "لطفاً یک فایل تصویر معتبر آپلود کنید (jpg، jpeg یا png)",
+        "imageTooLarge": "اندازه تصویر باید کمتر از ۵ مگابایت باشد",
+        "studentIdMissing": "شناسه شاگرد موجود نیست",
+        "firstNameRequired": "نام الزامی است",
+        "lastNameRequired": "تخلص الزامی است",
+        "phoneRequired": "شماره تماس الزامی است",
+        "phoneFormat": "شماره تماس باید با 07 شروع شود و ۱۰ رقم باشد (مثلاً 0777123456)",
+        "fatherPhoneFormat": "شماره تماس پدر باید با 07 شروع شود و ۱۰ رقم باشد (مثلاً 0777123456)"
+      },
+      "fields": {
+        "firstName": "نام",
+        "lastName": "تخلص",
+        "phone": "شماره تماس",
+        "studentImage": "عکس شاگرد",
+        "fatherName": "نام پدر",
+        "fatherPhone": "شماره تماس پدر",
+        "gender": "جنسیت",
+        "status": "وضعیت",
+        "notes": "یادداشت‌ها"
+      },
+      "placeholders": {
+        "notes": "یادداشت‌های اضافی (اختیاری)"
+      },
+      "hints": {
+        "phoneFormat": "باید با 07 شروع شود و ۱۰ رقم باشد",
+        "fatherPhoneFormat": "در صورت وارد کردن باید با 07 شروع شود و ۱۰ رقم باشد",
+        "imageReplace": "برای جایگزینی تصویر فعلی، تصویر جدید آپلود کنید"
+      },
+      "buttons": {
+        "remove": "حذف"
+      }
+    },
+    "scoresModal": {
+      "title": "نمرات شاگرد",
+      "avgBadge": "میانگین: {{value}}",
+      "subtitle": "{{name}} - همه رکوردهای نمره",
+      "invalidDate": "تاریخ نامعتبر",
+      "deleteSuccess": "نمره با موفقیت حذف شد!",
+      "buttons": {
+        "addScore": "افزودن نمره",
+        "refresh": "بازآوری",
+        "addFirstScore": "افزودن اولین نمره"
+      },
+      "empty": {
+        "title": "هنوز نمره‌ای وجود ندارد",
+        "subtitle": "این شاگرد هنوز هیچ رکورد نمره‌ای ندارد."
+      },
+      "table": {
+        "book": "کتاب",
+        "teacher": "استاد",
+        "midterm": "میان‌ترم",
+        "final": "نهایی",
+        "total": "مجموع",
+        "result": "نتیجه",
+        "date": "تاریخ",
+        "actions": "عملکردها"
+      },
+      "resultOptions": {
+        "passed": "کامیاب",
+        "failed": "ناکام",
+        "pending": "در انتظار",
+        "inProgress": "در حال پیشرفت"
+      },
+      "deleteConfirm": {
+        "title": "حذف نمره",
+        "subtitle": "آیا مطمئن هستید که می‌خواهید این نمره را حذف کنید؟",
+        "teacherLabel": "استاد: {{name}}",
+        "scoreSummary": "نمره: میان‌ترم: {{midterm}} | نهایی: {{final}} | مجموع: {{total}}",
+        "warning": "این عمل قابل بازگشت نیست.",
+        "deleteButton": "حذف نمره"
+      }
+    },
+    "addScores": {
+      "title": "افزودن نمرات شاگردان",
+      "subtitle": "شاگردان را بر اساس استاد، کتاب و صنف بیابید، سپس نمرات آن‌ها را وارد کنید",
+      "filtersHeading": "فیلترها",
+      "fields": {
+        "teacher": "استاد",
+        "book": "کتاب",
+        "class": "صنف",
+        "time": "زمان",
+        "fromDate": "از تاریخ",
+        "toDate": "تا تاریخ",
+        "optional": "(اختیاری)"
+      },
+      "placeholders": {
+        "selectTeacher": "انتخاب استاد",
+        "selectBook": "انتخاب کتاب",
+        "anyClass": "هر صنفی",
+        "time": "مثلاً \"4-6\"",
+        "date": "انتخاب تاریخ"
+      },
+      "buttons": {
+        "clear": "پاک کردن",
+        "searching": "در حال جستجو...",
+        "find": "یافتن شاگردان",
+        "savingAll": "در حال ذخیره همه...",
+        "saveAll": "💾 ذخیره همه ({{count}})",
+        "saving": "در حال ذخیره",
+        "update": "به‌روزرسانی",
+        "save": "ذخیره"
+      },
+      "empty": {
+        "title": "هیچ شاگردی یافت نشد",
+        "subtitle": "فیلترهای بالا را تنظیم کنید."
+      },
+      "table": {
+        "hash": "#",
+        "studentName": "نام شاگرد",
+        "teacherName": "نام استاد",
+        "classTime": "صنف / زمان",
+        "status": "وضعیت",
+        "midterm": "میان‌ترم",
+        "final": "نهایی",
+        "total": "مجموع",
+        "save": "ذخیره",
+        "found_one": "<b>{{count}}</b> شاگرد یافت شد",
+        "found_other": "<b>{{count}}</b> شاگرد یافت شد",
+        "edited": "· {{count}} ویرایش‌شده"
+      },
+      "noId": "بدون شناسه",
+      "resultOptions": {
+        "passed": "کامیاب",
+        "failed": "رد",
+        "inProgress": "در حال پیشرفت"
+      },
+      "errors": {
+        "teacherAndBookRequired": "لطفاً هم استاد و هم کتاب را انتخاب کنید",
+        "atLeastOneScore": "لطفاً حداقل یک نمره وارد کنید (میان‌ترم یا نهایی)",
+        "midtermRange": "نمره میان‌ترم باید بین ۰ و ۱۰۰ باشد",
+        "finalRange": "نمره نهایی باید بین ۰ و ۱۰۰ باشد",
+        "saveFailed": "ذخیره نمره ناکام ماند. لطفاً دوباره تلاش کنید.",
+        "saveAllFailed": "ذخیره نمرات ناکام ماند. لطفاً دوباره تلاش کنید.",
+        "invalidScoresFor": "نمرات نامعتبر برای: {{names}}",
+        "noScoresToSave": "لطفاً قبل از ذخیره حداقل یک نمره وارد کنید"
+      },
+      "success": {
+        "savedFor": "نمره برای {{name}} ذخیره شد",
+        "savedCount_one": "{{count}} نمره با موفقیت ذخیره شد",
+        "savedCount_other": "{{count}} نمره با موفقیت ذخیره شد"
+      }
+    },
+    "enrollStudent": {
+      "title": "ثبت‌نام شاگرد",
+      "subtitle": "ثبت‌نام {{name}} در یک دوره جدید همراه با پرداخت",
+      "studentFallback": "شاگرد",
+      "loadingData": "در حال بارگذاری معلومات...",
+      "success": "شاگرد با موفقیت ثبت‌نام شد!",
+      "bookOption": {
+        "levelLabel": "سطح {{level}}"
+      },
+      "sections": {
+        "courseSelection": "انتخاب دوره",
+        "courseDates": "تاریخ‌های دوره",
+        "paymentInformation": "معلومات پرداخت",
+        "scoreInformation": "معلومات نمره"
+      },
+      "fields": {
+        "book": "کتاب",
+        "class": "صنف",
+        "teacher": "استاد",
+        "status": "وضعیت",
+        "result": "نتیجه",
+        "startDate": "تاریخ شروع",
+        "endDate": "تاریخ پایان",
+        "fee": "فیس ($)",
+        "discount": "تخفیف ($)",
+        "finalFee": "فیس نهایی ($)",
+        "paymentDate": "تاریخ پرداخت",
+        "paymentStatus": "وضعیت پرداخت",
+        "score": "نمره",
+        "scoreDate": "تاریخ نمره",
+        "scoreTime": "زمان نمره",
+        "scoreNotes": "یادداشت‌های نمره",
+        "optional": "(اختیاری)"
+      },
+      "placeholders": {
+        "selectBook": "انتخاب کتاب",
+        "selectClass": "انتخاب صنف",
+        "selectTeacher": "انتخاب استاد",
+        "startDate": "انتخاب تاریخ شروع",
+        "endDate": "انتخاب تاریخ ختم",
+        "paymentDate": "انتخاب تاریخ پرداخت",
+        "scoreDate": "انتخاب تاریخ نمره",
+        "scoreNotes": "یادداشت‌های اضافی درباره نمره (اختیاری)"
+      },
+      "hints": {
+        "finalFeeAutoCalc": "محاسبه خودکار: فیس - تخفیف"
+      },
+      "statusOptions": {
+        "studying": "در حال تحصیل",
+        "pending": "در انتظار",
+        "completed": "تکمیل‌شده",
+        "dropped": "رها‌شده"
+      },
+      "resultOptions": {
+        "inProgress": "در حال پیشرفت",
+        "passed": "کامیاب",
+        "failed": "رد",
+        "pending": "در انتظار"
+      },
+      "paymentStatusOptions": {
+        "paid": "پرداخت‌شده",
+        "pending": "در انتظار",
+        "partiallyPaid": "پرداخت جزئی",
+        "overdue": "سرِ رسید"
+      },
+      "buttons": {
+        "enrolling": "در حال ثبت‌نام...",
+        "enroll": "ثبت‌نام شاگرد"
+      },
+      "errors": {
+        "bookRequired": "لطفاً یک کتاب انتخاب کنید",
+        "classRequired": "لطفاً یک صنف انتخاب کنید",
+        "teacherRequired": "لطفاً یک استاد انتخاب کنید",
+        "startDateRequired": "لطفاً تاریخ شروع را انتخاب کنید",
+        "endDateRequired": "لطفاً تاریخ پایان را انتخاب کنید",
+        "feeRequired": "لطفاً مقدار فیس معتبری وارد کنید",
+        "paymentDateRequired": "لطفاً تاریخ پرداخت را انتخاب کنید"
+      }
+    },
+    "printResultCard": {
+      "title": "چاپ ریزلت کارت",
+      "subtitle": "چاپ یا دانلود PDF (۲ کارت در هر برگه A4)",
+      "filtersHeading": "فیلترها",
+      "designLabel": "طرح ریزلت کارت",
+      "designs": {
+        "design1": {
+          "name": "الگو اول",
+          "description": "گواهی سنتی با حاشیه طلایی و آبی",
+          "previewTag": "گواهی"
+        },
+        "design2": {
+          "name": "الگو دوم",
+          "description": "روبان‌های گوشه، لوگو، خطوط نقطه‌چین",
+          "previewTag": "روبان"
+        }
+      },
+      "fields": {
+        "teacher": "استاد",
+        "book": "کتاب",
+        "class": "صنف",
+        "time": "زمان",
+        "fromDate": "از تاریخ",
+        "toDate": "تا تاریخ",
+        "optional": "(اختیاری)"
+      },
+      "placeholders": {
+        "selectTeacher": "انتخاب استاد",
+        "selectBook": "انتخاب کتاب",
+        "anyClass": "هر صنفی",
+        "time": "مثلاً \"4-6\"",
+        "date": "انتخاب تاریخ"
+      },
+      "buttons": {
+        "clear": "پاک کردن",
+        "searching": "در حال جستجو...",
+        "find": "یافتن شاگردان",
+        "printAll": "🖨️ چاپ همه کارت‌ها ({{count}})",
+        "downloadPdf": "📄 دانلود PDF ({{count}})",
+        "generatingPdf": "در حال ایجاد PDF..."
+      },
+      "empty": {
+        "title": "هیچ شاگردی یافت نشد",
+        "subtitle": "فیلترهای بالا را تنظیم کنید."
+      },
+      "errors": {
+        "teacherAndBookRequired": "لطفاً هم استاد و هم کتاب را انتخاب کنید",
+        "pdfFailed": "ایجاد PDF ناکام ماند"
+      }
     }
   }
 }

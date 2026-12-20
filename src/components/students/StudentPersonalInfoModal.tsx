@@ -1,9 +1,8 @@
 // src/components/students/StudentPersonalInfoModal.tsx
 import { useState, useEffect, useRef } from "react";
-import {
-  useStudentById,
-  useUpdateStudent,
-} from "@/api/studentApi";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
+import { useStudentById, useUpdateStudent } from "@/api/studentApi";
 
 interface StudentPersonalInfoModalProps {
   isOpen: boolean;
@@ -20,6 +19,10 @@ const StudentPersonalInfoModal = ({
   onClose,
   onUpdate,
 }: StudentPersonalInfoModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Hook: fetch student (auto-fetches when modal opens)
   const {
     data: studentData,
@@ -88,8 +91,7 @@ const StudentPersonalInfoModal = ({
       fatherPhone: anyData.fatherPhone || "",
       gender: (studentData.gender as "Male" | "Female") || "Male",
       status:
-        (studentData.status as "Active" | "Inactive" | "Graduated") ||
-        "Active",
+        (studentData.status as "Active" | "Inactive" | "Graduated") || "Active",
       notes: studentData.notes || "",
     });
 
@@ -106,7 +108,7 @@ const StudentPersonalInfoModal = ({
   const handleInputChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -117,12 +119,12 @@ const StudentPersonalInfoModal = ({
     if (file) {
       const validTypes = ["image/jpeg", "image/jpg", "image/png"];
       if (!validTypes.includes(file.type)) {
-        setLocalError("Please upload a valid image file (jpg, jpeg, or png)");
+        setLocalError(t("students.personalInfoModal.errors.invalidImageType"));
         return;
       }
 
       if (file.size > 5 * 1024 * 1024) {
-        setLocalError("Image size must be less than 5MB");
+        setLocalError(t("students.personalInfoModal.errors.imageTooLarge"));
         return;
       }
 
@@ -150,39 +152,35 @@ const StudentPersonalInfoModal = ({
     setSuccess("");
 
     if (!studentId) {
-      setLocalError("Student ID is missing");
+      setLocalError(t("students.personalInfoModal.errors.studentIdMissing"));
       return;
     }
 
     // Validate required fields
     if (!formData.firstName || !formData.firstName.trim()) {
-      setLocalError("First name is required");
+      setLocalError(t("students.personalInfoModal.errors.firstNameRequired"));
       return;
     }
 
     if (!formData.lastName || !formData.lastName.trim()) {
-      setLocalError("Last name is required");
+      setLocalError(t("students.personalInfoModal.errors.lastNameRequired"));
       return;
     }
 
     if (!formData.phone || !formData.phone.trim()) {
-      setLocalError("Phone number is required");
+      setLocalError(t("students.personalInfoModal.errors.phoneRequired"));
       return;
     }
 
     const phoneRegex = /^07\d{8}$/;
     if (!phoneRegex.test(formData.phone)) {
-      setLocalError(
-        "Phone number must start with 07 and be 10 digits (e.g., 0777123456)"
-      );
+      setLocalError(t("students.personalInfoModal.errors.phoneFormat"));
       return;
     }
 
     if (formData.fatherPhone && formData.fatherPhone.trim()) {
       if (!phoneRegex.test(formData.fatherPhone)) {
-        setLocalError(
-          "Father's phone number must start with 07 and be 10 digits (e.g., 0777123456)"
-        );
+        setLocalError(t("students.personalInfoModal.errors.fatherPhoneFormat"));
         return;
       }
     }
@@ -234,7 +232,7 @@ const StudentPersonalInfoModal = ({
 
     if (!ok) return; // error is surfaced via `error`
 
-    setSuccess("Student information updated successfully!");
+    setSuccess(t("students.personalInfoModal.success"));
 
     // Refresh data
     await refetch();
@@ -261,18 +259,25 @@ const StudentPersonalInfoModal = ({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {/* Header */}
         <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Edit Personal Info
+              {t("students.personalInfoModal.title")}
             </h3>
             <p className="mt-1 text-sm text-gray-500">
-              {studentName} - Update personal information
+              {t("students.personalInfoModal.subtitle", {
+                name: studentName,
+              })}
             </p>
             {studentId && (
-              <p className="mt-1 text-xs text-gray-400">ID: {studentId}</p>
+              <p className="mt-1 text-xs text-gray-400">
+                {t("students.personalInfoModal.idLabel", { id: studentId })}
+              </p>
             )}
           </div>
           <button
@@ -280,8 +285,18 @@ const StudentPersonalInfoModal = ({
             onClick={handleClose}
             className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
           >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -290,8 +305,18 @@ const StudentPersonalInfoModal = ({
         {success && (
           <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3">
             <div className="flex items-start gap-2">
-              <svg className="mt-0.5 h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="mt-0.5 h-5 w-5 text-green-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <p className="text-sm font-medium text-green-700">{success}</p>
             </div>
@@ -302,8 +327,18 @@ const StudentPersonalInfoModal = ({
         {error && (
           <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
             <div className="flex items-start gap-2">
-              <svg className="mt-0.5 h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="mt-0.5 h-5 w-5 text-red-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <p className="text-sm font-medium text-red-700">{error}</p>
             </div>
@@ -320,7 +355,7 @@ const StudentPersonalInfoModal = ({
               {/* First Name */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  First Name *
+                  {t("students.personalInfoModal.fields.firstName")} *
                 </label>
                 <input
                   type="text"
@@ -336,7 +371,7 @@ const StudentPersonalInfoModal = ({
               {/* Last Name */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Last Name *
+                  {t("students.personalInfoModal.fields.lastName")} *
                 </label>
                 <input
                   type="text"
@@ -352,7 +387,7 @@ const StudentPersonalInfoModal = ({
               {/* Phone */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Phone *
+                  {t("students.personalInfoModal.fields.phone")} *
                 </label>
                 <input
                   type="text"
@@ -364,13 +399,15 @@ const StudentPersonalInfoModal = ({
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
-                <p className="mt-1 text-xs text-gray-500">Must start with 07 and be 10 digits</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  {t("students.personalInfoModal.hints.phoneFormat")}
+                </p>
               </div>
 
               {/* Image Upload */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Student Image
+                  {t("students.personalInfoModal.fields.studentImage")}
                 </label>
                 <div className="flex items-start gap-4">
                   <div className="flex-1">
@@ -390,7 +427,7 @@ const StudentPersonalInfoModal = ({
                       disabled={saving}
                       className="mt-1 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
                     >
-                      Remove
+                      {t("students.personalInfoModal.buttons.remove")}
                     </button>
                   )}
                 </div>
@@ -398,21 +435,23 @@ const StudentPersonalInfoModal = ({
                   <div className="mt-3">
                     <img
                       src={getImageUrl(imagePreview) || imagePreview}
-                      alt="Student preview"
-                      className="h-20 w-20 rounded-lg object-cover border border-gray-200"
+                      alt={t("students.personalInfoModal.imageAlt")}
+                      className="h-20 w-20 rounded-lg border border-gray-200 object-cover"
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
                       }}
                     />
                   </div>
                 )}
-                <p className="mt-1 text-xs text-gray-500">Upload new image to replace current one</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  {t("students.personalInfoModal.hints.imageReplace")}
+                </p>
               </div>
 
               {/* Father Name */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Father's Name
+                  {t("students.personalInfoModal.fields.fatherName")}
                 </label>
                 <input
                   type="text"
@@ -427,7 +466,7 @@ const StudentPersonalInfoModal = ({
               {/* Father Phone */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Father's Phone
+                  {t("students.personalInfoModal.fields.fatherPhone")}
                 </label>
                 <input
                   type="text"
@@ -438,13 +477,15 @@ const StudentPersonalInfoModal = ({
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
-                <p className="mt-1 text-xs text-gray-500">Must start with 07 and be 10 digits if provided</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  {t("students.personalInfoModal.hints.fatherPhoneFormat")}
+                </p>
               </div>
 
               {/* Gender */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Gender
+                  {t("students.personalInfoModal.fields.gender")}
                 </label>
                 <select
                   name="gender"
@@ -453,15 +494,19 @@ const StudentPersonalInfoModal = ({
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
+                  <option value="Male">
+                    {t("students.register.gender.male")}
+                  </option>
+                  <option value="Female">
+                    {t("students.register.gender.female")}
+                  </option>
                 </select>
               </div>
 
               {/* Status */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Status
+                  {t("students.personalInfoModal.fields.status")}
                 </label>
                 <select
                   name="status"
@@ -470,23 +515,31 @@ const StudentPersonalInfoModal = ({
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                  <option value="Graduated">Graduated</option>
+                  <option value="Active">
+                    {t("students.register.statusOptions.active")}
+                  </option>
+                  <option value="Inactive">
+                    {t("students.register.statusOptions.inactive")}
+                  </option>
+                  <option value="Graduated">
+                    {t("students.register.statusOptions.graduated")}
+                  </option>
                 </select>
               </div>
 
               {/* Notes */}
               <div className="md:col-span-2">
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Notes
+                  {t("students.personalInfoModal.fields.notes")}
                 </label>
                 <textarea
                   name="notes"
                   value={formData.notes || ""}
                   onChange={handleInputChange}
                   rows={3}
-                  placeholder="Additional notes (optional)"
+                  placeholder={t(
+                    "students.personalInfoModal.placeholders.notes",
+                  )}
                   disabled={saving}
                   className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
@@ -500,7 +553,7 @@ const StudentPersonalInfoModal = ({
                 disabled={saving}
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {saving ? "Saving..." : "Save Changes"}
+                {saving ? t("common.saving") : t("common.saveChanges")}
               </button>
               <button
                 type="button"
@@ -508,7 +561,7 @@ const StudentPersonalInfoModal = ({
                 disabled={saving}
                 className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
             </div>
           </form>

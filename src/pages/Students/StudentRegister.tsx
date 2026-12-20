@@ -1,10 +1,15 @@
 // src/pages/RegisterStudents/RegisterStudent.tsx
 import { FormEvent, useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useNavigate } from "react-router-dom";
 import { useCreateStudent } from "@/api/studentApi";
 
 const RegisterStudent = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
 
   // ✅ Hook replaces createStudent + local loading/error state
   const { createStudent, loading, error: hookError } = useCreateStudent();
@@ -40,13 +45,13 @@ const RegisterStudent = () => {
     // Validate type
     const validTypes = ["image/jpeg", "image/jpg", "image/png"];
     if (!validTypes.includes(file.type)) {
-      setLocalError("Please upload a valid image file (jpg, jpeg, or png)");
+      setLocalError(t("students.register.errors.invalidImageType"));
       return;
     }
 
     // Validate size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setLocalError("Image size must be less than 5MB");
+      setLocalError(t("students.register.errors.imageTooLarge"));
       return;
     }
 
@@ -79,32 +84,28 @@ const RegisterStudent = () => {
 
     // Validation
     if (!firstName.trim()) {
-      setLocalError("First name is required");
+      setLocalError(t("students.register.errors.firstNameRequired"));
       return;
     }
     if (!lastName.trim()) {
-      setLocalError("Last name is required");
+      setLocalError(t("students.register.errors.lastNameRequired"));
       return;
     }
     if (!phone.trim()) {
-      setLocalError("Phone number is required");
+      setLocalError(t("students.register.errors.phoneRequired"));
       return;
     }
 
     // Validate phone number format (starts with 07 and 10 digits)
     const phoneRegex = /^07\d{8}$/;
     if (!phoneRegex.test(phone)) {
-      setLocalError(
-        "Phone number must start with 07 and be 10 digits (e.g., 0777123456)",
-      );
+      setLocalError(t("students.register.errors.phoneFormat"));
       return;
     }
 
     // Validate father phone if provided
     if (fatherPhone.trim() && !phoneRegex.test(fatherPhone)) {
-      setLocalError(
-        "Father's phone number must start with 07 and be 10 digits (e.g., 0777123456)",
-      );
+      setLocalError(t("students.register.errors.fatherPhoneFormat"));
       return;
     }
 
@@ -130,7 +131,7 @@ const RegisterStudent = () => {
     const ok = await createStudent(submitData);
     if (!ok) return; // error surfaces via `error` (hookError)
 
-    setSuccess("Student registered successfully!");
+    setSuccess(t("students.register.success"));
 
     // Reset form
     setFirstName("");
@@ -150,14 +151,17 @@ const RegisterStudent = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       <div className="mx-auto max-w-4xl">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Register Student</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("students.register.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Add a new student to the system{" "}
-            <span className="text-red-500">*</span> indicates required field
+            {t("students.register.subtitle")}{" "}
+            <span className="text-red-500">*</span>{" "}
+            {t("students.register.requiredNote")}
           </p>
         </div>
 
@@ -182,19 +186,20 @@ const RegisterStudent = () => {
           {/* Personal Information */}
           <div className="mb-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Personal Information{" "}
+              {t("students.register.sections.personal")}{" "}
               <span className="text-sm font-normal text-red-500">*</span>
             </h2>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {/* First Name - Required */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  First Name <span className="text-red-500">*</span>
+                  {t("students.register.fields.firstName")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="Enter first name"
+                  placeholder={t("students.register.placeholders.firstName")}
                   required
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
@@ -203,12 +208,13 @@ const RegisterStudent = () => {
               {/* Last Name - Required */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Last Name <span className="text-red-500">*</span>
+                  {t("students.register.fields.lastName")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Enter last name"
+                  placeholder={t("students.register.placeholders.lastName")}
                   required
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
@@ -217,25 +223,28 @@ const RegisterStudent = () => {
               {/* Phone - Required */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Phone <span className="text-red-500">*</span>
+                  {t("students.register.fields.phone")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="0777123456"
+                  placeholder={t("students.register.placeholders.phone")}
                   required
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Must start with 07 and be 10 digits (e.g., 0777123456)
+                  {t("students.register.hints.phoneFormat")}
                 </p>
               </div>
 
               {/* Image Upload - OPTIONAL ✅ */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Student Image{" "}
-                  <span className="text-gray-400">(Optional)</span>
+                  {t("students.register.fields.studentImage")}{" "}
+                  <span className="text-gray-400">
+                    {t("students.register.optionalTag")}
+                  </span>
                 </label>
                 <div className="flex items-start gap-4">
                   <div className="flex-1">
@@ -247,7 +256,7 @@ const RegisterStudent = () => {
                       className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-blue-700 hover:file:bg-blue-100"
                     />
                     <p className="mt-1 text-xs text-gray-500">
-                      Optional — JPG, JPEG, PNG (Max 5MB)
+                      {t("students.register.hints.imageOptional")}
                     </p>
                   </div>
                   {imagePreview && (
@@ -256,7 +265,7 @@ const RegisterStudent = () => {
                       onClick={handleRemoveImage}
                       className="mt-1 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
                     >
-                      Remove
+                      {t("students.register.buttons.remove")}
                     </button>
                   )}
                 </div>
@@ -264,7 +273,7 @@ const RegisterStudent = () => {
                   <div className="mt-3">
                     <img
                       src={imagePreview}
-                      alt="Student preview"
+                      alt={t("students.register.imageAlt")}
                       className="h-24 w-24 rounded-lg border border-gray-200 object-cover"
                     />
                   </div>
@@ -274,7 +283,7 @@ const RegisterStudent = () => {
               {/* Gender - Optional */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Gender
+                  {t("students.register.fields.gender")}
                 </label>
                 <select
                   value={gender}
@@ -283,43 +292,47 @@ const RegisterStudent = () => {
                   }
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
+                  <option value="Male">
+                    {t("students.register.gender.male")}
+                  </option>
+                  <option value="Female">
+                    {t("students.register.gender.female")}
+                  </option>
                 </select>
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Defaults to Male
+                  {t("students.register.hints.genderOptional")}
                 </p>
               </div>
 
               {/* Father Name - Optional */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Father's Name
+                  {t("students.register.fields.fatherName")}
                 </label>
                 <input
                   value={fatherName}
                   onChange={(e) => setFatherName(e.target.value)}
-                  placeholder="Enter father's name (optional)"
+                  placeholder={t("students.register.placeholders.fatherName")}
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Can be left empty
+                  {t("common.optional")}
                 </p>
               </div>
 
               {/* Father Phone - Optional */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Father's Phone
+                  {t("students.register.fields.fatherPhone")}
                 </label>
                 <input
                   value={fatherPhone}
                   onChange={(e) => setFatherPhone(e.target.value)}
-                  placeholder="0777123456 (optional)"
+                  placeholder={t("students.register.placeholders.fatherPhone")}
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Must start with 07 and be 10 digits if provided
+                  {t("students.register.hints.fatherPhoneOptional")}
                 </p>
               </div>
             </div>
@@ -328,15 +341,15 @@ const RegisterStudent = () => {
           {/* Additional Information */}
           <div className="mb-8 border-t border-gray-200 pt-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Additional Information{" "}
+              {t("students.register.sections.additional")}{" "}
               <span className="text-sm font-normal text-gray-500">
-                (All optional)
+                {t("students.register.allOptionalTag")}
               </span>
             </h2>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Status
+                  {t("students.register.fields.status")}
                 </label>
                 <select
                   value={status}
@@ -347,28 +360,34 @@ const RegisterStudent = () => {
                   }
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                  <option value="Graduated">Graduated</option>
+                  <option value="Active">
+                    {t("students.register.statusOptions.active")}
+                  </option>
+                  <option value="Inactive">
+                    {t("students.register.statusOptions.inactive")}
+                  </option>
+                  <option value="Graduated">
+                    {t("students.register.statusOptions.graduated")}
+                  </option>
                 </select>
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Defaults to Active
+                  {t("students.register.hints.statusOptional")}
                 </p>
               </div>
 
               <div className="md:col-span-2">
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Notes
+                  {t("students.register.fields.notes")}
                 </label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  placeholder="Additional notes about the student (optional)"
+                  placeholder={t("students.register.placeholders.notes")}
                   className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Can be left empty
+                  {t("common.optional")}
                 </p>
               </div>
             </div>
@@ -382,14 +401,16 @@ const RegisterStudent = () => {
               disabled={loading}
               className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Registering..." : "Register Student"}
+              {loading
+                ? t("students.register.buttons.registering")
+                : t("students.register.buttons.register")}
             </button>
           </div>
         </form>

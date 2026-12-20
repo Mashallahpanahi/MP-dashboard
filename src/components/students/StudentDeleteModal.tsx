@@ -1,4 +1,6 @@
 // src/components/students/StudentDeleteModal.tsx
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import type { Student } from "@/api/studentApi";
 
 interface StudentDeleteModalProps {
@@ -16,11 +18,18 @@ const StudentDeleteModal = ({
   onConfirm,
   isLoading = false,
 }: StudentDeleteModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   if (!isOpen || !student) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
             <svg
@@ -41,10 +50,10 @@ const StudentDeleteModal = ({
 
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Delete Student
+              {t("students.deleteModal.title")}
             </h3>
             <p className="text-sm text-gray-500">
-              Are you sure you want to delete this student?
+              {t("students.deleteModal.subtitle")}
             </p>
           </div>
         </div>
@@ -54,13 +63,13 @@ const StudentDeleteModal = ({
             {student.firstName} {student.lastName || ""}
           </p>
           <p className="mt-1 text-sm text-gray-500">
-            {student.studentNumber || "No ID"} • {student.phone || "No phone"}
+            {student.studentNumber || t("students.deleteModal.noId")} •{" "}
+            {student.phone || t("students.deleteModal.noPhone")}
           </p>
         </div>
 
         <p className="mb-6 text-sm text-red-600">
-          This action cannot be undone. This will permanently delete the student
-          and all their data.
+          {t("students.deleteModal.warning")}
         </p>
 
         <div className="flex gap-3">
@@ -70,7 +79,7 @@ const StudentDeleteModal = ({
             disabled={isLoading}
             className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="button"
@@ -78,7 +87,9 @@ const StudentDeleteModal = ({
             disabled={isLoading}
             className="flex-1 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isLoading ? "Deleting..." : "Delete Student"}
+            {isLoading
+              ? t("common.deleting")
+              : t("students.deleteModal.delete")}
           </button>
         </div>
       </div>

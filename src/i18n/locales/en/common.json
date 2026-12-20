@@ -496,7 +496,10 @@
     "noChanges": "No changes made.",
     "retry": "Retry",
     "loading": "Loading...",
-    "na": "N/A"
+    "na": "N/A",
+    "view": "View",
+    "apply": "Apply",
+    "clear": "Clear"
   },
   "classes": {
     "addClass": {
@@ -628,5 +631,830 @@
       "yesDelete": "Yes, delete",
       "lastEdited": "Last edited: {{date}}"
     }
+  },
+  "students": {
+    "register": {
+      "title": "Register Student",
+      "subtitle": "Add a new student to the system",
+      "requiredNote": "indicates required field",
+      "success": "Student registered successfully!",
+      "optionalTag": "(Optional)",
+      "allOptionalTag": "(All optional)",
+      "imageAlt": "Student preview",
+      "errors": {
+        "invalidImageType": "Please upload a valid image file (jpg, jpeg, or png)",
+        "imageTooLarge": "Image size must be less than 5MB",
+        "firstNameRequired": "First name is required",
+        "lastNameRequired": "Last name is required",
+        "phoneRequired": "Phone number is required",
+        "phoneFormat": "Phone number must start with 07 and be 10 digits (e.g., 0777123456)",
+        "fatherPhoneFormat": "Father's phone number must start with 07 and be 10 digits (e.g., 0777123456)"
+      },
+      "sections": {
+        "personal": "Personal Information",
+        "additional": "Additional Information"
+      },
+      "fields": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "phone": "Phone",
+        "studentImage": "Student Image",
+        "gender": "Gender",
+        "fatherName": "Father's Name",
+        "fatherPhone": "Father's Phone",
+        "status": "Status",
+        "notes": "Notes"
+      },
+      "placeholders": {
+        "firstName": "Enter first name",
+        "lastName": "Enter last name",
+        "phone": "0777123456",
+        "fatherName": "Enter father's name (optional)",
+        "fatherPhone": "0777123456 (optional)",
+        "notes": "Additional notes about the student (optional)"
+      },
+      "hints": {
+        "phoneFormat": "Must start with 07 and be 10 digits (e.g., 0777123456)",
+        "imageOptional": "Optional — JPG, JPEG, PNG (Max 5MB)",
+        "genderOptional": "Optional - Defaults to Male",
+        "fatherPhoneOptional": "Optional - Must start with 07 and be 10 digits if provided",
+        "statusOptional": "Optional - Defaults to Active"
+      },
+      "gender": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "statusOptions": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "graduated": "Graduated"
+      },
+      "buttons": {
+        "remove": "Remove",
+        "registering": "Registering...",
+        "register": "Register Student"
+      }
+    },
+    "allStudents": {
+      "loading": "Loading students...",
+      "title": "All Students",
+      "subtitle": "View and manage all students in the system",
+      "deleteFailed": "Failed to delete student. Please try again.",
+      "search": {
+        "type": {
+          "name": "By Name",
+          "number": "By Student No."
+        },
+        "placeholder": {
+          "name": "Search by name...",
+          "number": "Search by student no..."
+        },
+        "clearTitle": "Clear search",
+        "button": {
+          "search": "Search",
+          "searching": "Searching..."
+        }
+      },
+      "actions": {
+        "addNew": "+ Add New Student",
+        "enrollments": "Enrollments",
+        "scores": "Scores",
+        "history": "📋 History",
+        "historyTitle": "View enrollment & payment history"
+      },
+      "filterBar": {
+        "filterByDate": "Filter by date",
+        "from": "From:",
+        "to": "To:",
+        "showAll": "Show All Students",
+        "allUnenrolled": "All Unenrolled",
+        "moreFilter": "⚙ More Filter",
+        "activeFilters": "Active filters:",
+        "teacherFiltered": "Teacher filtered",
+        "bookFiltered": "Book filtered",
+        "time": "Time: {{time}}",
+        "fromDate": "From: {{date}}",
+        "toDate": "To: {{date}}"
+      },
+      "badges": {
+        "name": "🔍 Name: \"{{name}}\"",
+        "number": "🔍 Student No: \"{{number}}\""
+      },
+      "results": {
+        "paginated": "Showing <b>{{shown}}</b> of <b>{{total}}</b> students",
+        "paginatedPage": "(Page {{current}} of {{total}})",
+        "unenrolled_one": "Found <b>{{count}}</b> unenrolled student",
+        "unenrolled_other": "Found <b>{{count}}</b> unenrolled students",
+        "nameResult_one": "Found <b>{{count}}</b> result for name \"{{name}}\"",
+        "nameResult_other": "Found <b>{{count}}</b> results for name \"{{name}}\"",
+        "numberResult_one": "Found <b>{{count}}</b> result for student number \"{{number}}\"",
+        "numberResult_other": "Found <b>{{count}}</b> results for student number \"{{number}}\"",
+        "filtered_one": "Found <b>{{count}}</b> student matching filters",
+        "filtered_other": "Found <b>{{count}}</b> students matching filters"
+      },
+      "empty": {
+        "title": {
+          "unenrolled": "No Unenrolled Students",
+          "search": "No Results Found",
+          "filtered": "No Students Match Filters",
+          "paginated": "No Students Found"
+        },
+        "subtitle": {
+          "unenrolled": "All students are currently enrolled in courses.",
+          "searchName": "No students found matching name \"{{name}}\". Try a different name.",
+          "searchNumber": "No student found with number \"{{number}}\". Try a different number.",
+          "filtered": "No students match the selected filters. Try removing some filters.",
+          "paginated": "There are no students registered yet."
+        },
+        "clearFilters": "Clear Filters",
+        "addFirst": "Add Your First Student"
+      },
+      "table": {
+        "student": "Student",
+        "actions": "Actions"
+      },
+      "pagination": {
+        "showing": "Showing",
+        "of": "of",
+        "students": "students",
+        "first": "First",
+        "last": "Last"
+      }
+    },
+    "detailModal": {
+      "title": "Student Details",
+      "subtitle": "Complete information for this student",
+      "studentNumberLabel": "Student #{{number}}",
+      "registeredLabel": "Registered: {{date}}",
+      "sections": {
+        "personal": "Personal Information",
+        "familyStatus": "Family & Status",
+        "system": "System Information"
+      },
+      "fields": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "gender": "Gender",
+        "phone": "Phone",
+        "birthDate": "Birth Date",
+        "fatherName": "Father's Name",
+        "fatherPhone": "Father's Phone",
+        "status": "Status",
+        "address": "Address",
+        "notes": "Notes",
+        "createdAt": "Created At",
+        "updatedAt": "Updated At",
+        "id": "ID"
+      }
+    },
+    "enrollmentHistory": {
+      "title": "Enrollment & Payment History",
+      "noId": "No ID",
+      "loading": "Loading enrollment history...",
+      "empty": {
+        "title": "No Enrollment History",
+        "subtitle": "This student has no enrollment records yet."
+      },
+      "summary": {
+        "enrollments": "Enrollments",
+        "totalAmount": "Total Amount",
+        "paid": "Paid",
+        "pending": "Pending",
+        "scored": "Scored",
+        "avgScore": "Avg. Score"
+      },
+      "groups": {
+        "course": "📚 Course Details",
+        "financial": "💰 Financial",
+        "payment": "💳 Payment",
+        "scoreResult": "📊 Score & Result"
+      },
+      "columns": {
+        "hash": "#",
+        "book": "Book",
+        "teacher": "Teacher",
+        "class": "Class",
+        "time": "Time",
+        "duration": "Duration",
+        "status": "Status",
+        "fee": "Fee",
+        "discount": "Discount",
+        "finalFee": "Final Fee",
+        "payment": "Payment",
+        "payDate": "Pay Date",
+        "period": "Period",
+        "midterm": "Midterm",
+        "final": "Final",
+        "total": "Total",
+        "result": "Result"
+      },
+      "badge": {
+        "latest": "Latest"
+      },
+      "bookLevel": "Level {{level}}",
+      "grandTotal": "Grand Total",
+      "avgScoreFooter": "Avg Score: {{score}}",
+      "periodMonth_one": "{{count}} month",
+      "periodMonth_other": "{{count}} months",
+      "footer": {
+        "showing_one": "Showing <b>{{count}}</b> record · <g>Newest first</g> · <s>{{scored}} scored</s>",
+        "showing_other": "Showing <b>{{count}}</b> records · <g>Newest first</g> · <s>{{scored}} scored</s>"
+      },
+      "status": {
+        "paid": "Paid",
+        "pending": "Pending",
+        "partiallyPaid": "Partially Paid",
+        "partial": "Partial",
+        "unpaid": "Unpaid",
+        "overdue": "Overdue"
+      },
+      "enrollmentStatus": {
+        "studying": "Studying",
+        "completed": "Completed",
+        "pending": "Pending",
+        "dropped": "Dropped"
+      },
+      "result": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "inProgress": "In Progress",
+        "pending": "Pending"
+      }
+    },
+    "moreFilter": {
+      "title": "More Filters",
+      "subtitle": "Filter students by enrollment details (all optional)",
+      "fields": {
+        "teacher": "Teacher",
+        "book": "Book",
+        "time": "Time",
+        "fromDate": "From Date",
+        "toDate": "To Date"
+      },
+      "options": {
+        "teachersLoading": "Loading teachers...",
+        "allTeachers": "All teachers",
+        "allTeachersWithCount": "All teachers ({{count}})",
+        "booksLoading": "Loading books...",
+        "allBooks": "All books",
+        "allBooksWithCount": "All books ({{count}})",
+        "anyTime": "Any time (no filter)"
+      },
+      "hints": {
+        "customTime": "Or type a custom time below"
+      },
+      "placeholders": {
+        "time": "e.g., 4-6 PM"
+      },
+      "note": {
+        "label": "Note:",
+        "text": "Only students with at least one enrollment will appear. New students without enrollments are excluded."
+      },
+      "buttons": {
+        "clearAll": "Clear All",
+        "applying": "Applying...",
+        "applyFilters": "Apply Filters"
+      }
+    },
+    "scoreAdd": {
+      "title": "Add New Score",
+      "subtitle": "Add a score record for {{name}}",
+      "unknownTeacher": "Unknown Teacher",
+      "success": "Score added successfully!",
+      "infoNoteLabel": "ℹ️ Note:",
+      "infoNoteText": "You can only add scores for books this student is enrolled in.",
+      "availableCount_one": "{{count}} book available for scoring",
+      "availableCount_other": "{{count}} books available for scoring",
+      "errors": {
+        "studentIdMissing": "Student ID is missing",
+        "bookRequired": "Please select a book",
+        "bookNotEnrolled": "Please select a book that this student is enrolled in",
+        "bookAlreadyScored": "This book already has a score record. Please use Edit instead.",
+        "teacherRequired": "Please select a teacher",
+        "scoreRequired": "Please enter at least a midterm or final score"
+      },
+      "emptyStates": {
+        "noEnrollments": {
+          "title": "No Enrollments Found",
+          "subtitle": "This student is not enrolled in any courses yet. Please enroll the student in a course first before adding scores."
+        },
+        "allScored": {
+          "title": "All Books Already Have Scores",
+          "subtitle": "This student already has scores for all enrolled books. Use the Edit button to modify existing scores."
+        }
+      },
+      "fields": {
+        "selectBook": "Select Book",
+        "midtermScore": "Midterm Score",
+        "finalScore": "Final Score",
+        "totalScore": "Total Score",
+        "date": "Date",
+        "time": "Time",
+        "notes": "Notes"
+      },
+      "bookCard": {
+        "book": "Book: {{name}}",
+        "teacher": "Teacher: {{name}}",
+        "time": "Time: {{time}}"
+      },
+      "hints": {
+        "optional": "Optional",
+        "autoCalculated": "Auto-calculated",
+        "autoFilledFromEnrollment": "✓ Auto-filled from enrollment",
+        "canBeEdited": "Can be edited if needed"
+      },
+      "placeholders": {
+        "midtermScore": "Enter midterm score",
+        "finalScore": "Enter final score",
+        "time": "e.g., 3-4 PM",
+        "date": "Select date",
+        "notes": "Additional notes (optional)"
+      },
+      "buttons": {
+        "add": "Add Score"
+      }
+    },
+    "scoreUpdate": {
+      "title": "Update Score",
+      "subtitle": "Edit score details for this student",
+      "success": "Score updated successfully!",
+      "errors": {
+        "midtermRange": "Midterm score must be between 0 and 50",
+        "finalRange": "Final score must be between 0 and 50"
+      },
+      "fields": {
+        "midtermScore": "Midterm Score",
+        "finalScore": "Final Score",
+        "totalScore": "Total Score",
+        "date": "Date",
+        "time": "Time",
+        "notes": "Notes"
+      },
+      "hints": {
+        "autoCalculated": "Auto-calculated: Midterm + Final"
+      },
+      "placeholders": {
+        "date": "Select date",
+        "time": "e.g., 3-4 PM",
+        "notes": "Additional notes (optional)"
+      }
+    },
+    "deleteModal": {
+      "title": "Delete Student",
+      "subtitle": "Are you sure you want to delete this student?",
+      "noId": "No ID",
+      "noPhone": "No phone",
+      "warning": "This action cannot be undone. This will permanently delete the student and all their data.",
+      "delete": "Delete Student"
+    },
+    "editModal": {
+      "title": "Edit Student",
+      "titleEnrollments": "All Enrollments",
+      "enrollmentsCount_one": "{{count}} enrollment",
+      "enrollmentsCount_other": "{{count}} enrollments",
+      "backToMenu": "Back to menu",
+      "invalidDate": "Invalid date",
+      "menu": {
+        "allEnrollments": {
+          "title": "All Enrollments",
+          "subtitle": "View all course enrollments and payments"
+        },
+        "personalInfo": {
+          "title": "Edit Personal Info",
+          "subtitle": "Update student's personal information"
+        }
+      },
+      "enrollments": {
+        "book": "Book",
+        "teacher": "Teacher",
+        "dates": "Dates",
+        "status": "Status",
+        "fee": "Fee",
+        "payment": "Payment",
+        "actions": "Actions",
+        "start": "Start:",
+        "end": "End:",
+        "result": "Result",
+        "empty": {
+          "title": "No Enrollments Yet",
+          "subtitle": "This student hasn't been enrolled in any courses yet."
+        },
+        "editForm": {
+          "book": "Book",
+          "teacher": "Teacher",
+          "class": "Class",
+          "startDate": "Start Date",
+          "endDate": "End Date",
+          "fee": "Fee (af)",
+          "discount": "Discount (af)",
+          "finalFee": "Final Fee",
+          "autoCalculated": "Auto-calculated: Fee - Discount",
+          "paymentStatus": "Payment Status",
+          "paymentDate": "Payment Date",
+          "selectBook": "Select book",
+          "selectTeacher": "Select teacher",
+          "selectClass": "Select class",
+          "noBlock": "No block",
+          "datePlaceholder": "Select date",
+          "resultPlaceholder": "e.g., 85%, Passed"
+        }
+      },
+      "enrollmentStatusOptions": {
+        "studying": "Studying",
+        "completed": "Completed",
+        "passed": "Passed",
+        "dropped": "Dropped",
+        "pending": "Pending"
+      },
+      "paymentStatusOptions": {
+        "paid": "Paid",
+        "pending": "Pending",
+        "partial": "Partial",
+        "unpaid": "Unpaid",
+        "overdue": "Overdue"
+      },
+      "messages": {
+        "updateSuccess": "✅ Enrollment updated successfully!",
+        "deleteConfirm": "Are you sure you want to delete this enrollment? This will also delete the associated payment.",
+        "deleteSuccess": "Enrollment deleted successfully!",
+        "deleteFailed": "Failed to delete enrollment"
+      }
+    },
+    "enrollmentModal": {
+      "title": "Enroll Student",
+      "subtitle": "Enroll {{firstName}} {{lastName}} in a new course",
+      "historyButton": "📋 History",
+      "historyButtonTitle": "View enrollment & payment history",
+      "loadingData": "Loading data...",
+      "sections": {
+        "course": {
+          "title": "Course Information",
+          "subtitle": "Select the course, class, and teacher"
+        },
+        "schedule": {
+          "title": "Course Schedule",
+          "subtitle": "When does the course start and end?"
+        },
+        "payment": {
+          "title": "Payment Information",
+          "subtitle": "Fee, discount, and payment date"
+        },
+        "advanced": {
+          "title": "Advanced Options",
+          "subtitle": "Optional — override the default enrollment status"
+        }
+      },
+      "fields": {
+        "book": "Book",
+        "class": "Class",
+        "teacher": "Teacher",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "time": "Time",
+        "fee": "Fee (af)",
+        "discount": "Discount (af)",
+        "finalFee": "Final Fee",
+        "paymentDate": "Payment Date",
+        "periodOfPay": "Period of pay (optional)",
+        "status": "Status",
+        "result": "Result",
+        "paymentStatus": "Payment Status"
+      },
+      "placeholders": {
+        "selectBook": "Select book",
+        "selectClass": "Select class",
+        "selectTeacher": "Select teacher",
+        "date": "Select date",
+        "time": "e.g., 4-6 PM"
+      },
+      "hints": {
+        "defaultToday": "Default: Today",
+        "defaultOneMonth": "Default: One month from today",
+        "timeHint": "e.g., 4-6 PM, 10-12 AM",
+        "feeAutoFilled": "Auto-filled from book, editable",
+        "finalFeeAutoCalc": "Auto-calculated: Fee - Discount",
+        "defaultStudying": "Default: Studying",
+        "defaultInProgress": "Default: In Progress",
+        "defaultPaid": "Default: Paid"
+      },
+      "toggle": {
+        "showMore": "Show More (Advanced Options)",
+        "hideMore": "Hide Advanced Options",
+        "hint": "Status, Result, and Payment Status use their defaults (Studying, In Progress, Paid) it is better not to change it."
+      },
+      "statusOptions": {
+        "studying": "Studying",
+        "pending": "Pending",
+        "completed": "Completed",
+        "dropped": "Dropped"
+      },
+      "resultOptions": {
+        "inProgress": "In Progress",
+        "passed": "Passed",
+        "failed": "Failed",
+        "pending": "Pending"
+      },
+      "paymentStatusOptions": {
+        "paid": "Paid",
+        "pending": "Pending",
+        "partial": "Partial",
+        "unpaid": "Unpaid",
+        "overdue": "Overdue"
+      },
+      "errors": {
+        "bookRequired": "Please select a book",
+        "classRequired": "Please select a class",
+        "teacherRequired": "Please select a teacher",
+        "startDateRequired": "Please select start date",
+        "endDateRequired": "Please select end date",
+        "feeRequired": "Please enter a valid fee amount",
+        "paymentDateRequired": "Please select payment date",
+        "enrollFailed": "Failed to enroll student"
+      },
+      "success": {
+        "enrolled": "Student enrolled successfully!"
+      },
+      "buttons": {
+        "enrolling": "Enrolling...",
+        "enroll": "Enroll Student"
+      }
+    },
+    "personalInfoModal": {
+      "title": "Edit Personal Info",
+      "subtitle": "{{name}} - Update personal information",
+      "idLabel": "ID: {{id}}",
+      "imageAlt": "Student preview",
+      "success": "Student information updated successfully!",
+      "errors": {
+        "invalidImageType": "Please upload a valid image file (jpg, jpeg, or png)",
+        "imageTooLarge": "Image size must be less than 5MB",
+        "studentIdMissing": "Student ID is missing",
+        "firstNameRequired": "First name is required",
+        "lastNameRequired": "Last name is required",
+        "phoneRequired": "Phone number is required",
+        "phoneFormat": "Phone number must start with 07 and be 10 digits (e.g., 0777123456)",
+        "fatherPhoneFormat": "Father's phone number must start with 07 and be 10 digits (e.g., 0777123456)"
+      },
+      "fields": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "phone": "Phone",
+        "studentImage": "Student Image",
+        "fatherName": "Father's Name",
+        "fatherPhone": "Father's Phone",
+        "gender": "Gender",
+        "status": "Status",
+        "notes": "Notes"
+      },
+      "placeholders": {
+        "notes": "Additional notes (optional)"
+      },
+      "hints": {
+        "phoneFormat": "Must start with 07 and be 10 digits",
+        "fatherPhoneFormat": "Must start with 07 and be 10 digits if provided",
+        "imageReplace": "Upload new image to replace current one"
+      },
+      "buttons": {
+        "remove": "Remove"
+      }
+    },
+    "scoresModal": {
+      "title": "Student Scores",
+      "avgBadge": "Avg: {{value}}",
+      "subtitle": "{{name}} - All score records",
+      "invalidDate": "Invalid date",
+      "deleteSuccess": "Score deleted successfully!",
+      "buttons": {
+        "addScore": "Add Score",
+        "refresh": "Refresh",
+        "addFirstScore": "Add First Score"
+      },
+      "empty": {
+        "title": "No Scores Yet",
+        "subtitle": "This student doesn't have any score records yet."
+      },
+      "table": {
+        "book": "Book",
+        "teacher": "Teacher",
+        "midterm": "Midterm",
+        "final": "Final",
+        "total": "Total",
+        "result": "Result",
+        "date": "Date",
+        "actions": "Actions"
+      },
+      "resultOptions": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "pending": "Pending",
+        "inProgress": "In Progress"
+      },
+      "deleteConfirm": {
+        "title": "Delete Score",
+        "subtitle": "Are you sure you want to delete this score?",
+        "teacherLabel": "Teacher: {{name}}",
+        "scoreSummary": "Score: Midterm: {{midterm}} | Final: {{final}} | Total: {{total}}",
+        "warning": "This action cannot be undone.",
+        "deleteButton": "Delete Score"
+      }
+    },
+    "addScores": {
+      "title": "Add Students Scores",
+      "subtitle": "Find students by teacher, book and class, then enter their scores",
+      "filtersHeading": "Filters",
+      "fields": {
+        "teacher": "Teacher",
+        "book": "Book",
+        "class": "Class",
+        "time": "Time",
+        "fromDate": "From Date",
+        "toDate": "To Date",
+        "optional": "(optional)"
+      },
+      "placeholders": {
+        "selectTeacher": "Select teacher",
+        "selectBook": "Select book",
+        "anyClass": "Any class",
+        "time": "e.g., \"4-6\"",
+        "date": "Select date"
+      },
+      "buttons": {
+        "clear": "Clear",
+        "searching": "Searching...",
+        "find": "Find Students",
+        "savingAll": "Saving All...",
+        "saveAll": "💾 Save All ({{count}})",
+        "saving": "Saving",
+        "update": "Update",
+        "save": "Save"
+      },
+      "empty": {
+        "title": "No students found",
+        "subtitle": "Try adjusting the filters above."
+      },
+      "table": {
+        "hash": "#",
+        "studentName": "Student Name",
+        "teacherName": "Teacher Name",
+        "classTime": "Class / Time",
+        "status": "Status",
+        "midterm": "Midterm",
+        "final": "Final",
+        "total": "Total",
+        "save": "Save",
+        "found_one": "Found <b>{{count}}</b> student",
+        "found_other": "Found <b>{{count}}</b> students",
+        "edited": "· {{count}} edited"
+      },
+      "noId": "No ID",
+      "resultOptions": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "inProgress": "In Progress"
+      },
+      "errors": {
+        "teacherAndBookRequired": "Please select both a teacher and a book",
+        "atLeastOneScore": "Please enter at least one score (midterm or final)",
+        "midtermRange": "Midterm score must be between 0 and 100",
+        "finalRange": "Final score must be between 0 and 100",
+        "saveFailed": "Failed to save score. Please try again.",
+        "saveAllFailed": "Failed to save scores. Please try again.",
+        "invalidScoresFor": "Invalid scores for: {{names}}",
+        "noScoresToSave": "Please enter at least one score before saving"
+      },
+      "success": {
+        "savedFor": "Score saved for {{name}}",
+        "savedCount_one": "Successfully saved {{count}} score",
+        "savedCount_other": "Successfully saved {{count}} scores"
+      }
+    },
+    "enrollStudent": {
+      "title": "Enroll Student",
+      "subtitle": "Enroll {{name}} in a new course with payment",
+      "studentFallback": "Student",
+      "loadingData": "Loading data...",
+      "success": "Student enrolled successfully!",
+      "bookOption": {
+        "levelLabel": "Level {{level}}"
+      },
+      "sections": {
+        "courseSelection": "Course Selection",
+        "courseDates": "Course Dates",
+        "paymentInformation": "Payment Information",
+        "scoreInformation": "Score Information"
+      },
+      "fields": {
+        "book": "Book",
+        "class": "Class",
+        "teacher": "Teacher",
+        "status": "Status",
+        "result": "Result",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "fee": "Fee ($)",
+        "discount": "Discount ($)",
+        "finalFee": "Final Fee ($)",
+        "paymentDate": "Payment Date",
+        "paymentStatus": "Payment Status",
+        "score": "Score",
+        "scoreDate": "Score Date",
+        "scoreTime": "Score Time",
+        "scoreNotes": "Score Notes",
+        "optional": "(Optional)"
+      },
+      "placeholders": {
+        "selectBook": "Select book",
+        "selectClass": "Select class",
+        "selectTeacher": "Select teacher",
+        "startDate": "Select start date",
+        "endDate": "Select end date",
+        "paymentDate": "Select payment date",
+        "scoreDate": "Select score date",
+        "scoreNotes": "Additional notes about the score (optional)"
+      },
+      "hints": {
+        "finalFeeAutoCalc": "Auto-calculated: Fee - Discount"
+      },
+      "statusOptions": {
+        "studying": "Studying",
+        "pending": "Pending",
+        "completed": "Completed",
+        "dropped": "Dropped"
+      },
+      "resultOptions": {
+        "inProgress": "In Progress",
+        "passed": "Passed",
+        "failed": "Failed",
+        "pending": "Pending"
+      },
+      "paymentStatusOptions": {
+        "paid": "Paid",
+        "pending": "Pending",
+        "partiallyPaid": "Partially Paid",
+        "overdue": "Overdue"
+      },
+      "buttons": {
+        "enrolling": "Enrolling...",
+        "enroll": "Enroll Student"
+      },
+      "errors": {
+        "bookRequired": "Please select a book",
+        "classRequired": "Please select a class",
+        "teacherRequired": "Please select a teacher",
+        "startDateRequired": "Please select start date",
+        "endDateRequired": "Please select end date",
+        "feeRequired": "Please enter a valid fee amount",
+        "paymentDateRequired": "Please select payment date"
+      }
+    },"printResultCard": {
+  "title": "Print Result Card",
+  "subtitle": "Print or download PDF (2 cards per A4 page)",
+  "filtersHeading": "Filters",
+  "designLabel": "Result Card Design",
+  "designs": {
+    "design1": {
+      "name": "Design 1 — Certificate",
+      "description": "Traditional certificate with gold & blue border",
+      "previewTag": "CERT"
+    },
+    "design2": {
+      "name": "Design 2 — Elegant Ribbon",
+      "description": "Corner ribbons, logo, dotted fill-in lines",
+      "previewTag": "RIBBON"
+    }
+  },
+  "fields": {
+    "teacher": "Teacher",
+    "book": "Book",
+    "class": "Class",
+    "time": "Time",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "optional": "(optional)"
+  },
+  "placeholders": {
+    "selectTeacher": "Select teacher",
+    "selectBook": "Select book",
+    "anyClass": "Any class",
+    "time": "e.g., \"4-6\"",
+    "date": "Select date"
+  },
+  "buttons": {
+    "clear": "Clear",
+    "searching": "Searching...",
+    "find": "Find Students",
+    "printAll": "🖨️ Print All Cards ({{count}})",
+    "downloadPdf": "📄 Download PDF ({{count}})",
+    "generatingPdf": "Generating PDF..."
+  },
+  "empty": {
+    "title": "No students found",
+    "subtitle": "Try adjusting the filters above."
+  },
+  "errors": {
+    "teacherAndBookRequired": "Please select both a teacher and a book",
+    "pdfFailed": "Failed to generate PDF"
+  }
+}
   }
 }

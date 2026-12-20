@@ -1,5 +1,7 @@
 // src/components/students/ScoreAddModal.tsx
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useCreateStudentScore,
   useScoresByStudent,
@@ -46,6 +48,10 @@ const ScoreAddModal = ({
   onClose,
   onSuccess,
 }: ScoreAddModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Hooks replace every imperative fetch in the original
   const { data: rawBooks, loading: booksLoading } = useBooks();
   const { data: rawTeachers, loading: teachersLoading } = useTeachers();
@@ -57,11 +63,11 @@ const ScoreAddModal = ({
   );
 
   // ✅ Create hook
- const {
-  create: createStudentScore,
-  loading: saving,
-  error: createError,
-} = useCreateStudentScore();
+  const {
+    create: createStudentScore,
+    loading: saving,
+    error: createError,
+  } = useCreateStudentScore();
 
   // Local UI state
   const [localError, setLocalError] = useState("");
@@ -166,7 +172,7 @@ const ScoreAddModal = ({
         teacherId: enrollment.teacherId,
         teacherName: teacher
           ? `${teacher.firstName} ${teacher.lastName}`
-          : "Unknown Teacher",
+          : t("students.scoreAdd.unknownTeacher"),
         status: enrollment.status || "Studying",
         startDate: enrollment.startDate || new Date().toISOString(),
         time: enrollmentTime,
@@ -252,12 +258,12 @@ const ScoreAddModal = ({
     setSuccess("");
 
     if (!studentId) {
-      setLocalError("Student ID is missing");
+      setLocalError(t("students.scoreAdd.errors.studentIdMissing"));
       return;
     }
 
     if (!formData.bookId) {
-      setLocalError("Please select a book");
+      setLocalError(t("students.scoreAdd.errors.bookRequired"));
       return;
     }
 
@@ -265,7 +271,7 @@ const ScoreAddModal = ({
       (eb) => eb.bookId === formData.bookId,
     );
     if (!isEnrolled) {
-      setLocalError("Please select a book that this student is enrolled in");
+      setLocalError(t("students.scoreAdd.errors.bookNotEnrolled"));
       return;
     }
 
@@ -274,14 +280,12 @@ const ScoreAddModal = ({
       (s: any) => s.bookId === formData.bookId,
     );
     if (alreadyHasScore) {
-      setLocalError(
-        "This book already has a score record. Please use Edit instead.",
-      );
+      setLocalError(t("students.scoreAdd.errors.bookAlreadyScored"));
       return;
     }
 
     if (!formData.teacherId) {
-      setLocalError("Please select a teacher");
+      setLocalError(t("students.scoreAdd.errors.teacherRequired"));
       return;
     }
 
@@ -291,7 +295,7 @@ const ScoreAddModal = ({
       formData.finalScore !== undefined && formData.finalScore !== null;
 
     if (!hasMidterm && !hasFinal) {
-      setLocalError("Please enter at least a midterm or final score");
+      setLocalError(t("students.scoreAdd.errors.scoreRequired"));
       return;
     }
 
@@ -316,7 +320,7 @@ const ScoreAddModal = ({
     const ok = await createStudentScore(submitData);
     if (!ok) return; // error surfaces via `error`
 
-    setSuccess("Score added successfully!");
+    setSuccess(t("students.scoreAdd.success"));
 
     setTimeout(() => {
       if (onSuccess) onSuccess();
@@ -334,15 +338,18 @@ const ScoreAddModal = ({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {/* Header */}
         <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Add New Score
+              {t("students.scoreAdd.title")}
             </h3>
             <p className="mt-1 text-sm text-gray-500">
-              Add a score record for {studentName}
+              {t("students.scoreAdd.subtitle", { name: studentName })}
             </p>
           </div>
           <button
@@ -417,34 +424,32 @@ const ScoreAddModal = ({
           <div className="rounded-lg bg-yellow-50 p-6 text-center">
             <div className="mb-4 text-4xl">📚</div>
             <h4 className="text-lg font-semibold text-yellow-800">
-              No Enrollments Found
+              {t("students.scoreAdd.emptyStates.noEnrollments.title")}
             </h4>
             <p className="mt-2 text-sm text-yellow-700">
-              This student is not enrolled in any courses yet. Please enroll the
-              student in a course first before adding scores.
+              {t("students.scoreAdd.emptyStates.noEnrollments.subtitle")}
             </p>
             <button
               onClick={handleClose}
               className="mt-4 rounded-lg bg-yellow-600 px-4 py-2 text-sm font-medium text-white hover:bg-yellow-700"
             >
-              Close
+              {t("common.close")}
             </button>
           </div>
         ) : availableBooks.length === 0 ? (
           <div className="rounded-lg bg-orange-50 p-6 text-center">
             <div className="mb-4 text-4xl">✅</div>
             <h4 className="text-lg font-semibold text-orange-800">
-              All Books Already Have Scores
+              {t("students.scoreAdd.emptyStates.allScored.title")}
             </h4>
             <p className="mt-2 text-sm text-orange-700">
-              This student already has scores for all enrolled books. Use the
-              Edit button to modify existing scores.
+              {t("students.scoreAdd.emptyStates.allScored.subtitle")}
             </p>
             <button
               onClick={handleClose}
               className="mt-4 rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700"
             >
-              Close
+              {t("common.close")}
             </button>
           </div>
         ) : (
@@ -452,15 +457,18 @@ const ScoreAddModal = ({
             {/* Info Banner */}
             <div className="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-3">
               <p className="text-sm text-blue-800">
-                <span className="font-medium">ℹ️ Note:</span> You can only add
-                scores for books this student is enrolled in.
+                <span className="font-medium">
+                  {t("students.scoreAdd.infoNoteLabel")}
+                </span>{" "}
+                {t("students.scoreAdd.infoNoteText")}
               </p>
             </div>
 
             {/* Book Selection */}
             <div className="mb-5">
               <label className="mb-2 block text-sm font-medium text-gray-700">
-                Select Book <span className="text-red-500">*</span>
+                {t("students.scoreAdd.fields.selectBook")}{" "}
+                <span className="text-red-500">*</span>
               </label>
 
               <div className="space-y-2">
@@ -470,7 +478,7 @@ const ScoreAddModal = ({
                     type="button"
                     onClick={() => handleBookChange(eb.bookId)}
                     disabled={saving}
-                    className={`w-full rounded-lg border-2 p-4 text-left transition ${
+                    className={`w-full rounded-lg border-2 p-4 text-start transition ${
                       formData.bookId === eb.bookId
                         ? "border-blue-500 bg-blue-50 shadow-md"
                         : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
@@ -493,7 +501,9 @@ const ScoreAddModal = ({
                                 d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
                               />
                             </svg>
-                            Book: {eb.bookName}
+                            {t("students.scoreAdd.bookCard.book", {
+                              name: eb.bookName,
+                            })}
                           </span>
                         </div>
 
@@ -512,7 +522,9 @@ const ScoreAddModal = ({
                                 d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                               />
                             </svg>
-                            Teacher: {eb.teacherName}
+                            {t("students.scoreAdd.bookCard.teacher", {
+                              name: eb.teacherName,
+                            })}
                           </span>
                         </div>
 
@@ -532,7 +544,9 @@ const ScoreAddModal = ({
                                   d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                                 />
                               </svg>
-                              Time: {eb.time}
+                              {t("students.scoreAdd.bookCard.time", {
+                                time: eb.time,
+                              })}
                             </span>
                           </div>
                         )}
@@ -561,7 +575,9 @@ const ScoreAddModal = ({
               </div>
 
               <p className="mt-2 text-xs text-gray-500">
-                {availableBooks.length} book(s) available for scoring
+                {t("students.scoreAdd.availableCount", {
+                  count: availableBooks.length,
+                })}
               </p>
             </div>
 
@@ -569,7 +585,7 @@ const ScoreAddModal = ({
             <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Midterm Score
+                  {t("students.scoreAdd.fields.midtermScore")}
                 </label>
                 <input
                   type="number"
@@ -577,16 +593,18 @@ const ScoreAddModal = ({
                   value={formData.midtermScore ?? ""}
                   onChange={handleInputChange}
                   step="0.01"
-                  placeholder="Enter midterm score"
+                  placeholder={t("students.scoreAdd.placeholders.midtermScore")}
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
-                <p className="mt-1 text-xs text-gray-500">Optional</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  {t("students.scoreAdd.hints.optional")}
+                </p>
               </div>
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Final Score
+                  {t("students.scoreAdd.fields.finalScore")}
                 </label>
                 <input
                   type="number"
@@ -594,16 +612,18 @@ const ScoreAddModal = ({
                   value={formData.finalScore ?? ""}
                   onChange={handleInputChange}
                   step="0.01"
-                  placeholder="Enter final score"
+                  placeholder={t("students.scoreAdd.placeholders.finalScore")}
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
-                <p className="mt-1 text-xs text-gray-500">Optional</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  {t("students.scoreAdd.hints.optional")}
+                </p>
               </div>
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Total Score
+                  {t("students.scoreAdd.fields.totalScore")}
                 </label>
                 <input
                   type="number"
@@ -612,7 +632,9 @@ const ScoreAddModal = ({
                   disabled
                   className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700"
                 />
-                <p className="mt-1 text-xs text-gray-400">Auto-calculated</p>
+                <p className="mt-1 text-xs text-gray-400">
+                  {t("students.scoreAdd.hints.autoCalculated")}
+                </p>
               </div>
             </div>
 
@@ -620,23 +642,23 @@ const ScoreAddModal = ({
             <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Date
+                  {t("students.scoreAdd.fields.date")}
                 </label>
                 <ShamsiDatePicker
                   value={formData.date}
                   onChange={(miladiISO) =>
                     setFormData((prev) => ({ ...prev, date: miladiISO }))
                   }
-                  placeholder="انتخاب تاریخ"
+                  placeholder={t("students.scoreAdd.placeholders.date")}
                 />
               </div>
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Time
+                  {t("students.scoreAdd.fields.time")}
                   {formData.time && (
                     <span className="ml-2 text-xs font-normal text-green-600">
-                      ✓ Auto-filled from enrollment
+                      {t("students.scoreAdd.hints.autoFilledFromEnrollment")}
                     </span>
                   )}
                 </label>
@@ -645,12 +667,12 @@ const ScoreAddModal = ({
                   name="time"
                   value={formData.time}
                   onChange={handleInputChange}
-                  placeholder="e.g., 3-4 PM"
+                  placeholder={t("students.scoreAdd.placeholders.time")}
                   disabled={saving}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Can be edited if needed
+                  {t("students.scoreAdd.hints.canBeEdited")}
                 </p>
               </div>
             </div>
@@ -658,14 +680,14 @@ const ScoreAddModal = ({
             {/* Notes */}
             <div className="mb-5">
               <label className="mb-2 block text-sm font-medium text-gray-700">
-                Notes
+                {t("students.scoreAdd.fields.notes")}
               </label>
               <textarea
                 name="notes"
                 value={formData.notes}
                 onChange={handleInputChange}
                 rows={3}
-                placeholder="Additional notes (optional)"
+                placeholder={t("students.scoreAdd.placeholders.notes")}
                 disabled={saving}
                 className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               />
@@ -678,7 +700,9 @@ const ScoreAddModal = ({
                 disabled={saving}
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {saving ? "Saving..." : "Add Score"}
+                {saving
+                  ? t("common.saving")
+                  : t("students.scoreAdd.buttons.add")}
               </button>
               <button
                 type="button"
@@ -686,7 +710,7 @@ const ScoreAddModal = ({
                 disabled={saving}
                 className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
             </div>
           </form>
