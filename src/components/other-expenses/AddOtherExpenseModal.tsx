@@ -1,5 +1,7 @@
 // src/components/other-expenses/AddOtherExpenseModal.tsx
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useCreateOtherExpense } from "@/api/otherExpenseApi";
 import type { CreateOtherExpenseData } from "@/api/otherExpenseApi";
 // ✅ Shamsi date picker + miladi helper
@@ -17,6 +19,10 @@ const AddOtherExpenseModal = ({
   onClose,
   onSuccess,
 }: AddOtherExpenseModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Hook replaces createOtherExpense + local loading/error state
   const {
     create: createOtherExpense,
@@ -74,17 +80,17 @@ const AddOtherExpenseModal = ({
 
     // Validate
     if (!formData.amount || formData.amount <= 0) {
-      setLocalError("Amount must be greater than 0");
+      setLocalError(t("otherExpenses.addModal.errors.amountPositive"));
       return;
     }
 
     if (!formData.description || formData.description.trim() === "") {
-      setLocalError("Description is required");
+      setLocalError(t("otherExpenses.addModal.errors.descriptionRequired"));
       return;
     }
 
     if (!formData.date) {
-      setLocalError("Date is required");
+      setLocalError(t("otherExpenses.addModal.errors.dateRequired"));
       return;
     }
 
@@ -102,10 +108,12 @@ const AddOtherExpenseModal = ({
 
       // ✅ Hook returns boolean — throw so the existing catch block runs
       if (!ok) {
-        throw new Error(hookError || "Failed to add expense");
+        throw new Error(
+          hookError || t("otherExpenses.addModal.errors.addFailed"),
+        );
       }
 
-      setSuccess("Expense added successfully!");
+      setSuccess(t("otherExpenses.addModal.success"));
 
       setTimeout(() => {
         onSuccess();
@@ -114,7 +122,9 @@ const AddOtherExpenseModal = ({
     } catch (error) {
       console.error("Failed to add expense:", error);
       setLocalError(
-        error instanceof Error ? error.message : "Failed to add expense",
+        error instanceof Error
+          ? error.message
+          : t("otherExpenses.addModal.errors.addFailed"),
       );
     } finally {
       setIsSubmitting(false);
@@ -129,15 +139,18 @@ const AddOtherExpenseModal = ({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {/* Header */}
         <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Add New Expense
+              {t("otherExpenses.addModal.title")}
             </h3>
             <p className="mt-1 text-sm text-gray-500">
-              Record a new other expense
+              {t("otherExpenses.addModal.subtitle")}
             </p>
           </div>
           <button
@@ -211,7 +224,8 @@ const AddOtherExpenseModal = ({
             {/* Amount */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Amount ($) <span className="text-red-500">*</span>
+                {t("otherExpenses.addModal.fields.amount")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -230,14 +244,17 @@ const AddOtherExpenseModal = ({
             {/* Description */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Description <span className="text-red-500">*</span>
+                {t("otherExpenses.addModal.fields.description")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <textarea
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
                 rows={3}
-                placeholder="e.g., Office rent for September"
+                placeholder={t(
+                  "otherExpenses.addModal.placeholders.description",
+                )}
                 required
                 disabled={isSubmitting}
                 className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
@@ -247,12 +264,13 @@ const AddOtherExpenseModal = ({
             {/* ✅ Date — Shamsi picker */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Date <span className="text-red-500">*</span>
+                {t("otherExpenses.addModal.fields.date")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <ShamsiDatePicker
                 value={formData.date}
                 onChange={handleDateChange}
-                placeholder="انتخاب تاریخ"
+                placeholder={t("otherExpenses.addModal.placeholders.date")}
               />
             </div>
           </div>
@@ -263,7 +281,9 @@ const AddOtherExpenseModal = ({
               disabled={isSubmitting}
               className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? "Adding..." : "Add Expense"}
+              {isSubmitting
+                ? t("otherExpenses.addModal.buttons.adding")
+                : t("otherExpenses.addModal.buttons.add")}
             </button>
             <button
               type="button"
@@ -271,7 +291,7 @@ const AddOtherExpenseModal = ({
               disabled={isSubmitting}
               className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </form>

@@ -1632,5 +1632,94 @@
         "notCompleted": "تکمیل‌نشده"
       }
     }
+  },
+  "otherExpenses": {
+    "title": "سایر مصارف",
+    "subtitle": "پیگیری و مدیریت همه سایر مصارف",
+    "loading": "در حال بارگذاری مصارف...",
+    "invalidDate": "تاریخ نامعتبر",
+    "lastMonthFallback": "ماه گذشته",
+    "buttons": {
+      "addNew": "افزودن مصرف جدید",
+      "search": "جستجو",
+      "addFirst": "افزودن اولین مصرف"
+    },
+    "lastMonthCard": {
+      "totalLabel": "مجموع مصارف برای {{month}} (ماه پیش‌نمایش)",
+      "expenseCount_one": "{{count}} مصرف در این دوره",
+      "expenseCount_other": "{{count}} مصرف در این دوره"
+    },
+    "filter": {
+      "heading": "فیلتر بر اساس بازه تاریخ",
+      "fromDate": "از تاریخ",
+      "toDate": "تا تاریخ"
+    },
+    "placeholders": {
+      "date": "انتخاب تاریخ"
+    },
+    "totalInRange": {
+      "label": "مجموع در بازه"
+    },
+    "empty": {
+      "title": "هیچ مصرفی یافت نشد",
+      "subtitle": "هیچ مصرفی بین {{from}} و {{to}} یافت نشد"
+    },
+    "table": {
+      "date": "تاریخ",
+      "description": "توضیحات",
+      "amount": "مبلغ",
+      "actions": "عملکردها"
+    },
+    "errors": {
+      "fromBeforeTo": "تاریخ «از» باید قبل از تاریخ «به» باشد",
+      "deleteFailed": "حذف مصرف ناکام ماند"
+    },
+    "addModal": {
+      "title": "افزودن مصرف جدید",
+      "subtitle": "ثبت یک مصرف جدید دیگر",
+      "success": "مصرف با موفقیت اضافه شد!",
+      "fields": {
+        "amount": "مبلغ (افغانی)",
+        "description": "توضیحات",
+        "date": "تاریخ"
+      },
+      "placeholders": {
+        "description": "مثلاً اجاره دفتر برای سپتمبر",
+        "date": "انتخاب تاریخ"
+      },
+      "buttons": {
+        "adding": "در حال افزودن...",
+        "add": "افزودن مصرف"
+      },
+      "errors": {
+        "amountPositive": "مبلغ باید بزرگتر از ۰ باشد",
+        "descriptionRequired": "توضیحات الزامی است",
+        "dateRequired": "تاریخ الزامی است",
+        "addFailed": "افزودن مصرف ناکام ماند"
+      }
+    },
+    "deleteModal": {
+      "title": "حذف مصرف",
+      "subtitle": "آیا مطمئن هستید که می‌خواهید این مصرف را حذف کنید؟",
+      "amountAndDate": "مبلغ: {{amount}} | تاریخ: {{date}}",
+      "warning": "این عمل قابل بازگشت نیست.",
+      "deleteButton": "حذف مصرف"
+    },
+    "updateModal": {
+      "title": "به‌روزرسانی مصرف",
+      "subtitle": "ویرایش جزئیات مصرف",
+      "success": "مصرف با موفقیت به‌روزرسانی شد!",
+      "fields": {
+        "amount": "مبلغ (افغانی)",
+        "description": "توضیحات",
+        "date": "تاریخ"
+      },
+      "errors": {
+        "amountPositive": "مبلغ باید بزرگتر از ۰ باشد",
+        "descriptionRequired": "توضیحات الزامی است",
+        "dateRequired": "تاریخ الزامی است",
+        "updateFailed": "به‌روزرسانی مصرف ناکام ماند"
+      }
+    }
   }
 }

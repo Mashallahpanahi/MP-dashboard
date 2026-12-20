@@ -1632,5 +1632,94 @@
         "notCompleted": "Not Completed"
       }
     }
+  },
+  "otherExpenses": {
+    "title": "Other Expenses",
+    "subtitle": "Track and manage all other expenses",
+    "loading": "Loading expenses...",
+    "invalidDate": "Invalid date",
+    "lastMonthFallback": "Last Month",
+    "buttons": {
+      "addNew": "Add New Expense",
+      "search": "Search",
+      "addFirst": "Add First Expense"
+    },
+    "lastMonthCard": {
+      "totalLabel": "Total Expenses for {{month}} (preview month)",
+      "expenseCount_one": "{{count}} expense in this period",
+      "expenseCount_other": "{{count}} expenses in this period"
+    },
+    "filter": {
+      "heading": "Filter by Date Range",
+      "fromDate": "From Date",
+      "toDate": "To Date"
+    },
+    "placeholders": {
+      "date": "Select date"
+    },
+    "totalInRange": {
+      "label": "Total in Range"
+    },
+    "empty": {
+      "title": "No Expenses Found",
+      "subtitle": "No expenses between {{from}} and {{to}}"
+    },
+    "table": {
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "actions": "Actions"
+    },
+    "errors": {
+      "fromBeforeTo": "From date must be before To date",
+      "deleteFailed": "Failed to delete expense"
+    },
+    "addModal": {
+      "title": "Add New Expense",
+      "subtitle": "Record a new other expense",
+      "success": "Expense added successfully!",
+      "fields": {
+        "amount": "Amount (af)",
+        "description": "Description",
+        "date": "Date"
+      },
+      "placeholders": {
+        "description": "e.g., Office rent for September",
+        "date": "Select date"
+      },
+      "buttons": {
+        "adding": "Adding...",
+        "add": "Add Expense"
+      },
+      "errors": {
+        "amountPositive": "Amount must be greater than 0",
+        "descriptionRequired": "Description is required",
+        "dateRequired": "Date is required",
+        "addFailed": "Failed to add expense"
+      }
+    },
+    "deleteModal": {
+      "title": "Delete Expense",
+      "subtitle": "Are you sure you want to delete this expense?",
+      "amountAndDate": "Amount: {{amount}} | Date: {{date}}",
+      "warning": "This action cannot be undone.",
+      "deleteButton": "Delete Expense"
+    },
+    "updateModal": {
+      "title": "Update Expense",
+      "subtitle": "Edit expense details",
+      "success": "Expense updated successfully!",
+      "fields": {
+        "amount": "Amount (af)",
+        "description": "Description",
+        "date": "Date"
+      },
+      "errors": {
+        "amountPositive": "Amount must be greater than 0",
+        "descriptionRequired": "Description is required",
+        "dateRequired": "Date is required",
+        "updateFailed": "Failed to update expense"
+      }
+    }
   }
 }

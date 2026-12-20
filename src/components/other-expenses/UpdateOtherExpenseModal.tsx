@@ -1,5 +1,7 @@
 // src/components/other-expenses/UpdateOtherExpenseModal.tsx
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useUpdateOtherExpense } from "@/api/otherExpenseApi";
 import type {
   OtherExpense,
@@ -19,6 +21,10 @@ const UpdateOtherExpenseModal = ({
   onClose,
   onSuccess,
 }: UpdateOtherExpenseModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Hook replaces updateOtherExpense + local loading/error state
   const {
     update: updateOtherExpense,
@@ -73,17 +79,17 @@ const UpdateOtherExpenseModal = ({
 
     // Validate
     if (!formData.amount || formData.amount <= 0) {
-      setLocalError("Amount must be greater than 0");
+      setLocalError(t("otherExpenses.updateModal.errors.amountPositive"));
       return;
     }
 
     if (!formData.description || formData.description.trim() === "") {
-      setLocalError("Description is required");
+      setLocalError(t("otherExpenses.updateModal.errors.descriptionRequired"));
       return;
     }
 
     if (!formData.date) {
-      setLocalError("Date is required");
+      setLocalError(t("otherExpenses.updateModal.errors.dateRequired"));
       return;
     }
 
@@ -107,7 +113,7 @@ const UpdateOtherExpenseModal = ({
       }
 
       if (Object.keys(changedData).length === 0) {
-        setSuccess("No changes made.");
+        setSuccess(t("common.noChanges"));
         setTimeout(() => {
           onClose();
           setSuccess("");
@@ -118,10 +124,12 @@ const UpdateOtherExpenseModal = ({
       // ✅ Hook returns boolean — throw so the existing catch block runs
       const ok = await updateOtherExpense(expense.id, changedData);
       if (!ok) {
-        throw new Error(hookError || "Failed to update expense");
+        throw new Error(
+          hookError || t("otherExpenses.updateModal.errors.updateFailed"),
+        );
       }
 
-      setSuccess("Expense updated successfully!");
+      setSuccess(t("otherExpenses.updateModal.success"));
 
       setTimeout(() => {
         onSuccess();
@@ -130,7 +138,9 @@ const UpdateOtherExpenseModal = ({
     } catch (error) {
       console.error("Failed to update expense:", error);
       setLocalError(
-        error instanceof Error ? error.message : "Failed to update expense",
+        error instanceof Error
+          ? error.message
+          : t("otherExpenses.updateModal.errors.updateFailed"),
       );
     } finally {
       setIsSubmitting(false);
@@ -145,14 +155,19 @@ const UpdateOtherExpenseModal = ({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {/* Header */}
         <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Update Expense
+              {t("otherExpenses.updateModal.title")}
             </h3>
-            <p className="mt-1 text-sm text-gray-500">Edit expense details</p>
+            <p className="mt-1 text-sm text-gray-500">
+              {t("otherExpenses.updateModal.subtitle")}
+            </p>
           </div>
           <button
             type="button"
@@ -225,7 +240,8 @@ const UpdateOtherExpenseModal = ({
             {/* Amount */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Amount ($) <span className="text-red-500">*</span>
+                {t("otherExpenses.updateModal.fields.amount")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -243,7 +259,8 @@ const UpdateOtherExpenseModal = ({
             {/* Description */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Description <span className="text-red-500">*</span>
+                {t("otherExpenses.updateModal.fields.description")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <textarea
                 name="description"
@@ -259,7 +276,8 @@ const UpdateOtherExpenseModal = ({
             {/* Date */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Date <span className="text-red-500">*</span>
+                {t("otherExpenses.updateModal.fields.date")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <input
                 type="date"
@@ -279,7 +297,7 @@ const UpdateOtherExpenseModal = ({
               disabled={isSubmitting}
               className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? "Saving..." : "Save Changes"}
+              {isSubmitting ? t("common.saving") : t("common.saveChanges")}
             </button>
             <button
               type="button"
@@ -287,7 +305,7 @@ const UpdateOtherExpenseModal = ({
               disabled={isSubmitting}
               className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </form>
