@@ -149,7 +149,7 @@
       "level": "سطح",
       "levelPlaceholder": "تایپ یا انتخاب سطح (اختیاری)",
       "levelHint": "هر مقداری را تایپ کنید یا از لیست انتخاب نمایید",
-      "price": "قیمت ($)",
+      "price": "قیمت (af)",
       "leaveEmpty": "در صورت عدم کاربرد خالی بگذارید",
       "totalLessons": "مجموع دروس",
       "status": "وضعیت",
@@ -1351,9 +1351,9 @@
         "result": "نتیجه",
         "startDate": "تاریخ شروع",
         "endDate": "تاریخ پایان",
-        "fee": "فیس ($)",
-        "discount": "تخفیف ($)",
-        "finalFee": "فیس نهایی ($)",
+        "fee": "فیس (af)",
+        "discount": "تخفیف (af)",
+        "finalFee": "فیس نهایی (af)",
         "paymentDate": "تاریخ پرداخت",
         "paymentStatus": "وضعیت پرداخت",
         "score": "نمره",
@@ -1455,6 +1455,181 @@
       "errors": {
         "teacherAndBookRequired": "لطفاً هم استاد و هم کتاب را انتخاب کنید",
         "pdfFailed": "ایجاد PDF ناکام ماند"
+      }
+    }
+  },
+  "teacherPayroll": {
+    "title": "معاش اساتید",
+    "subtitle": "اساتیدی که معاش خود را دریافت نکرده‌اند",
+    "loading": "در حال بارگذاری معاش‌های پرداخت‌نشده...",
+    "invalidDate": "تاریخ نامعتبر",
+    "buttons": {
+      "history": "مشاهده تاریخچه پرداخت‌ها",
+      "refresh": "بازآوری",
+      "paySalary": "پرداخت معاش"
+    },
+    "search": {
+      "placeholder": "جستجو بر اساس نام، ماه یا سال..."
+    },
+    "empty": {
+      "allPaidTitle": "همه اساتید معاش خود را گرفتند!",
+      "allPaidSubtitle": "همه اساتید فعال معاش خود را برای همه ماه‌ها دریافت کرده‌اند.",
+      "noMatchTitle": "هیچ نتیجه‌ای با جستجوی شما مطابقت ندارد",
+      "noMatchSubtitle": "معیارهای جستجوی خود را تنظیم کنید."
+    },
+    "table": {
+      "teacherName": "نام استاد",
+      "type": "نوع",
+      "month": "ماه",
+      "amountDue": "مبلغ قابل پرداخت",
+      "action": "عملکرد"
+    },
+    "salaryTypes": {
+      "fixed": "ثابت",
+      "perStudent": "به ازای هر شاگرد"
+    },
+    "amountCell": {
+      "perStudentInfo_one": "{{count}} شاگرد • {{percentage}}% سهم",
+      "perStudentInfo_other": "{{count}} شاگرد • {{percentage}}% سهم",
+      "noStudents": "هیچ شاگردی در این ماه ثبت‌نام نکرده است"
+    },
+    "payButton": {
+      "titleDefault": "پرداخت معاش",
+      "titleNoStudents": "چیزی برای پرداخت نیست — هیچ شاگردی در این ماه ثبت‌نام نکرده است"
+    },
+    "errors": {
+      "deleteFailed": "حذف معاش ناکام ماند",
+      "updateFailed": "به‌روزرسانی معاش ناکام ماند",
+      "createFailed": "ایجاد معاش ناکام ماند",
+      "addPaymentFailed": "افزودن پرداخت ناکام ماند"
+    },
+    "notes": {
+      "fixedSalary": "معاش برای {{month}} {{year}}",
+      "perStudentSalary": "معاش برای {{month}} {{year}} — {{calculated}} از {{students}} شاگرد"
+    },
+    "createModal": {
+      "title": "پرداخت معاش استاد",
+      "subtitle": "پردازش یک پرداخت معاش برای یک استاد",
+      "prefillBanner": {
+        "title": "✓ به طور خودکار از رکورد معاش پرداخت‌نشده پر شده",
+        "hint": "در صورت نیاز می‌توانید هر فیلدی را ویرایش کنید، یا فقط روی \"پرداخت معاش\" کلیک کنید"
+      },
+      "selectedTeacher": {
+        "heading": "استاد انتخاب‌شده",
+        "name": "نام",
+        "monthlySalary": "معاش ماهانه"
+      },
+      "fields": {
+        "teacher": "استاد",
+        "month": "ماه",
+        "year": "سال",
+        "baseSalary": "معاش پایه (af)",
+        "paidAmount": "مبلغ پرداخت‌شده (af)",
+        "remainingSalary": "معاش باقی‌مانده (af)",
+        "paymentDate": "تاریخ پرداخت",
+        "status": "وضعیت",
+        "notes": "یادداشت‌ها"
+      },
+      "placeholders": {
+        "selectTeacher": "یک استاد انتخاب کنید",
+        "date": "انتخاب تاریخ",
+        "notes": "یادداشت‌های اضافی (اختیاری)"
+      },
+      "hints": {
+        "baseSalaryAutoFilled": "به طور خودکار از معاش ثبت‌شده استاد پر شده",
+        "paidAmountPrefilled": "✓ به طور خودکار با مبلغ کامل پر شده. در صورت نیاز ویرایش کنید.",
+        "paidAmountPrompt": "مبلغی که اکنون پرداخت می‌شود را وارد کنید",
+        "willComplete": "✓ این پرداخت معاش را تکمیل خواهد کرد"
+      },
+      "statusOptions": {
+        "completed": "تکمیل‌شده",
+        "notCompleted": "تکمیل‌نشده"
+      },
+      "buttons": {
+        "processing": "در حال پردازش...",
+        "paySalary": "پرداخت معاش"
+      },
+      "errors": {
+        "teacherRequired": "لطفاً یک استاد انتخاب کنید",
+        "baseSalaryMissing": "معاش پایه برای این استاد موجود نیست. لطفاً ابتدا معاش استاد را به‌روزرسانی کنید.",
+        "invalidMonth": "لطفاً یک ماه معتبر انتخاب کنید",
+        "invalidYear": "لطفاً یک سال معتبر وارد کنید",
+        "processFailed": "پردازش پرداخت ناکام ماند"
+      }
+    },
+    "historyEditModal": {
+      "title": "ویرایش رکورد پرداخت",
+      "success": "معاش با موفقیت به‌روزرسانی شد!",
+      "fields": {
+        "month": "ماه",
+        "year": "سال",
+        "baseSalary": "معاش پایه (af)",
+        "paidAmount": "مبلغ پرداخت‌شده (af)",
+        "remainingSalary": "معاش باقی‌مانده (af)",
+        "paymentDate": "تاریخ پرداخت",
+        "status": "وضعیت",
+        "notes": "یادداشت‌ها"
+      },
+      "placeholders": {
+        "date": "انتخاب تاریخ",
+        "notes": "یادداشت‌های اضافی (اختیاری)"
+      },
+      "hints": {
+        "remainingAutoCalc": "محاسبه خودکار: معاش پایه - مبلغ پرداخت‌شده",
+        "statusAutoUpdate": "به‌روزرسانی خودکار بر اساس معاش باقی‌مانده"
+      },
+      "statusOptions": {
+        "completed": "تکمیل‌شده",
+        "notCompleted": "تکمیل‌نشده"
+      },
+      "errors": {
+        "baseSalaryPositive": "معاش پایه باید بزرگتر از ۰ باشد",
+        "paidAmountNonNegative": "مبلغ پرداخت‌شده نمی‌تواند منفی باشد",
+        "invalidMonth": "لطفاً یک ماه معتبر انتخاب کنید",
+        "invalidYear": "لطفاً یک سال معتبر وارد کنید",
+        "updateFailed": "به‌روزرسانی معاش ناکام ماند"
+      }
+    },
+    "historyModal": {
+      "title": "مشاهده تاریخچه پرداخت‌ها",
+      "subtitle": "یک استاد انتخاب کنید تا تاریخچه کامل پرداخت‌های وی را ببینید",
+      "invalidDate": "تاریخ نامعتبر",
+      "recordsCount_one": "{{count}} رکورد",
+      "recordsCount_other": "{{count}} رکورد",
+      "selectTeacherLabel": "انتخاب استاد",
+      "selectTeacherPlaceholder": "-- یک استاد انتخاب کنید --",
+      "loadingTeachers": "در حال بارگذاری اساتید...",
+      "loadingHistory": "در حال بارگذاری تاریخچه پرداخت‌ها...",
+      "salaryType": "نوع معاش",
+      "monthlySalary": "معاش ماهانه",
+      "summary": {
+        "totalBaseSalary": "مجموع معاش پایه",
+        "totalPaid": "مجموع پرداخت‌شده",
+        "totalRemaining": "مجموع باقی‌مانده"
+      },
+      "empty": {
+        "selectTeacher": {
+          "title": "یک استاد انتخاب کنید",
+          "subtitle": "یک استاد از منوی کشویی بالا انتخاب کنید تا تاریخچه پرداخت‌های وی را ببینید"
+        },
+        "noPayrolls": {
+          "title": "هیچ رکورد پرداختی وجود ندارد",
+          "subtitle": "این استاد هنوز هیچ رکورد پرداختی ندارد."
+        }
+      },
+      "table": {
+        "month": "ماه",
+        "baseSalary": "معاش پایه",
+        "paidAmount": "مبلغ پرداخت‌شده",
+        "remaining": "باقی‌مانده",
+        "paymentDate": "تاریخ پرداخت",
+        "status": "وضعیت",
+        "notes": "یادداشت‌ها",
+        "action": "عملکرد"
+      },
+      "statusOptions": {
+        "completed": "تکمیل‌شده",
+        "notCompleted": "تکمیل‌نشده"
       }
     }
   }

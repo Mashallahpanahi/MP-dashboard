@@ -1406,55 +1406,231 @@
         "feeRequired": "Please enter a valid fee amount",
         "paymentDateRequired": "Please select payment date"
       }
-    },"printResultCard": {
-  "title": "Print Result Card",
-  "subtitle": "Print or download PDF (2 cards per A4 page)",
-  "filtersHeading": "Filters",
-  "designLabel": "Result Card Design",
-  "designs": {
-    "design1": {
-      "name": "Design 1 — Certificate",
-      "description": "Traditional certificate with gold & blue border",
-      "previewTag": "CERT"
     },
-    "design2": {
-      "name": "Design 2 — Elegant Ribbon",
-      "description": "Corner ribbons, logo, dotted fill-in lines",
-      "previewTag": "RIBBON"
+    "printResultCard": {
+      "title": "Print Result Card",
+      "subtitle": "Print or download PDF (2 cards per A4 page)",
+      "filtersHeading": "Filters",
+      "designLabel": "Result Card Design",
+      "designs": {
+        "design1": {
+          "name": "Design 1 — Certificate",
+          "description": "Traditional certificate with gold & blue border",
+          "previewTag": "CERT"
+        },
+        "design2": {
+          "name": "Design 2 — Elegant Ribbon",
+          "description": "Corner ribbons, logo, dotted fill-in lines",
+          "previewTag": "RIBBON"
+        }
+      },
+      "fields": {
+        "teacher": "Teacher",
+        "book": "Book",
+        "class": "Class",
+        "time": "Time",
+        "fromDate": "From Date",
+        "toDate": "To Date",
+        "optional": "(optional)"
+      },
+      "placeholders": {
+        "selectTeacher": "Select teacher",
+        "selectBook": "Select book",
+        "anyClass": "Any class",
+        "time": "e.g., \"4-6\"",
+        "date": "Select date"
+      },
+      "buttons": {
+        "clear": "Clear",
+        "searching": "Searching...",
+        "find": "Find Students",
+        "printAll": "🖨️ Print All Cards ({{count}})",
+        "downloadPdf": "📄 Download PDF ({{count}})",
+        "generatingPdf": "Generating PDF..."
+      },
+      "empty": {
+        "title": "No students found",
+        "subtitle": "Try adjusting the filters above."
+      },
+      "errors": {
+        "teacherAndBookRequired": "Please select both a teacher and a book",
+        "pdfFailed": "Failed to generate PDF"
+      }
     }
   },
-  "fields": {
-    "teacher": "Teacher",
-    "book": "Book",
-    "class": "Class",
-    "time": "Time",
-    "fromDate": "From Date",
-    "toDate": "To Date",
-    "optional": "(optional)"
-  },
-  "placeholders": {
-    "selectTeacher": "Select teacher",
-    "selectBook": "Select book",
-    "anyClass": "Any class",
-    "time": "e.g., \"4-6\"",
-    "date": "Select date"
-  },
-  "buttons": {
-    "clear": "Clear",
-    "searching": "Searching...",
-    "find": "Find Students",
-    "printAll": "🖨️ Print All Cards ({{count}})",
-    "downloadPdf": "📄 Download PDF ({{count}})",
-    "generatingPdf": "Generating PDF..."
-  },
-  "empty": {
-    "title": "No students found",
-    "subtitle": "Try adjusting the filters above."
-  },
-  "errors": {
-    "teacherAndBookRequired": "Please select both a teacher and a book",
-    "pdfFailed": "Failed to generate PDF"
-  }
-}
+  "teacherPayroll": {
+    "title": "Teacher Payroll",
+    "subtitle": "Teachers who haven't received their salary",
+    "loading": "Loading unpaid salaries...",
+    "invalidDate": "Invalid date",
+    "buttons": {
+      "history": "See History of Payment",
+      "refresh": "Refresh",
+      "paySalary": "Pay Salary"
+    },
+    "search": {
+      "placeholder": "Search by name, month, or year..."
+    },
+    "empty": {
+      "allPaidTitle": "All Teachers Are Paid!",
+      "allPaidSubtitle": "All active teachers have received their salaries for all months.",
+      "noMatchTitle": "No Results Match Your Search",
+      "noMatchSubtitle": "Try adjusting your search criteria."
+    },
+    "table": {
+      "teacherName": "Teacher Name",
+      "type": "Type",
+      "month": "Month",
+      "amountDue": "Amount Due",
+      "action": "Action"
+    },
+    "salaryTypes": {
+      "fixed": "Fixed",
+      "perStudent": "Per Student"
+    },
+    "amountCell": {
+      "perStudentInfo_one": "{{count}} student • {{percentage}}% share",
+      "perStudentInfo_other": "{{count}} students • {{percentage}}% share",
+      "noStudents": "No students enrolled this month"
+    },
+    "payButton": {
+      "titleDefault": "Pay Salary",
+      "titleNoStudents": "Nothing to pay — no students enrolled this month"
+    },
+    "errors": {
+      "deleteFailed": "Failed to delete payroll",
+      "updateFailed": "Failed to update payroll",
+      "createFailed": "Failed to create payroll",
+      "addPaymentFailed": "Failed to add payment"
+    },
+    "notes": {
+      "fixedSalary": "Salary for {{month}} {{year}}",
+      "perStudentSalary": "Salary for {{month}} {{year}} — {{calculated}} from {{students}} students"
+    },
+    "createModal": {
+      "title": "Pay Teacher Salary",
+      "subtitle": "Process a salary payment for a teacher",
+      "prefillBanner": {
+        "title": "✓ Auto-filled from unpaid salary record",
+        "hint": "You can edit any field if needed, or just click \"Pay Salary\""
+      },
+      "selectedTeacher": {
+        "heading": "Selected Teacher",
+        "name": "Name",
+        "monthlySalary": "Monthly Salary"
+      },
+      "fields": {
+        "teacher": "Teacher",
+        "month": "Month",
+        "year": "Year",
+        "baseSalary": "Base Salary ($)",
+        "paidAmount": "Paid Amount ($)",
+        "remainingSalary": "Remaining Salary ($)",
+        "paymentDate": "Payment Date",
+        "status": "Status",
+        "notes": "Notes"
+      },
+      "placeholders": {
+        "selectTeacher": "Select a teacher",
+        "date": "Select date",
+        "notes": "Additional notes (optional)"
+      },
+      "hints": {
+        "baseSalaryAutoFilled": "Auto-filled from teacher's registered salary",
+        "paidAmountPrefilled": "✓ Auto-filled with full amount. Edit if needed.",
+        "paidAmountPrompt": "Enter the amount being paid now",
+        "willComplete": "✓ This payment will complete the salary"
+      },
+      "statusOptions": {
+        "completed": "Completed",
+        "notCompleted": "Not Completed"
+      },
+      "buttons": {
+        "processing": "Processing...",
+        "paySalary": "Pay Salary"
+      },
+      "errors": {
+        "teacherRequired": "Please select a teacher",
+        "baseSalaryMissing": "Base salary is missing for this teacher. Please update the teacher's salary first.",
+        "invalidMonth": "Please select a valid month",
+        "invalidYear": "Please enter a valid year",
+        "processFailed": "Failed to process payment"
+      }
+    },
+    "historyEditModal": {
+      "title": "Edit Payment Record",
+      "success": "Payroll updated successfully!",
+      "fields": {
+        "month": "Month",
+        "year": "Year",
+        "baseSalary": "Base Salary ($)",
+        "paidAmount": "Paid Amount ($)",
+        "remainingSalary": "Remaining Salary ($)",
+        "paymentDate": "Payment Date",
+        "status": "Status",
+        "notes": "Notes"
+      },
+      "placeholders": {
+        "date": "Select date",
+        "notes": "Additional notes (optional)"
+      },
+      "hints": {
+        "remainingAutoCalc": "Auto-calculated: Base Salary - Paid Amount",
+        "statusAutoUpdate": "Auto-updated based on remaining salary"
+      },
+      "statusOptions": {
+        "completed": "Completed",
+        "notCompleted": "Not Completed"
+      },
+      "errors": {
+        "baseSalaryPositive": "Base salary must be greater than 0",
+        "paidAmountNonNegative": "Paid amount cannot be negative",
+        "invalidMonth": "Please select a valid month",
+        "invalidYear": "Please enter a valid year",
+        "updateFailed": "Failed to update payroll"
+      }
+    },
+    "historyModal": {
+      "title": "See History of Payment",
+      "subtitle": "Select a teacher to view their complete payment history",
+      "invalidDate": "Invalid date",
+      "recordsCount_one": "{{count}} record",
+      "recordsCount_other": "{{count}} records",
+      "selectTeacherLabel": "Select Teacher",
+      "selectTeacherPlaceholder": "-- Select a teacher --",
+      "loadingTeachers": "Loading teachers...",
+      "loadingHistory": "Loading payment history...",
+      "salaryType": "Salary Type",
+      "monthlySalary": "Monthly Salary",
+      "summary": {
+        "totalBaseSalary": "Total Base Salary",
+        "totalPaid": "Total Paid",
+        "totalRemaining": "Total Remaining"
+      },
+      "empty": {
+        "selectTeacher": {
+          "title": "Select a Teacher",
+          "subtitle": "Choose a teacher from the dropdown above to view their payment history"
+        },
+        "noPayrolls": {
+          "title": "No Payment Records",
+          "subtitle": "This teacher has no payment records yet."
+        }
+      },
+      "table": {
+        "month": "Month",
+        "baseSalary": "Base Salary",
+        "paidAmount": "Paid Amount",
+        "remaining": "Remaining",
+        "paymentDate": "Payment Date",
+        "status": "Status",
+        "notes": "Notes",
+        "action": "Action"
+      },
+      "statusOptions": {
+        "completed": "Completed",
+        "notCompleted": "Not Completed"
+      }
+    }
   }
 }

@@ -1,5 +1,7 @@
 // src/components/teacher-payroll/TeacherPayrollCreateModal.tsx
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useTeachers } from "@/api/teacherPayrollApi";
 import type {
   CreateTeacherPayrollData,
@@ -51,6 +53,10 @@ const TeacherPayrollCreateModal = ({
   isLoading = false,
   prefillData = null,
 }: TeacherPayrollCreateModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   const defaultShamsi = getDefaultShamsiMonthYear();
 
   // ✅ Shamsi month/year shown to the user
@@ -265,24 +271,22 @@ const TeacherPayrollCreateModal = ({
     e.preventDefault();
 
     if (!formData.teacherId) {
-      setError("Please select a teacher");
+      setError(t("teacherPayroll.createModal.errors.teacherRequired"));
       return;
     }
 
     if (!formData.baseSalary || formData.baseSalary <= 0) {
-      setError(
-        "Base salary is missing for this teacher. Please update the teacher's salary first.",
-      );
+      setError(t("teacherPayroll.createModal.errors.baseSalaryMissing"));
       return;
     }
 
     if (!formData.month || formData.month < 1 || formData.month > 12) {
-      setError("Please select a valid month");
+      setError(t("teacherPayroll.createModal.errors.invalidMonth"));
       return;
     }
 
     if (!formData.year || formData.year < 2000) {
-      setError("Please enter a valid year");
+      setError(t("teacherPayroll.createModal.errors.invalidYear"));
       return;
     }
 
@@ -295,7 +299,9 @@ const TeacherPayrollCreateModal = ({
     } catch (error) {
       console.error("Failed to pay salary:", error);
       setError(
-        error instanceof Error ? error.message : "Failed to process payment",
+        error instanceof Error
+          ? error.message
+          : t("teacherPayroll.createModal.errors.processFailed"),
       );
     } finally {
       setIsSubmitting(false);
@@ -312,19 +318,22 @@ const TeacherPayrollCreateModal = ({
     amount: number | string | null | undefined,
   ): string => {
     const num = safeNumber(amount);
-    return `$${num.toFixed(2)}`;
+    return `af ${num.toFixed(2)}`;
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Pay Teacher Salary
+              {t("teacherPayroll.createModal.title")}
             </h3>
             <p className="mt-1 text-sm text-gray-500">
-              Process a salary payment for a teacher
+              {t("teacherPayroll.createModal.subtitle")}
             </p>
           </div>
           <button
@@ -367,10 +376,10 @@ const TeacherPayrollCreateModal = ({
               </svg>
               <div>
                 <p className="text-sm font-medium text-green-700">
-                  ✓ Auto-filled from unpaid salary record
+                  {t("teacherPayroll.createModal.prefillBanner.title")}
                 </p>
                 <p className="mt-0.5 text-xs text-green-600">
-                  You can edit any field if needed, or just click "Pay Salary"
+                  {t("teacherPayroll.createModal.prefillBanner.hint")}
                 </p>
               </div>
             </div>
@@ -388,7 +397,7 @@ const TeacherPayrollCreateModal = ({
             {/* Teacher */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Teacher *
+                {t("teacherPayroll.createModal.fields.teacher")} *
               </label>
               <select
                 name="teacherId"
@@ -398,7 +407,9 @@ const TeacherPayrollCreateModal = ({
                 disabled={loadingTeachers || isSubmitting}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <option value="">Select a teacher</option>
+                <option value="">
+                  {t("teacherPayroll.createModal.placeholders.selectTeacher")}
+                </option>
                 {teachers.map((teacher) => (
                   <option key={teacher.id} value={teacher.id}>
                     {teacher.firstName} {teacher.lastName}
@@ -411,7 +422,8 @@ const TeacherPayrollCreateModal = ({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Month <span className="text-red-500">*</span>
+                  {t("teacherPayroll.createModal.fields.month")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={shamsiMonth}
@@ -430,7 +442,8 @@ const TeacherPayrollCreateModal = ({
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Year <span className="text-red-500">*</span>
+                  {t("teacherPayroll.createModal.fields.year")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -449,17 +462,23 @@ const TeacherPayrollCreateModal = ({
             {selectedTeacher && (
               <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
                 <p className="mb-2 text-xs font-medium text-blue-600">
-                  Selected Teacher
+                  {t("teacherPayroll.createModal.selectedTeacher.heading")}
                 </p>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <p className="text-xs text-gray-600">Name</p>
+                    <p className="text-xs text-gray-600">
+                      {t("teacherPayroll.createModal.selectedTeacher.name")}
+                    </p>
                     <p className="font-semibold text-gray-900">
                       {selectedTeacher.firstName} {selectedTeacher.lastName}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-600">Monthly Salary</p>
+                    <p className="text-xs text-gray-600">
+                      {t(
+                        "teacherPayroll.createModal.selectedTeacher.monthlySalary",
+                      )}
+                    </p>
                     <p className="font-bold text-blue-700">
                       {formatCurrency(selectedTeacher.salaryAmount)}
                     </p>
@@ -471,7 +490,7 @@ const TeacherPayrollCreateModal = ({
             {/* Base Salary */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Base Salary ($)
+                {t("teacherPayroll.createModal.fields.baseSalary")}
               </label>
               <input
                 type="number"
@@ -481,14 +500,14 @@ const TeacherPayrollCreateModal = ({
                 className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700"
               />
               <p className="mt-1 text-xs text-gray-500">
-                Auto-filled from teacher's registered salary
+                {t("teacherPayroll.createModal.hints.baseSalaryAutoFilled")}
               </p>
             </div>
 
             {/* Paid Amount */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Paid Amount ($)
+                {t("teacherPayroll.createModal.fields.paidAmount")}
               </label>
               <input
                 type="number"
@@ -504,15 +523,15 @@ const TeacherPayrollCreateModal = ({
               />
               <p className="mt-1 text-xs text-gray-500">
                 {isPreFilled
-                  ? "✓ Auto-filled with full amount. Edit if needed."
-                  : "Enter the amount being paid now"}
+                  ? t("teacherPayroll.createModal.hints.paidAmountPrefilled")
+                  : t("teacherPayroll.createModal.hints.paidAmountPrompt")}
               </p>
             </div>
 
             {/* Remaining Salary */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Remaining Salary ($)
+                {t("teacherPayroll.createModal.fields.remainingSalary")}
               </label>
               <input
                 type="number"
@@ -527,7 +546,7 @@ const TeacherPayrollCreateModal = ({
               />
               {safeNumber(formData.remainingSalary) === 0 && (
                 <p className="mt-1 text-xs font-medium text-green-600">
-                  ✓ This payment will complete the salary
+                  {t("teacherPayroll.createModal.hints.willComplete")}
                 </p>
               )}
             </div>
@@ -535,21 +554,21 @@ const TeacherPayrollCreateModal = ({
             {/* ✅ Payment Date — Shamsi picker */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Payment Date
+                {t("teacherPayroll.createModal.fields.paymentDate")}
               </label>
               <ShamsiDatePicker
                 value={formData.date}
                 onChange={(miladiISO) =>
                   setFormData((prev) => ({ ...prev, date: miladiISO }))
                 }
-                placeholder="انتخاب تاریخ"
+                placeholder={t("teacherPayroll.createModal.placeholders.date")}
               />
             </div>
 
             {/* Status */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Status
+                {t("teacherPayroll.createModal.fields.status")}
               </label>
               <select
                 name="status"
@@ -558,22 +577,26 @@ const TeacherPayrollCreateModal = ({
                 disabled={isSubmitting}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <option value="Completed">Completed</option>
-                <option value="Not Completed">Not Completed</option>
+                <option value="Completed">
+                  {t("teacherPayroll.createModal.statusOptions.completed")}
+                </option>
+                <option value="Not Completed">
+                  {t("teacherPayroll.createModal.statusOptions.notCompleted")}
+                </option>
               </select>
             </div>
 
             {/* Notes */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Notes
+                {t("teacherPayroll.createModal.fields.notes")}
               </label>
               <textarea
                 name="notes"
                 value={formData.notes}
                 onChange={handleChange}
                 rows={2}
-                placeholder="Additional notes (optional)"
+                placeholder={t("teacherPayroll.createModal.placeholders.notes")}
                 disabled={isSubmitting}
                 className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               />
@@ -607,7 +630,7 @@ const TeacherPayrollCreateModal = ({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  Processing...
+                  {t("teacherPayroll.createModal.buttons.processing")}
                 </>
               ) : (
                 <>
@@ -624,7 +647,7 @@ const TeacherPayrollCreateModal = ({
                       d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
                     />
                   </svg>
-                  Pay Salary
+                  {t("teacherPayroll.createModal.buttons.paySalary")}
                 </>
               )}
             </button>
@@ -634,7 +657,7 @@ const TeacherPayrollCreateModal = ({
               disabled={isSubmitting}
               className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </form>

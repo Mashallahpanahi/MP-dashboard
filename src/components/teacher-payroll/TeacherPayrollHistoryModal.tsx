@@ -1,5 +1,7 @@
 // src/components/teacher-payroll/TeacherPayrollHistoryModal.tsx
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useTeachers, usePayrollsByTeacher } from "@/api/teacherPayrollApi";
 import type { TeacherPayroll, Teacher } from "@/api/teacherPayrollApi";
 import TeacherPayrollHistoryEditModal from "./TeacherPayrollHistoryEditModal";
@@ -19,6 +21,10 @@ const TeacherPayrollHistoryModal = ({
   isOpen,
   onClose,
 }: TeacherPayrollHistoryModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Teachers come from the hook (replaces getTeachers())
   const { data: teachersData, loading: loadingTeachers } = useTeachers();
   const teachers: Teacher[] = Array.isArray(teachersData)
@@ -63,14 +69,12 @@ const TeacherPayrollHistoryModal = ({
     amount: number | string | null | undefined,
   ): string => {
     const num = safeNumber(amount);
-    return `$${num.toFixed(2)}`;
+    return `af ${num.toFixed(2)}`;
   };
 
-  // ✅ Format Month — now Shamsi
-  //    Converts the stored Miladi month/year to Shamsi, then shows the Shamsi month name.
+  // ✅ Format Month — Shamsi
   const formatMonth = (month: number, year: number): string => {
     try {
-      // Use the 15th of the month to avoid edge-of-month rollover
       const miladiMid = `${year}-${String(month).padStart(2, "0")}-15`;
       const sh = convertToShamsi(miladiMid);
       return `${SHAMSI_MONTHS[sh.month - 1]} ${sh.year}`;
@@ -79,17 +83,17 @@ const TeacherPayrollHistoryModal = ({
     }
   };
 
-  // ✅ Format Date — now Shamsi
+  // ✅ Format Date — Shamsi
   const formatDate = (date: string): string => {
-    if (!date) return "N/A";
+    if (!date) return t("common.na");
     try {
       return formatShamsi(date, "YYYY/MM/DD");
     } catch {
-      return "Invalid date";
+      return t("teacherPayroll.historyModal.invalidDate");
     }
   };
 
-  // Get status color
+  // Get status color — DB values, unchanged
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
       Completed: "bg-green-100 text-green-700",
@@ -104,6 +108,22 @@ const TeacherPayrollHistoryModal = ({
       "Not Completed": "bg-yellow-500",
     };
     return colors[status] || "bg-gray-500";
+  };
+
+  // ✅ Display-only label helpers — DB values stay English
+  const getStatusLabel = (status: string): string => {
+    if (status === "Completed")
+      return t("teacherPayroll.historyModal.statusOptions.completed");
+    if (status === "Not Completed")
+      return t("teacherPayroll.historyModal.statusOptions.notCompleted");
+    return status;
+  };
+
+  const getSalaryTypeLabel = (salaryType: string): string => {
+    if (salaryType === "Fixed") return t("teacherPayroll.salaryTypes.fixed");
+    if (salaryType === "PerStudent")
+      return t("teacherPayroll.salaryTypes.perStudent");
+    return salaryType;
   };
 
   // ✅ Reset local selection when modal opens
@@ -164,22 +184,27 @@ const TeacherPayrollHistoryModal = ({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <div className="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+        <div
+          className="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+          dir={isRtl ? "rtl" : "ltr"}
+        >
           {/* Header */}
           <div className="mb-4 flex items-start justify-between border-b border-gray-200 pb-4">
             <div className="flex-1">
               <div className="flex items-center gap-3">
                 <h3 className="text-xl font-semibold text-gray-900">
-                  See History of Payment
+                  {t("teacherPayroll.historyModal.title")}
                 </h3>
                 {selectedTeacher && payrolls.length > 0 && (
                   <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
-                    {payrolls.length} record(s)
+                    {t("teacherPayroll.historyModal.recordsCount", {
+                      count: payrolls.length,
+                    })}
                   </span>
                 )}
               </div>
               <p className="mt-1 text-sm text-gray-500">
-                Select a teacher to view their complete payment history
+                {t("teacherPayroll.historyModal.subtitle")}
               </p>
             </div>
             <button
@@ -206,7 +231,8 @@ const TeacherPayrollHistoryModal = ({
           {/* Teacher Selection */}
           <div className="mb-6">
             <label className="mb-2 block text-sm font-medium text-gray-700">
-              Select Teacher <span className="text-red-500">*</span>
+              {t("teacherPayroll.historyModal.selectTeacherLabel")}{" "}
+              <span className="text-red-500">*</span>
             </label>
             <select
               value={selectedTeacherId}
@@ -214,7 +240,9 @@ const TeacherPayrollHistoryModal = ({
               disabled={loadingTeachers}
               className="w-full max-w-md rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <option value="">-- Select a teacher --</option>
+              <option value="">
+                {t("teacherPayroll.historyModal.selectTeacherPlaceholder")}
+              </option>
               {teachers.map((teacher) => (
                 <option key={teacher.id} value={teacher.id}>
                   {teacher.firstName} {teacher.lastName} - {teacher.email}
@@ -222,7 +250,9 @@ const TeacherPayrollHistoryModal = ({
               ))}
             </select>
             {loadingTeachers && (
-              <p className="mt-1 text-xs text-gray-500">Loading teachers...</p>
+              <p className="mt-1 text-xs text-gray-500">
+                {t("teacherPayroll.historyModal.loadingTeachers")}
+              </p>
             )}
           </div>
 
@@ -246,15 +276,17 @@ const TeacherPayrollHistoryModal = ({
                 </div>
                 <div className="flex items-center gap-6 text-sm">
                   <div>
-                    <p className="text-xs text-gray-600">Salary Type</p>
+                    <p className="text-xs text-gray-600">
+                      {t("teacherPayroll.historyModal.salaryType")}
+                    </p>
                     <p className="font-semibold text-gray-900">
-                      {selectedTeacher.salaryType === "Fixed"
-                        ? "Fixed"
-                        : "Per Student"}
+                      {getSalaryTypeLabel(selectedTeacher.salaryType)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-600">Monthly Salary</p>
+                    <p className="text-xs text-gray-600">
+                      {t("teacherPayroll.historyModal.monthlySalary")}
+                    </p>
                     <p className="font-bold text-blue-700">
                       {formatCurrency(selectedTeacher.salaryAmount)}
                     </p>
@@ -268,19 +300,25 @@ const TeacherPayrollHistoryModal = ({
           {selectedTeacher && payrolls.length > 0 && (
             <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs text-gray-600">Total Base Salary</p>
+                <p className="text-xs text-gray-600">
+                  {t("teacherPayroll.historyModal.summary.totalBaseSalary")}
+                </p>
                 <p className="text-lg font-bold text-gray-900">
                   {formatCurrency(totalBaseSalary)}
                 </p>
               </div>
               <div className="rounded-lg border border-green-200 bg-green-50 p-3">
-                <p className="text-xs text-green-600">Total Paid</p>
+                <p className="text-xs text-green-600">
+                  {t("teacherPayroll.historyModal.summary.totalPaid")}
+                </p>
                 <p className="text-lg font-bold text-green-700">
                   {formatCurrency(totalPaid)}
                 </p>
               </div>
               <div className="rounded-lg border border-orange-200 bg-orange-50 p-3">
-                <p className="text-xs text-orange-600">Total Remaining</p>
+                <p className="text-xs text-orange-600">
+                  {t("teacherPayroll.historyModal.summary.totalRemaining")}
+                </p>
                 <p className="text-lg font-bold text-orange-700">
                   {formatCurrency(totalRemaining)}
                 </p>
@@ -301,7 +339,7 @@ const TeacherPayrollHistoryModal = ({
               <div className="text-center">
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
                 <p className="mt-2 text-sm text-gray-500">
-                  Loading payment history...
+                  {t("teacherPayroll.historyModal.loadingHistory")}
                 </p>
               </div>
             </div>
@@ -312,11 +350,10 @@ const TeacherPayrollHistoryModal = ({
             <div className="rounded-lg bg-gray-50 p-8 text-center">
               <div className="mb-4 text-4xl">👤</div>
               <h4 className="text-lg font-semibold text-gray-900">
-                Select a Teacher
+                {t("teacherPayroll.historyModal.empty.selectTeacher.title")}
               </h4>
               <p className="mt-2 text-sm text-gray-500">
-                Choose a teacher from the dropdown above to view their payment
-                history
+                {t("teacherPayroll.historyModal.empty.selectTeacher.subtitle")}
               </p>
             </div>
           )}
@@ -329,10 +366,10 @@ const TeacherPayrollHistoryModal = ({
               <div className="rounded-lg bg-gray-50 p-8 text-center">
                 <div className="mb-4 text-4xl">📋</div>
                 <h4 className="text-lg font-semibold text-gray-900">
-                  No Payment Records
+                  {t("teacherPayroll.historyModal.empty.noPayrolls.title")}
                 </h4>
                 <p className="mt-2 text-sm text-gray-500">
-                  This teacher has no payment records yet.
+                  {t("teacherPayroll.historyModal.empty.noPayrolls.subtitle")}
                 </p>
               </div>
             )}
@@ -344,29 +381,29 @@ const TeacherPayrollHistoryModal = ({
                 <table className="w-full">
                   <thead className="bg-gray-50">
                     <tr className="border-b border-gray-200">
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        Month
+                      <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        {t("teacherPayroll.historyModal.table.month")}
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        Base Salary
+                      <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        {t("teacherPayroll.historyModal.table.baseSalary")}
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        Paid Amount
+                      <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        {t("teacherPayroll.historyModal.table.paidAmount")}
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        Remaining
+                      <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        {t("teacherPayroll.historyModal.table.remaining")}
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        Payment Date
+                      <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        {t("teacherPayroll.historyModal.table.paymentDate")}
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        Status
+                      <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        {t("teacherPayroll.historyModal.table.status")}
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        Notes
+                      <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        {t("teacherPayroll.historyModal.table.notes")}
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        Action
+                      <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        {t("teacherPayroll.historyModal.table.action")}
                       </th>
                     </tr>
                   </thead>
@@ -420,7 +457,7 @@ const TeacherPayrollHistoryModal = ({
                                   payroll.status,
                                 )}`}
                               />
-                              {payroll.status}
+                              {getStatusLabel(payroll.status)}
                             </span>
                           </td>
                           <td className="px-4 py-3">
@@ -446,7 +483,7 @@ const TeacherPayrollHistoryModal = ({
                                   d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                                 />
                               </svg>
-                              Edit
+                              {t("common.edit")}
                             </button>
                           </td>
                         </tr>
@@ -465,7 +502,7 @@ const TeacherPayrollHistoryModal = ({
               onClick={onClose}
               className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
             >
-              Close
+              {t("common.close")}
             </button>
           </div>
         </div>
