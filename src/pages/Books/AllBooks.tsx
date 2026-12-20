@@ -1,5 +1,7 @@
 // src/pages/Books/AllBooks.tsx
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useBooks,
   useBookById,
@@ -14,6 +16,10 @@ import BookDeleteModal from "@/components/books/BookDeleteModal";
 import BookDetailsModal from "@/components/books/BookDetailsModal";
 
 const AllBooks = () => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ List hook (replaces getBooks + local list/loading/error state)
   const {
     data: fetchedBooks,
@@ -76,9 +82,12 @@ const AllBooks = () => {
   // Status toggle handler
   const handleToggleStatus = async (book: Book) => {
     const newStatus = !book.isActive;
-    const action = newStatus ? "activate" : "deactivate";
 
-    if (!confirm(`Are you sure you want to ${action} "${book.name}"?`)) {
+    const confirmMsg = newStatus
+      ? t("books.allBooks.confirmActivate", { name: book.name })
+      : t("books.allBooks.confirmDeactivate", { name: book.name });
+
+    if (!confirm(confirmMsg)) {
       return;
     }
 
@@ -87,7 +96,11 @@ const AllBooks = () => {
     setStatusLoading(null);
 
     if (!ok) {
-      setLocalError(`Failed to ${action} book`);
+      setLocalError(
+        newStatus
+          ? t("books.allBooks.failedActivate")
+          : t("books.allBooks.failedDeactivate"),
+      );
       return;
     }
 
@@ -96,7 +109,11 @@ const AllBooks = () => {
       prev.map((b) => (b.id === book.id ? { ...b, isActive: newStatus } : b)),
     );
 
-    alert(`Book ${action}d successfully!`);
+    alert(
+      newStatus
+        ? t("books.allBooks.activatedSuccess")
+        : t("books.allBooks.deactivatedSuccess"),
+    );
   };
 
   // Delete handlers
@@ -115,7 +132,7 @@ const AllBooks = () => {
       setShowDeleteModal(false);
       setBookToDelete(null);
     } else {
-      setLocalError("Failed to delete book");
+      setLocalError(t("books.allBooks.failedDelete"));
       setShowDeleteModal(false);
       setBookToDelete(null);
     }
@@ -136,7 +153,7 @@ const AllBooks = () => {
     const ok = await update(id, data);
     if (!ok) {
       // Throw to keep the modal open on failure
-      throw new Error("Failed to update book. Please try again.");
+      throw new Error(t("books.allBooks.failedUpdate"));
     }
     setBookToUpdateId(null);
     await refetch();
@@ -162,20 +179,24 @@ const AllBooks = () => {
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-          <p className="mt-4 text-sm text-gray-500">Loading books...</p>
+          <p className="mt-4 text-sm text-gray-500">
+            {t("books.allBooks.loading")}
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">All Books</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("books.allBooks.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
-            View and manage all books in the system
+            {t("books.allBooks.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -184,13 +205,15 @@ const AllBooks = () => {
             disabled={loading}
             className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Loading..." : "Refresh"}
+            {loading
+              ? t("books.allBooks.loadingShort")
+              : t("books.allBooks.refresh")}
           </button>
           <button
             onClick={() => (window.location.href = "/books/add")}
             className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
           >
-            Add New Book
+            {t("books.allBooks.addNew")}
           </button>
         </div>
       </div>
@@ -204,7 +227,7 @@ const AllBooks = () => {
               onClick={handleRefresh}
               className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
             >
-              Retry
+              {t("books.allBooks.retry")}
             </button>
           </div>
         </div>
@@ -214,16 +237,16 @@ const AllBooks = () => {
       {books.length === 0 && !loading && (
         <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
           <h3 className="text-lg font-semibold text-gray-900">
-            No Books Found
+            {t("books.allBooks.emptyTitle")}
           </h3>
           <p className="mt-2 text-sm text-gray-500">
-            There are no books registered yet.
+            {t("books.allBooks.emptySubtitle")}
           </p>
           <button
             onClick={() => (window.location.href = "/books/add")}
             className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
-            Add Your First Book
+            {t("books.allBooks.addFirst")}
           </button>
         </div>
       )}
@@ -235,17 +258,17 @@ const AllBooks = () => {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr className="border-b border-gray-200">
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Name
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("books.allBooks.table.name")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Level
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("books.allBooks.table.level")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Status
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("books.allBooks.table.status")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Actions
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("books.allBooks.table.actions")}
                   </th>
                 </tr>
               </thead>
@@ -257,19 +280,19 @@ const AllBooks = () => {
                     </td>
                     <td className="px-6 py-4">
                       <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-medium text-purple-700">
-                        {book.level || "N/A"}
+                        {book.level || t("books.na")}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       {book.isActive ? (
                         <span className="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                           <span className="mr-2 h-2 w-2 rounded-full bg-green-500" />
-                          Active
+                          {t("books.allBooks.active")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
                           <span className="mr-2 h-2 w-2 rounded-full bg-red-500" />
-                          Inactive
+                          {t("books.allBooks.inactive")}
                         </span>
                       )}
                     </td>
@@ -279,7 +302,7 @@ const AllBooks = () => {
                         <button
                           onClick={() => handleViewDetails(book)}
                           className="inline-flex items-center rounded-lg bg-gray-50 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-700"
-                          title="View full details"
+                          title={t("books.allBooks.actions.viewTitle")}
                         >
                           <svg
                             className="mr-2 h-4 w-4"
@@ -301,7 +324,7 @@ const AllBooks = () => {
                               d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                             />
                           </svg>
-                          View
+                          {t("books.allBooks.actions.view")}
                         </button>
 
                         <button
@@ -322,7 +345,7 @@ const AllBooks = () => {
                               d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                             />
                           </svg>
-                          Edit
+                          {t("books.allBooks.actions.edit")}
                         </button>
 
                         <button
@@ -356,7 +379,7 @@ const AllBooks = () => {
                                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                                 />
                               </svg>
-                              Updating...
+                              {t("books.allBooks.actions.updating")}
                             </>
                           ) : book.isActive ? (
                             <>
@@ -374,7 +397,7 @@ const AllBooks = () => {
                                   d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
                                 />
                               </svg>
-                              Deactivate
+                              {t("books.allBooks.actions.deactivate")}
                             </>
                           ) : (
                             <>
@@ -392,7 +415,7 @@ const AllBooks = () => {
                                   d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                                 />
                               </svg>
-                              Activate
+                              {t("books.allBooks.actions.activate")}
                             </>
                           )}
                         </button>
@@ -416,7 +439,7 @@ const AllBooks = () => {
                               d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                             />
                           </svg>
-                          Delete
+                          {t("books.allBooks.actions.delete")}
                         </button>
                       </div>
                     </td>

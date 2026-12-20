@@ -1,4 +1,6 @@
 // src/components/books/BookDeleteModal.tsx
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import type { Book } from "@/api/bookApi";
 
 interface BookDeleteModalProps {
@@ -16,11 +18,18 @@ const BookDeleteModal = ({
   onConfirm,
   isLoading = false,
 }: BookDeleteModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   if (!isOpen || !book) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
             <svg
@@ -41,25 +50,24 @@ const BookDeleteModal = ({
 
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Delete Book
+              {t("books.deleteModal.title")}
             </h3>
             <p className="text-sm text-gray-500">
-              Are you sure you want to delete this book?
+              {t("books.deleteModal.subtitle")}
             </p>
           </div>
         </div>
 
         <div className="mb-6 rounded-lg bg-gray-50 p-4">
-          <p className="text-sm font-medium text-gray-900">
-            {book.name}
-          </p>
+          <p className="text-sm font-medium text-gray-900">{book.name}</p>
           <p className="mt-1 text-sm text-gray-500">
-            Code: {book.code || 'N/A'} | Level: {book.level || 'N/A'}
+            {t("books.deleteModal.code")}: {book.code || t("books.na")} |{" "}
+            {t("books.deleteModal.level")}: {book.level || t("books.na")}
           </p>
         </div>
 
         <p className="mb-6 text-sm text-red-600">
-          This action cannot be undone.
+          {t("books.deleteModal.warning")}
         </p>
 
         <div className="flex gap-3">
@@ -69,7 +77,7 @@ const BookDeleteModal = ({
             disabled={isLoading}
             className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Cancel
+            {t("books.deleteModal.cancel")}
           </button>
           <button
             type="button"
@@ -77,7 +85,9 @@ const BookDeleteModal = ({
             disabled={isLoading}
             className="flex-1 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isLoading ? "Deleting..." : "Delete Book"}
+            {isLoading
+              ? t("books.deleteModal.deleting")
+              : t("books.deleteModal.delete")}
           </button>
         </div>
       </div>
