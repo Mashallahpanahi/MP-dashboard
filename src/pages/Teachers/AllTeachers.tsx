@@ -1,5 +1,7 @@
 // src/pages/Teachers/AllTeachers.tsx
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useActiveTeachers,
   useTeachers, // ✅ Added for "All Teachers" route
@@ -16,6 +18,10 @@ import TeacherDeleteModal from "@/components/teachers/TeacherDeleteModal";
 import TeacherViewMoreModal from "@/components/teachers/TeacherViewMoreModal";
 
 const AllTeachers = () => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Toggle state: false = active only, true = all teachers
   const [showAll, setShowAll] = useState(false);
 
@@ -101,13 +107,13 @@ const AllTeachers = () => {
   // Status toggle handler
   const handleToggleStatus = async (teacher: Teacher) => {
     const newStatus = !teacher.isActive;
-    const action = newStatus ? "activate" : "deactivate";
+    const fullName = `${teacher.firstName} ${teacher.lastName}`;
 
-    if (
-      !confirm(
-        `Are you sure you want to ${action} ${teacher.firstName} ${teacher.lastName}?`,
-      )
-    ) {
+    const confirmMsg = newStatus
+      ? t("teachers.allTeachers.confirmActivate", { name: fullName })
+      : t("teachers.allTeachers.confirmDeactivate", { name: fullName });
+
+    if (!confirm(confirmMsg)) {
       return;
     }
 
@@ -116,7 +122,11 @@ const AllTeachers = () => {
       const ok = await updateStatus(teacher.id, newStatus);
 
       if (!ok) {
-        setLocalError(`Failed to ${action} teacher`);
+        setLocalError(
+          newStatus
+            ? t("teachers.allTeachers.failedActivate")
+            : t("teachers.allTeachers.failedDeactivate"),
+        );
         return;
       }
 
@@ -132,8 +142,11 @@ const AllTeachers = () => {
         );
       }
 
-      const statusText = newStatus ? "activated" : "deactivated";
-      alert(`Teacher ${statusText} successfully!`);
+      alert(
+        newStatus
+          ? t("teachers.allTeachers.activatedSuccess")
+          : t("teachers.allTeachers.deactivatedSuccess"),
+      );
     } finally {
       setStatusLoading(null);
     }
@@ -156,7 +169,7 @@ const AllTeachers = () => {
       setShowDeleteModal(false);
       setTeacherToDelete(null);
     } else {
-      setLocalError("Failed to delete teacher");
+      setLocalError(t("teachers.allTeachers.failedDelete"));
     }
   };
 
@@ -187,7 +200,7 @@ const AllTeachers = () => {
   ) => {
     const ok = await updateTeacher(id, data);
     if (!ok) {
-      throw new Error("Failed to update teacher. Please try again.");
+      throw new Error(t("teachers.allTeachers.failedUpdate"));
     }
     setTeacherToUpdateId(null);
     await refetch();
@@ -197,13 +210,24 @@ const AllTeachers = () => {
     setTeacherToUpdateId(null);
   };
 
+  // Display helper for salary type label
+  const getSalaryTypeLabel = (salaryType: string) => {
+    if (salaryType === "Fixed") return t("teachers.salaryTypes.fixed");
+    if (salaryType === "PerStudent") return t("teachers.salaryTypes.perStudent");
+    return salaryType;
+  };
+
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       {/* Page Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">All Teachers</h1>
-          <p className="mt-1 text-sm text-gray-500">View and manage teachers</p>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("teachers.allTeachers.title")}
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            {t("teachers.allTeachers.subtitle")}
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -218,7 +242,7 @@ const AllTeachers = () => {
                   : "text-gray-700 hover:bg-gray-50"
               }`}
             >
-              All Teachers
+              {t("teachers.allTeachers.tabs.all")}
             </button>
             <button
               type="button"
@@ -229,7 +253,7 @@ const AllTeachers = () => {
                   : "text-gray-700 hover:bg-gray-50"
               }`}
             >
-              Active Teachers
+              {t("teachers.allTeachers.tabs.active")}
             </button>
           </div>
 
@@ -239,7 +263,9 @@ const AllTeachers = () => {
             disabled={loading}
             className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Loading..." : "Refresh"}
+            {loading
+              ? t("teachers.allTeachers.loadingShort")
+              : t("teachers.allTeachers.refresh")}
           </button>
         </div>
       </div>
@@ -250,7 +276,7 @@ const AllTeachers = () => {
           <div className="flex items-center justify-between gap-4">
             <div>
               <h3 className="font-semibold text-red-800">
-                Failed to load teachers
+                {t("teachers.allTeachers.loadError")}
               </h3>
               <p className="mt-1 text-sm text-red-600">{error}</p>
             </div>
@@ -259,7 +285,7 @@ const AllTeachers = () => {
               onClick={handleRefresh}
               className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
             >
-              Retry
+              {t("teachers.allTeachers.retry")}
             </button>
           </div>
         </div>
@@ -269,7 +295,9 @@ const AllTeachers = () => {
       {loading && (
         <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-          <p className="mt-4 text-sm text-gray-500">Loading teachers...</p>
+          <p className="mt-4 text-sm text-gray-500">
+            {t("teachers.allTeachers.loadingTeachers")}
+          </p>
         </div>
       )}
 
@@ -277,12 +305,14 @@ const AllTeachers = () => {
       {!loading && !error && teachers.length === 0 && (
         <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
           <h3 className="text-lg font-semibold text-gray-900">
-            {showAll ? "No Teachers Found" : "No Active Teachers Found"}
+            {showAll
+              ? t("teachers.allTeachers.empty.allTitle")
+              : t("teachers.allTeachers.empty.activeTitle")}
           </h3>
           <p className="mt-2 text-sm text-gray-500">
             {showAll
-              ? "There are no teachers registered yet."
-              : "There are no active teachers currently. Register a new teacher or activate an existing one."}
+              ? t("teachers.allTeachers.empty.allSubtitle")
+              : t("teachers.allTeachers.empty.activeSubtitle")}
           </p>
         </div>
       )}
@@ -296,23 +326,23 @@ const AllTeachers = () => {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr className="border-b border-gray-200">
-                    <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                      Teacher
+                    <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      {t("teachers.allTeachers.table.teacher")}
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                      Contact
+                    <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      {t("teachers.allTeachers.table.contact")}
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                      Salary
+                    <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      {t("teachers.allTeachers.table.salary")}
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                      Fee
+                    <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      {t("teachers.allTeachers.table.fee")}
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                      Status
+                    <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      {t("teachers.allTeachers.table.status")}
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                      Actions
+                    <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      {t("teachers.allTeachers.table.actions")}
                     </th>
                   </tr>
                 </thead>
@@ -342,7 +372,7 @@ const AllTeachers = () => {
                       <td className="px-6 py-4">
                         <p className="text-sm text-gray-900">{teacher.phone}</p>
                         <p className="mt-1 text-xs text-gray-500">
-                          {teacher.email || "No email"}
+                          {teacher.email || t("teachers.allTeachers.noEmail")}
                         </p>
                       </td>
 
@@ -354,7 +384,7 @@ const AllTeachers = () => {
                             : teacher.feePercentage + "%"}
                         </p>
                         <p className="mt-1 text-xs text-gray-500">
-                          {teacher.salaryType}
+                          {getSalaryTypeLabel(teacher.salaryType)}
                         </p>
                       </td>
 
@@ -370,12 +400,12 @@ const AllTeachers = () => {
                         {teacher.isActive ? (
                           <span className="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                             <span className="mr-2 h-2 w-2 rounded-full bg-green-500" />
-                            Active
+                            {t("teachers.allTeachers.status.active")}
                           </span>
                         ) : (
                           <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
                             <span className="mr-2 h-2 w-2 rounded-full bg-red-500" />
-                            Inactive
+                            {t("teachers.allTeachers.status.inactive")}
                           </span>
                         )}
                       </td>
@@ -388,7 +418,7 @@ const AllTeachers = () => {
                             type="button"
                             onClick={() => handleViewClick(teacher)}
                             className="inline-flex items-center rounded-lg bg-gray-50 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-700"
-                            title="View full details"
+                            title={t("teachers.allTeachers.actions.viewTitle")}
                           >
                             <svg
                               className="mr-2 h-4 w-4"
@@ -410,7 +440,7 @@ const AllTeachers = () => {
                                 d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                               />
                             </svg>
-                            View
+                            {t("teachers.allTeachers.actions.view")}
                           </button>
 
                           <button
@@ -432,7 +462,7 @@ const AllTeachers = () => {
                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                               />
                             </svg>
-                            Edit
+                            {t("teachers.allTeachers.actions.edit")}
                           </button>
 
                           {/* Toggle Status Button */}
@@ -468,7 +498,7 @@ const AllTeachers = () => {
                                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                                   />
                                 </svg>
-                                Updating...
+                                {t("teachers.allTeachers.actions.updating")}
                               </>
                             ) : teacher.isActive ? (
                               <>
@@ -486,7 +516,7 @@ const AllTeachers = () => {
                                     d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
                                   />
                                 </svg>
-                                Deactivate
+                                {t("teachers.allTeachers.actions.deactivate")}
                               </>
                             ) : (
                               <>
@@ -504,7 +534,7 @@ const AllTeachers = () => {
                                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                                   />
                                 </svg>
-                                Activate
+                                {t("teachers.allTeachers.actions.activate")}
                               </>
                             )}
                           </button>
@@ -540,11 +570,11 @@ const AllTeachers = () => {
 
                   {teacher.isActive ? (
                     <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
-                      Active
+                      {t("teachers.allTeachers.status.active")}
                     </span>
                   ) : (
                     <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">
-                      Inactive
+                      {t("teachers.allTeachers.status.inactive")}
                     </span>
                   )}
                 </div>
@@ -553,7 +583,7 @@ const AllTeachers = () => {
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <p className="text-xs font-medium uppercase text-gray-400">
-                      Phone
+                      {t("teachers.allTeachers.card.phone")}
                     </p>
                     <p className="mt-1 text-sm text-gray-800">
                       {teacher.phone}
@@ -561,15 +591,15 @@ const AllTeachers = () => {
                   </div>
                   <div>
                     <p className="text-xs font-medium uppercase text-gray-400">
-                      Email
+                      {t("teachers.allTeachers.card.email")}
                     </p>
                     <p className="mt-1 break-all text-sm text-gray-800">
-                      {teacher.email || "No email"}
+                      {teacher.email || t("teachers.allTeachers.noEmail")}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs font-medium uppercase text-gray-400">
-                      Salary
+                      {t("teachers.allTeachers.card.salary")}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-gray-800">
                       {teacher.salaryType === "Fixed"
@@ -579,15 +609,15 @@ const AllTeachers = () => {
                   </div>
                   <div>
                     <p className="text-xs font-medium uppercase text-gray-400">
-                      Salary Type
+                      {t("teachers.allTeachers.card.salaryType")}
                     </p>
                     <p className="mt-1 text-sm text-gray-800">
-                      {teacher.salaryType}
+                      {getSalaryTypeLabel(teacher.salaryType)}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs font-medium uppercase text-gray-400">
-                      Fee Percentage
+                      {t("teachers.allTeachers.card.feePercentage")}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-blue-600">
                       {teacher.feePercentage}%
@@ -598,10 +628,11 @@ const AllTeachers = () => {
                 {/* Address & Actions */}
                 <div className="mt-5 border-t border-gray-100 pt-4">
                   <p className="text-xs font-medium uppercase text-gray-400">
-                    Address
+                    {t("teachers.allTeachers.card.address")}
                   </p>
                   <p className="mt-1 text-sm text-gray-700">
-                    {teacher.address || "No address provided"}
+                    {teacher.address ||
+                      t("teachers.allTeachers.noAddress")}
                   </p>
 
                   <div className="mt-4 flex gap-2">
@@ -630,7 +661,7 @@ const AllTeachers = () => {
                           d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                         />
                       </svg>
-                      View
+                      {t("teachers.allTeachers.actions.view")}
                     </button>
 
                     <button
@@ -652,7 +683,7 @@ const AllTeachers = () => {
                           d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                         />
                       </svg>
-                      Edit
+                      {t("teachers.allTeachers.actions.edit")}
                     </button>
 
                     <button
@@ -687,7 +718,7 @@ const AllTeachers = () => {
                               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                             />
                           </svg>
-                          Updating...
+                          {t("teachers.allTeachers.actions.updating")}
                         </>
                       ) : teacher.isActive ? (
                         <>
@@ -705,7 +736,7 @@ const AllTeachers = () => {
                               d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
                             />
                           </svg>
-                          Deactivate
+                          {t("teachers.allTeachers.actions.deactivate")}
                         </>
                       ) : (
                         <>
@@ -723,7 +754,7 @@ const AllTeachers = () => {
                               d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                             />
                           </svg>
-                          Activate
+                          {t("teachers.allTeachers.actions.activate")}
                         </>
                       )}
                     </button>

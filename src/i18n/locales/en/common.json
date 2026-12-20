@@ -284,5 +284,201 @@
         "description": "Description"
       }
     }
+  },
+  "teachers": {
+    "salaryTypes": {
+      "fixed": "Fixed",
+      "perStudent": "Per Student"
+    },
+    "register": {
+      "title": "Register Teacher",
+      "subtitle": "Add a new teacher to the system",
+      "success": "Teacher registered successfully.",
+      "errorPhoneHint": "Please check the phone number you entered.",
+      "sections": {
+        "personal": "Personal Information",
+        "salary": "Salary Information",
+        "status": "Status"
+      },
+      "fields": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "gender": "Gender",
+        "phone": "Phone",
+        "email": "Email",
+        "hireDate": "Hire Date",
+        "address": "Address",
+        "salaryType": "Salary Type",
+        "salaryAmount": "Salary Amount",
+        "feePercentage": "Fee Percentage (%)"
+      },
+      "placeholders": {
+        "firstName": "Enter first name",
+        "lastName": "Enter last name",
+        "phone": "+937XXXXXXXX",
+        "email": "teacher@example.com (optional)",
+        "hireDate": "Date",
+        "address": "Enter teacher address (optional)",
+        "salaryAmount": "Enter fixed salary amount",
+        "feePercentage": "Enter percentage"
+      },
+      "gender": {
+        "select": "Select gender",
+        "male": "Male",
+        "female": "Female"
+      },
+      "salaryTypeOptions": {
+        "select": "Select salary type",
+        "fixed": "Fixed",
+        "perStudent": "Per Student"
+      },
+      "hints": {
+        "phoneUnique": "Phone number must be unique in the system",
+        "optional": "Optional - Can be left empty",
+        "salaryType": "Select \"Fixed\" for monthly salary or \"Per Student\" for percentage-based",
+        "salaryAmount": "Fixed salary amount per month",
+        "feePercentage": "Percentage of student fee",
+        "selectSalaryTypeFirst": "Please select a salary type to configure salary details"
+      },
+      "checkbox": {
+        "isActive": "Teacher is active"
+      },
+      "buttons": {
+        "clear": "Clear",
+        "registering": "Registering...",
+        "register": "Register Teacher"
+      }
+    },
+    "allTeachers": {
+      "title": "All Teachers",
+      "subtitle": "View and manage teachers",
+      "tabs": {
+        "all": "All Teachers",
+        "active": "Active Teachers"
+      },
+      "refresh": "Refresh",
+      "loadingShort": "Loading...",
+      "loadingTeachers": "Loading teachers...",
+      "loadError": "Failed to load teachers",
+      "retry": "Retry",
+      "empty": {
+        "allTitle": "No Teachers Found",
+        "activeTitle": "No Active Teachers Found",
+        "allSubtitle": "There are no teachers registered yet.",
+        "activeSubtitle": "There are no active teachers currently. Register a new teacher or activate an existing one."
+      },
+      "table": {
+        "teacher": "Teacher",
+        "contact": "Contact",
+        "salary": "Salary",
+        "fee": "Fee",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "noEmail": "No email",
+      "noAddress": "No address provided",
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "actions": {
+        "view": "View",
+        "viewTitle": "View full details",
+        "edit": "Edit",
+        "updating": "Updating...",
+        "deactivate": "Deactivate",
+        "activate": "Activate"
+      },
+      "card": {
+        "phone": "Phone",
+        "email": "Email",
+        "salary": "Salary",
+        "salaryType": "Salary Type",
+        "feePercentage": "Fee Percentage",
+        "address": "Address"
+      },
+      "confirmActivate": "Are you sure you want to activate {{name}}?",
+      "confirmDeactivate": "Are you sure you want to deactivate {{name}}?",
+      "activatedSuccess": "Teacher activated successfully!",
+      "deactivatedSuccess": "Teacher deactivated successfully!",
+      "failedActivate": "Failed to activate teacher",
+      "failedDeactivate": "Failed to deactivate teacher",
+      "failedDelete": "Failed to delete teacher",
+      "failedUpdate": "Failed to update teacher. Please try again."
+    },
+    "deleteModal": {
+      "title": "Delete Teacher",
+      "subtitle": "Are you sure you want to delete this teacher?",
+      "warning": "This action cannot be undone.",
+      "cancel": "Cancel",
+      "deleting": "Deleting...",
+      "delete": "Delete Teacher"
+    },
+    "updateModal": {
+      "title": "Update Teacher",
+      "subtitle": "Edit teacher information",
+      "success": "Teacher updated successfully!",
+      "failed": "Failed to update teacher",
+      "errorPhoneEmailHint": "Please check the phone number and email address you entered.",
+      "sections": {
+        "personal": "Personal Information",
+        "salary": "Salary Information",
+        "status": "Status"
+      },
+      "fields": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "gender": "Gender",
+        "phone": "Phone",
+        "email": "Email",
+        "hireDate": "Hire Date",
+        "address": "Address",
+        "salaryType": "Salary Type",
+        "salaryAmount": "Salary Amount",
+        "feePercentage": "Fee Percentage (%)"
+      },
+      "placeholders": {
+        "firstName": "Enter first name",
+        "lastName": "Enter last name",
+        "phone": "+937XXXXXXXX",
+        "email": "teacher@example.com (optional)",
+        "hireDate": "Select hire date",
+        "address": "Enter teacher address (optional)",
+        "salaryAmount": "Enter fixed salary amount",
+        "feePercentage": "Enter percentage"
+      },
+      "gender": {
+        "select": "Select gender",
+        "male": "Male",
+        "female": "Female"
+      },
+      "hints": {
+        "phoneUnique": "Phone number must be unique in the system",
+        "optional": "Optional - Can be left empty"
+      },
+      "checkbox": {
+        "isActive": "Teacher is active"
+      },
+      "buttons": {
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "save": "Save Changes"
+      }
+    },
+    "viewModal": {
+      "close": "Close",
+      "closeAria": "Close",
+      "fields": {
+        "id": "Teacher ID",
+        "gender": "Gender",
+        "phone": "Phone",
+        "email": "Email",
+        "salaryType": "Salary Type",
+        "salaryAmount": "Salary Amount",
+        "feePercentage": "Fee Percentage",
+        "hireDate": "Hire Date",
+        "address": "Address"
+      }
+    }
   }
 }

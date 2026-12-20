@@ -1,5 +1,7 @@
 // src/components/teachers/TeacherUpdateModal.tsx
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { ApiError } from "@/api/teacherApi";
 import type { Teacher, UpdateTeacherData } from "@/api/teacherApi";
 // ✅ Shamsi date picker
@@ -20,6 +22,10 @@ const TeacherUpdateModal = ({
   onUpdate,
   isLoading = false,
 }: TeacherUpdateModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   const [formData, setFormData] = useState<Partial<UpdateTeacherData>>({});
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -121,7 +127,7 @@ const TeacherUpdateModal = ({
 
       await onUpdate(teacher.id, submitData);
 
-      setSuccess("Teacher updated successfully!");
+      setSuccess(t("teachers.updateModal.success"));
 
       // Close modal after 1.5 seconds
       setTimeout(() => {
@@ -138,7 +144,7 @@ const TeacherUpdateModal = ({
       } else if (error instanceof Error) {
         setError(error.message);
       } else {
-        setError("Failed to update teacher");
+        setError(t("teachers.updateModal.failed"));
       }
     } finally {
       setIsSubmitting(false);
@@ -159,15 +165,18 @@ const TeacherUpdateModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Update Teacher
+              {t("teachers.updateModal.title")}
             </h3>
 
             <p className="mt-1 text-sm text-gray-500">
-              Edit teacher information
+              {t("teachers.updateModal.subtitle")}
             </p>
           </div>
 
@@ -224,7 +233,7 @@ const TeacherUpdateModal = ({
                 {(error.includes("phone number") ||
                   error.includes("email address")) && (
                   <p className="mt-1 text-sm text-red-600">
-                    Please check the phone number and email address you entered.
+                    {t("teachers.updateModal.errorPhoneEmailHint")}
                   </p>
                 )}
               </div>
@@ -236,7 +245,7 @@ const TeacherUpdateModal = ({
           {/* Personal Information */}
           <div className="mb-6">
             <h4 className="mb-3 text-sm font-semibold text-gray-700">
-              Personal Information
+              {t("teachers.updateModal.sections.personal")}
             </h4>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -246,7 +255,8 @@ const TeacherUpdateModal = ({
                   htmlFor="update-firstName"
                   className="mb-1.5 block text-sm font-medium text-gray-700"
                 >
-                  First Name <span className="text-red-500">*</span>
+                  {t("teachers.updateModal.fields.firstName")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <input
@@ -255,7 +265,7 @@ const TeacherUpdateModal = ({
                   type="text"
                   value={formData.firstName || ""}
                   onChange={handleChange}
-                  placeholder="Enter first name"
+                  placeholder={t("teachers.updateModal.placeholders.firstName")}
                   required
                   disabled={isLoading || isSubmitting}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
@@ -268,7 +278,8 @@ const TeacherUpdateModal = ({
                   htmlFor="update-lastName"
                   className="mb-1.5 block text-sm font-medium text-gray-700"
                 >
-                  Last Name <span className="text-red-500">*</span>
+                  {t("teachers.updateModal.fields.lastName")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <input
@@ -277,7 +288,7 @@ const TeacherUpdateModal = ({
                   type="text"
                   value={formData.lastName || ""}
                   onChange={handleChange}
-                  placeholder="Enter last name"
+                  placeholder={t("teachers.updateModal.placeholders.lastName")}
                   required
                   disabled={isLoading || isSubmitting}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
@@ -290,7 +301,8 @@ const TeacherUpdateModal = ({
                   htmlFor="update-gender"
                   className="mb-1.5 block text-sm font-medium text-gray-700"
                 >
-                  Gender <span className="text-red-500">*</span>
+                  {t("teachers.updateModal.fields.gender")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <select
@@ -302,9 +314,15 @@ const TeacherUpdateModal = ({
                   disabled={isLoading || isSubmitting}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="">Select gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
+                  <option value="">
+                    {t("teachers.updateModal.gender.select")}
+                  </option>
+                  <option value="Male">
+                    {t("teachers.updateModal.gender.male")}
+                  </option>
+                  <option value="Female">
+                    {t("teachers.updateModal.gender.female")}
+                  </option>
                 </select>
               </div>
 
@@ -314,7 +332,8 @@ const TeacherUpdateModal = ({
                   htmlFor="update-phone"
                   className="mb-1.5 block text-sm font-medium text-gray-700"
                 >
-                  Phone <span className="text-red-500">*</span>
+                  {t("teachers.updateModal.fields.phone")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <input
@@ -323,13 +342,13 @@ const TeacherUpdateModal = ({
                   type="tel"
                   value={formData.phone || ""}
                   onChange={handleChange}
-                  placeholder="+937XXXXXXXX"
+                  placeholder={t("teachers.updateModal.placeholders.phone")}
                   required
                   disabled={isLoading || isSubmitting}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Phone number must be unique in the system
+                  {t("teachers.updateModal.hints.phoneUnique")}
                 </p>
               </div>
 
@@ -339,7 +358,7 @@ const TeacherUpdateModal = ({
                   htmlFor="update-email"
                   className="mb-1.5 block text-sm font-medium text-gray-700"
                 >
-                  Email
+                  {t("teachers.updateModal.fields.email")}
                 </label>
 
                 <input
@@ -348,25 +367,26 @@ const TeacherUpdateModal = ({
                   type="email"
                   value={formData.email || ""}
                   onChange={handleChange}
-                  placeholder="teacher@example.com (optional)"
+                  placeholder={t("teachers.updateModal.placeholders.email")}
                   disabled={isLoading || isSubmitting}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Can be left empty
+                  {t("teachers.updateModal.hints.optional")}
                 </p>
               </div>
 
               {/* ✅ Hire Date — Shamsi picker */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Hire Date <span className="text-red-500">*</span>
+                  {t("teachers.updateModal.fields.hireDate")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <ShamsiDatePicker
                   value={formData.hireDate || ""}
                   onChange={handleHireDateChange}
-                  placeholder="انتخاب تاریخ استخدام"
+                  placeholder={t("teachers.updateModal.placeholders.hireDate")}
                 />
               </div>
 
@@ -376,7 +396,7 @@ const TeacherUpdateModal = ({
                   htmlFor="update-address"
                   className="mb-1.5 block text-sm font-medium text-gray-700"
                 >
-                  Address
+                  {t("teachers.updateModal.fields.address")}
                 </label>
 
                 <textarea
@@ -384,13 +404,13 @@ const TeacherUpdateModal = ({
                   name="address"
                   value={formData.address || ""}
                   onChange={handleChange}
-                  placeholder="Enter teacher address (optional)"
+                  placeholder={t("teachers.updateModal.placeholders.address")}
                   rows={2}
                   disabled={isLoading || isSubmitting}
                   className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Can be left empty
+                  {t("teachers.updateModal.hints.optional")}
                 </p>
               </div>
             </div>
@@ -399,7 +419,7 @@ const TeacherUpdateModal = ({
           {/* Salary Information */}
           <div className="mb-6 border-t border-gray-200 pt-6">
             <h4 className="mb-3 text-sm font-semibold text-gray-700">
-              Salary Information
+              {t("teachers.updateModal.sections.salary")}
             </h4>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -409,7 +429,8 @@ const TeacherUpdateModal = ({
                   htmlFor="update-salaryType"
                   className="mb-1.5 block text-sm font-medium text-gray-700"
                 >
-                  Salary Type <span className="text-red-500">*</span>
+                  {t("teachers.updateModal.fields.salaryType")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <select
@@ -421,13 +442,18 @@ const TeacherUpdateModal = ({
                   disabled={isLoading || isSubmitting}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="">Select salary type</option>
-                  <option value="Fixed">Fixed</option>
-                  <option value="PerStudent">Per Student</option>
+                  <option value="">
+                    {t("teachers.register.salaryTypeOptions.select")}
+                  </option>
+                  <option value="Fixed">
+                    {t("teachers.register.salaryTypeOptions.fixed")}
+                  </option>
+                  <option value="PerStudent">
+                    {t("teachers.register.salaryTypeOptions.perStudent")}
+                  </option>
                 </select>
                 <p className="mt-1 text-xs text-gray-500">
-                  Select "Fixed" for monthly salary or "Per Student" for
-                  percentage-based
+                  {t("teachers.register.hints.salaryType")}
                 </p>
               </div>
 
@@ -438,7 +464,8 @@ const TeacherUpdateModal = ({
                     htmlFor="update-salaryAmount"
                     className="mb-1.5 block text-sm font-medium text-gray-700"
                   >
-                    Salary Amount <span className="text-red-500">*</span>
+                    {t("teachers.updateModal.fields.salaryAmount")}{" "}
+                    <span className="text-red-500">*</span>
                   </label>
 
                   <input
@@ -449,13 +476,15 @@ const TeacherUpdateModal = ({
                     step="0.01"
                     value={formData.salaryAmount ?? ""}
                     onChange={handleChange}
-                    placeholder="Enter fixed salary amount"
+                    placeholder={t(
+                      "teachers.updateModal.placeholders.salaryAmount",
+                    )}
                     required={currentSalaryType === "Fixed"}
                     disabled={isLoading || isSubmitting}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                   />
                   <p className="mt-1 text-xs text-gray-500">
-                    Fixed salary amount per month
+                    {t("teachers.register.hints.salaryAmount")}
                   </p>
                 </div>
               )}
@@ -467,7 +496,8 @@ const TeacherUpdateModal = ({
                     htmlFor="update-feePercentage"
                     className="mb-1.5 block text-sm font-medium text-gray-700"
                   >
-                    Fee Percentage (%) <span className="text-red-500">*</span>
+                    {t("teachers.updateModal.fields.feePercentage")}{" "}
+                    <span className="text-red-500">*</span>
                   </label>
 
                   <input
@@ -479,13 +509,15 @@ const TeacherUpdateModal = ({
                     step="1"
                     value={formData.feePercentage ?? ""}
                     onChange={handleChange}
-                    placeholder="Enter percentage"
+                    placeholder={t(
+                      "teachers.updateModal.placeholders.feePercentage",
+                    )}
                     required={currentSalaryType === "PerStudent"}
                     disabled={isLoading || isSubmitting}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                   />
                   <p className="mt-1 text-xs text-gray-500">
-                    Percentage of student fee
+                    {t("teachers.register.hints.feePercentage")}
                   </p>
                 </div>
               )}
@@ -493,7 +525,7 @@ const TeacherUpdateModal = ({
               {!currentSalaryType && (
                 <div className="col-span-2">
                   <p className="text-sm italic text-gray-500">
-                    Please select a salary type to configure salary details
+                    {t("teachers.register.hints.selectSalaryTypeFirst")}
                   </p>
                 </div>
               )}
@@ -502,7 +534,9 @@ const TeacherUpdateModal = ({
 
           {/* Status */}
           <div className="mb-6 border-t border-gray-200 pt-6">
-            <h4 className="mb-3 text-sm font-semibold text-gray-700">Status</h4>
+            <h4 className="mb-3 text-sm font-semibold text-gray-700">
+              {t("teachers.updateModal.sections.status")}
+            </h4>
 
             <label className="flex cursor-pointer items-center gap-3">
               <input
@@ -520,7 +554,7 @@ const TeacherUpdateModal = ({
               />
 
               <span className="text-sm font-medium text-gray-700">
-                Teacher is active
+                {t("teachers.updateModal.checkbox.isActive")}
               </span>
             </label>
           </div>
@@ -533,7 +567,7 @@ const TeacherUpdateModal = ({
               disabled={isLoading || isSubmitting}
               className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("teachers.updateModal.buttons.cancel")}
             </button>
 
             <button
@@ -563,10 +597,10 @@ const TeacherUpdateModal = ({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  Saving...
+                  {t("teachers.updateModal.buttons.saving")}
                 </>
               ) : (
-                "Save Changes"
+                t("teachers.updateModal.buttons.save")
               )}
             </button>
           </div>

@@ -1,4 +1,6 @@
 // src/components/teachers/TeacherDeleteModal.tsx
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import type { Teacher } from "@/api/teacherApi";
 
 interface TeacherDeleteModalProps {
@@ -16,11 +18,18 @@ const TeacherDeleteModal = ({
   onConfirm,
   isLoading = false,
 }: TeacherDeleteModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   if (!isOpen || !teacher) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
             <svg
@@ -41,11 +50,11 @@ const TeacherDeleteModal = ({
 
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Delete Teacher
+              {t("teachers.deleteModal.title")}
             </h3>
 
             <p className="text-sm text-gray-500">
-              Are you sure you want to delete this teacher?
+              {t("teachers.deleteModal.subtitle")}
             </p>
           </div>
         </div>
@@ -59,7 +68,7 @@ const TeacherDeleteModal = ({
         </div>
 
         <p className="mb-6 text-sm text-red-600">
-          This action cannot be undone.
+          {t("teachers.deleteModal.warning")}
         </p>
 
         <div className="flex gap-3">
@@ -69,7 +78,7 @@ const TeacherDeleteModal = ({
             disabled={isLoading}
             className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Cancel
+            {t("teachers.deleteModal.cancel")}
           </button>
 
           <button
@@ -100,10 +109,10 @@ const TeacherDeleteModal = ({
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   />
                 </svg>
-                Deleting...
+                {t("teachers.deleteModal.deleting")}
               </>
             ) : (
-              "Delete Teacher"
+              t("teachers.deleteModal.delete")
             )}
           </button>
         </div>

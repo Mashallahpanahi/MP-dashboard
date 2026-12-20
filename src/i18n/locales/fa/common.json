@@ -284,5 +284,201 @@
         "description": "توضیحات"
       }
     }
+  },
+  "teachers": {
+    "salaryTypes": {
+      "fixed": "ثابت",
+      "perStudent": "به ازای هر شاگرد"
+    },
+    "register": {
+      "title": "راجستر نمودن استاد",
+      "subtitle": "افزودن یک استاد جدید به سیستم",
+      "success": "استاد با موفقیت راجستر شد.",
+      "errorPhoneHint": "لطفاً شماره تلفنی که وارد کردید را بررسی کنید.",
+      "sections": {
+        "personal": "معلومات شخصی",
+        "salary": "معلومات معاش",
+        "status": "وضعیت"
+      },
+      "fields": {
+        "firstName": "نام",
+        "lastName": "تخلص",
+        "gender": "جنسیت",
+        "phone": "شماره تماس",
+        "email": "ایمیل",
+        "hireDate": "تاریخ استخدام (شمسی)",
+        "address": "آدرس",
+        "salaryType": "نوع معاش",
+        "salaryAmount": "مقدار معاش",
+        "feePercentage": "فیصدی فیس (%)"
+      },
+      "placeholders": {
+        "firstName": "نام را وارد کنید",
+        "lastName": "تخلص را وارد کنید",
+        "phone": "+937XXXXXXXX",
+        "email": "teacher@example.com (اختیاری)",
+        "hireDate": "تاریخ",
+        "address": "آدرس استاد را وارد کنید (اختیاری)",
+        "salaryAmount": "مقدار معاش ثابت را وارد کنید",
+        "feePercentage": "فیصدی را وارد کنید"
+      },
+      "gender": {
+        "select": "انتخاب جنسیت",
+        "male": "مرد",
+        "female": "زن"
+      },
+      "salaryTypeOptions": {
+        "select": "انتخاب نوع معاش",
+        "fixed": "ثابت",
+        "perStudent": "به ازای هر شاگرد(فیصدی)"
+      },
+      "hints": {
+        "phoneUnique": "شماره تماس باید در سیستم منحصر به فرد باشد",
+        "optional": "اختیاری — می‌تواند خالی بماند",
+        "salaryType": "\"ثابت\" را برای معاش ماهانه یا \"به ازای هر شاگرد(فیصدی) \" را برای فیصدی انتخاب کنید",
+        "salaryAmount": "مقدار معاش ثابت در هر ماه",
+        "feePercentage": "فیصدی از فیس شاگرد",
+        "selectSalaryTypeFirst": "لطفاً ابتدا نوع معاش را انتخاب کنید تا معلومات معاش تنظیم شود"
+      },
+      "checkbox": {
+        "isActive": "استاد فعال است"
+      },
+      "buttons": {
+        "clear": "پاک کردن",
+        "registering": "در حال راجستر...",
+        "register": "راجستر نمودن استاد"
+      }
+    },
+    "allTeachers": {
+      "title": "همه اساتید",
+      "subtitle": "مشاهده و مدیریت اساتید",
+      "tabs": {
+        "all": "همه اساتید",
+        "active": "اساتید فعال"
+      },
+      "refresh": "تازه سازی",
+      "loadingShort": "در حال بارگذاری...",
+      "loadingTeachers": "در حال بارگذاری اساتید...",
+      "loadError": "بارگذاری اساتید ناکام ماند",
+      "retry": "تلاش مجدد",
+      "empty": {
+        "allTitle": "هیچ استادی یافت نشد",
+        "activeTitle": "هیچ استاد فعالی یافت نشد",
+        "allSubtitle": "هنوز هیچ استادی راجستر نشده است.",
+        "activeSubtitle": "در حال حاضر هیچ استاد فعالی وجود ندارد. یک استاد جدید راجستر کنید یا یک استاد موجود را فعال کنید."
+      },
+      "table": {
+        "teacher": "استاد",
+        "contact": "تماس",
+        "salary": "معاش",
+        "fee": "فیس",
+        "status": "وضعیت",
+        "actions": "عملکردها"
+      },
+      "noEmail": "ایمیل موجود نیست",
+      "noAddress": "آدرسی ارائه نشده",
+      "status": {
+        "active": "فعال",
+        "inactive": "غیرفعال"
+      },
+      "actions": {
+        "view": "مشاهده",
+        "viewTitle": "مشاهده جزئیات کامل",
+        "edit": "ویرایش",
+        "updating": "در حال به‌روزرسانی...",
+        "deactivate": "غیرفعال کردن",
+        "activate": "فعال کردن"
+      },
+      "card": {
+        "phone": "شماره تماس",
+        "email": "ایمیل",
+        "salary": "معاش",
+        "salaryType": "نوع معاش",
+        "feePercentage": "فیصدی فیس",
+        "address": "آدرس"
+      },
+      "confirmActivate": "آیا مطمئن هستید که می‌خواهید {{name}} را فعال کنید؟",
+      "confirmDeactivate": "آیا مطمئن هستید که می‌خواهید {{name}} را غیرفعال کنید؟",
+      "activatedSuccess": "استاد با موفقیت فعال شد!",
+      "deactivatedSuccess": "استاد با موفقیت غیرفعال شد!",
+      "failedActivate": "فعال‌سازی استاد ناکام ماند",
+      "failedDeactivate": "غیرفعال‌سازی استاد ناکام ماند",
+      "failedDelete": "حذف استاد ناکام ماند",
+      "failedUpdate": "به‌روزرسانی استاد ناکام ماند. لطفاً دوباره تلاش کنید."
+    },
+    "deleteModal": {
+      "title": "حذف استاد",
+      "subtitle": "آیا مطمئن هستید که می‌خواهید این استاد را حذف کنید؟",
+      "warning": "این عمل قابل بازگشت نیست.",
+      "cancel": "لغو",
+      "deleting": "در حال حذف...",
+      "delete": "حذف استاد"
+    },
+    "updateModal": {
+      "title": "به‌روزرسانی استاد",
+      "subtitle": "ویرایش معلومات استاد",
+      "success": "استاد با موفقیت به‌روزرسانی شد!",
+      "failed": "به‌روزرسانی استاد ناکام ماند",
+      "errorPhoneEmailHint": "لطفاً شماره تماس و آدرس ایمیل که وارد کردید را بررسی کنید.",
+      "sections": {
+        "personal": "معلومات شخصی",
+        "salary": "معلومات معاش",
+        "status": "وضعیت"
+      },
+      "fields": {
+        "firstName": "نام",
+        "lastName": "تخلص",
+        "gender": "جنسیت",
+        "phone": "شماره تماس",
+        "email": "ایمیل",
+        "hireDate": "تاریخ استخدام (شمسی)",
+        "address": "آدرس",
+        "salaryType": "نوع معاش",
+        "salaryAmount": "مقدار معاش",
+        "feePercentage": "فیصدی فیس (%)"
+      },
+      "placeholders": {
+        "firstName": "نام را وارد کنید",
+        "lastName": "تخلص را وارد کنید",
+        "phone": "+937XXXXXXXX",
+        "email": "teacher@example.com (اختیاری)",
+        "hireDate": "انتخاب تاریخ استخدام",
+        "address": "آدرس استاد را وارد کنید (اختیاری)",
+        "salaryAmount": "مقدار معاش ثابت را وارد کنید",
+        "feePercentage": "فیصدی را وارد کنید"
+      },
+      "gender": {
+        "select": "انتخاب جنسیت",
+        "male": "مرد",
+        "female": "زن"
+      },
+      "hints": {
+        "phoneUnique": "شماره تماس باید در سیستم منحصر به فرد باشد",
+        "optional": "اختیاری — می‌تواند خالی بماند"
+      },
+      "checkbox": {
+        "isActive": "استاد فعال است"
+      },
+      "buttons": {
+        "cancel": "لغو",
+        "saving": "در حال ذخیره...",
+        "save": "ذخیره تغییرات"
+      }
+    },
+    "viewModal": {
+      "close": "بستن",
+      "closeAria": "بستن",
+      "fields": {
+        "id": "شناسه استاد",
+        "gender": "جنسیت",
+        "phone": "شماره تماس",
+        "email": "ایمیل",
+        "salaryType": "نوع معاش",
+        "salaryAmount": "مقدار معاش",
+        "feePercentage": "فیصدی فیس",
+        "hireDate": "تاریخ استخدام",
+        "address": "آدرس"
+      }
+    }
   }
 }
