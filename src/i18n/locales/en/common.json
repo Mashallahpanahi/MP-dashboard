@@ -107,7 +107,8 @@
     "teacherPayment": "Teacher Payment",
     "otherExpenses": "Other Expenses",
     "notes": "Notes",
-    "settings": "Settings"
+    "settings": "Settings",
+    "teacherPayroll": "Teacher Payroll"
   },
   "books": {
     "addBook": {

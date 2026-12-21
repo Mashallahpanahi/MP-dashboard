@@ -107,7 +107,8 @@
     "teacherPayment": "پرداخت معاش اساتید",
     "otherExpenses": "سایر پرداخت ها",
     "notes": "یاداشت‌ها",
-    "settings": "تنظیمات"
+    "settings": "تنظیمات",
+    "teacherPayroll": "معاش اساتید"
   },
   "books": {
     "addBook": {
@@ -1635,7 +1636,7 @@
   },
   "otherExpenses": {
     "title": "سایر مصارف",
-    "subtitle": "پیگیری و مدیریت همه سایر مصارف",
+    "subtitle": " پیگیری و مدیریت همه سایر مصارف مانند پرداخت کرایه حولی پرداخت برق ...",
     "loading": "در حال بارگذاری مصارف...",
     "invalidDate": "تاریخ نامعتبر",
     "lastMonthFallback": "ماه گذشته",
