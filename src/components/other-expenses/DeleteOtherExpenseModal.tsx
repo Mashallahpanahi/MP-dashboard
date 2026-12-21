@@ -37,6 +37,19 @@ const DeleteOtherExpenseModal = ({
     return `af ${num.toFixed(2)}`;
   };
 
+  // ✅ Safe confirm handler — awaits onConfirm and swallows rejections
+  //    so the modal never gets stuck on an unhandled promise.
+  const handleConfirm = async () => {
+    if (isLoading) return;
+    try {
+      await onConfirm();
+    } catch (err) {
+      // Parent is responsible for surfacing the error message;
+      // we just make sure the promise rejection doesn't go unhandled.
+      console.error("Delete confirmation failed:", err);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
       <div
@@ -97,7 +110,7 @@ const DeleteOtherExpenseModal = ({
           </button>
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={handleConfirm}
             disabled={isLoading}
             className="flex-1 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
           >

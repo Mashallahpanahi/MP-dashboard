@@ -179,17 +179,29 @@ const OtherExpensesPage = () => {
   };
 
   const handleConfirmDelete = async () => {
-    if (!expenseToDelete) return;
+    if (!expenseToDelete?.id) {
+      setLocalError(t("otherExpenses.errors.deleteFailed"));
+      return;
+    }
 
     setLocalError("");
-    const ok = await deleteOtherExpense(expenseToDelete.id);
 
-    if (ok) {
+    try {
+      const result = await deleteOtherExpense(expenseToDelete.id);
+
+      // Only an explicit `false` means failure.
+      // If your hook returns `void`/`undefined` on success, we still treat it as success.
+      if (result === false) {
+        setLocalError(t("otherExpenses.errors.deleteFailed"));
+        return;
+      }
+
       setShowDeleteModal(false);
       setExpenseToDelete(null);
       refetchHistory();
       refetchTotal();
-    } else {
+    } catch (err) {
+      console.error("Delete expense failed:", err);
       setLocalError(t("otherExpenses.errors.deleteFailed"));
     }
   };
