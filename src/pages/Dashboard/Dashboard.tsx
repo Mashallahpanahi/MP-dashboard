@@ -35,13 +35,22 @@ import GenerateReportModal from "@/components/dashboard/GenerateReportModal";
 // HELPERS
 // ============================================
 const formatCurrency = (v: number) =>
-  `AF ${v.toLocaleString("en-US", {
+  v.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
 
 const formatCompact = (v: number) =>
   v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : `${v}`;
+
+// ✅ Shrinks the font based on number length so the full value always fits
+const valueSizeClass = (value: string) => {
+  const digits = value.replace(/[^0-9]/g, "").length;
+  if (digits <= 6) return "text-lg sm:text-xl";
+  if (digits <= 9) return "text-base sm:text-lg";
+  if (digits <= 12) return "text-sm sm:text-base";
+  return "text-xs sm:text-sm";
+};
 
 // English weekday names for Miladi
 const MILADI_DAY_NAMES = [
@@ -95,8 +104,15 @@ const SummaryCard = ({
     </div>
     <div className="min-w-0 flex-1">
       <p className="text-xs font-medium text-gray-500">{title}</p>
-      <p className="mt-1 truncate text-xl font-semibold text-gray-900 sm:text-2xl">
-        {value}
+      <p
+        className={`mt-1 font-semibold text-gray-900 ${valueSizeClass(value)}`}
+      >
+        <span
+          dir="ltr"
+          className="inline-block whitespace-nowrap [overflow-wrap:anywhere]"
+        >
+          {value}
+        </span>
       </p>
     </div>
   </div>
@@ -575,7 +591,7 @@ const Dashboard = () => {
                 {report.filters.effectiveFrom
                   ? formatShamsi(report.filters.effectiveFrom, "YYYY/MM/DD")
                   : t("dashboard.beginning")}{" "}
-                →{" "}
+                --{" "}
                 {report.filters.effectiveTo
                   ? formatShamsi(report.filters.effectiveTo, "YYYY/MM/DD")
                   : t("dashboard.now")}
