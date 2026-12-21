@@ -37,10 +37,10 @@
       "totalStudents": "مجموعه شاگردان",
       "activeStudents": "شاگردان فعال",
       "inactiveStudents": "شاگردان غیرفعال",
-      "enrolledStudents": "شاگردان ثبت‌شده",
+      "enrolledStudents": "شاگردان ثبت نام شده",
       "activeTeachers": "اساتید فعال",
       "totalIncome": "مجموعه درآمد",
-      "payrollExpenses": "مصارف معاش",
+      "payrollExpenses": " معاشات پرداخت شده",
       "otherExpenses": "سایر مصارف",
       "totalExpenses": "مجموعه مصارف",
       "totalBenefit": "مجموعه سود"
