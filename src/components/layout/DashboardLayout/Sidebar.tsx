@@ -29,6 +29,21 @@ import { TbDatabaseHeart } from "react-icons/tb";
 import MyInfoModal from "@/components/my-infromation/MyInfoModal";
 
 const Sidebar = () => {
+  type SubItem = {
+    path: string;
+    label: string;
+    icon: React.ReactNode;
+  };
+
+  type NavItem = {
+    path?: string;
+    label: string;
+    icon: React.ReactNode;
+    menuId?: string;
+    defaultPath?: string;
+    subItems?: SubItem[];
+  };
+
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { language } = useLanguageStore();
@@ -57,7 +72,7 @@ const Sidebar = () => {
     return subPaths.some((path) => location.pathname.startsWith(path));
   };
 
-  const navItems = [
+  const navItems: NavItem[] = [
     { path: "/", label: "sidebar.home", icon: <FaHome /> },
 
     {
@@ -258,7 +273,9 @@ const Sidebar = () => {
                   <button
                     onClick={() => {
                       if (isCollapsed) {
-                        navigate(item.defaultPath ?? item.subItems[0].path);
+                        navigate(
+                          item.defaultPath ?? item.subItems?.[0]?.path ?? "/",
+                        );
                       } else {
                         toggleMenu(item.menuId!);
                       }
