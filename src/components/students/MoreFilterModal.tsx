@@ -1,5 +1,7 @@
 // src/components/students/MoreFilterModal.tsx
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useTeachers, type Teacher } from "@/api/teacherApi";
 import { useBooks, type Book } from "@/api/bookApi";
 // ✅ Shamsi date picker
@@ -21,7 +23,7 @@ interface MoreFilterModalProps {
   loading?: boolean;
 }
 
-// Common time slots
+// Common time slots — values stay English (DB-matching filter values)
 const TIME_OPTIONS = [
   "7-9 am",
   "9-11 am",
@@ -39,6 +41,10 @@ const MoreFilterModal = ({
   initialValues = {},
   loading = false,
 }: MoreFilterModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Hooks replace getTeachers() / getBooks() + local state
   const { data: rawTeachers, loading: teachersLoading } = useTeachers();
   const { data: rawBooks, loading: booksLoading } = useBooks();
@@ -64,6 +70,14 @@ const MoreFilterModal = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+
+  // Display-only salary type label — DB value stays English
+  const getSalaryTypeLabel = (salaryType: string): string => {
+    if (salaryType === "Fixed") return t("teachers.salaryTypes.fixed");
+    if (salaryType === "PerStudent")
+      return t("teachers.salaryTypes.perStudent");
+    return salaryType;
+  };
 
   const handleApply = () => {
     const filters: MoreFilterValues = {};
@@ -98,21 +112,22 @@ const MoreFilterModal = ({
       <div
         className="w-full max-w-lg rounded-xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
+        dir={isRtl ? "rtl" : "ltr"}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">
-              More Filters
+              {t("students.moreFilter.title")}
             </h2>
             <p className="mt-0.5 text-xs text-gray-500">
-              Filter students by enrollment details (all optional)
+              {t("students.moreFilter.subtitle")}
             </p>
           </div>
           <button
             onClick={handleClose}
             className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
-            title="Close"
+            title={t("common.close")}
           >
             <svg
               className="h-5 w-5"
@@ -136,7 +151,7 @@ const MoreFilterModal = ({
             {/* Teacher */}
             <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">
-                Teacher
+                {t("students.moreFilter.fields.teacher")}
               </label>
               <select
                 value={teacherId}
@@ -146,15 +161,19 @@ const MoreFilterModal = ({
               >
                 <option value="">
                   {teachersLoading
-                    ? "Loading teachers..."
-                    : `All teachers${
-                        teachers.length ? ` (${teachers.length})` : ""
-                      }`}
+                    ? t("students.moreFilter.options.teachersLoading")
+                    : teachers.length
+                      ? t("students.moreFilter.options.allTeachersWithCount", {
+                          count: teachers.length,
+                        })
+                      : t("students.moreFilter.options.allTeachers")}
                 </option>
                 {teachers.map((teacher) => (
                   <option key={teacher.id} value={teacher.id}>
                     {teacher.firstName} {teacher.lastName || ""}
-                    {teacher.salaryType ? ` (${teacher.salaryType})` : ""}
+                    {teacher.salaryType
+                      ? ` (${getSalaryTypeLabel(teacher.salaryType)})`
+                      : ""}
                   </option>
                 ))}
               </select>
@@ -163,7 +182,7 @@ const MoreFilterModal = ({
             {/* Book */}
             <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">
-                Book
+                {t("students.moreFilter.fields.book")}
               </label>
               <select
                 value={bookId}
@@ -173,8 +192,12 @@ const MoreFilterModal = ({
               >
                 <option value="">
                   {booksLoading
-                    ? "Loading books..."
-                    : `All books${books.length ? ` (${books.length})` : ""}`}
+                    ? t("students.moreFilter.options.booksLoading")
+                    : books.length
+                      ? t("students.moreFilter.options.allBooksWithCount", {
+                          count: books.length,
+                        })
+                      : t("students.moreFilter.options.allBooks")}
                 </option>
                 {books.map((book) => (
                   <option key={book.id} value={book.id}>
@@ -188,14 +211,16 @@ const MoreFilterModal = ({
             {/* Time */}
             <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">
-                Time
+                {t("students.moreFilter.fields.time")}
               </label>
               <select
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
-                <option value="">Any time (no filter)</option>
+                <option value="">
+                  {t("students.moreFilter.options.anyTime")}
+                </option>
                 {TIME_OPTIONS.map((slot) => (
                   <option key={slot} value={slot}>
                     {slot}
@@ -203,13 +228,13 @@ const MoreFilterModal = ({
                 ))}
               </select>
               <p className="mt-1 text-xs text-gray-500">
-                Or type a custom time below
+                {t("students.moreFilter.hints.customTime")}
               </p>
               <input
                 type="text"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                placeholder="e.g., 4-6 PM"
+                placeholder={t("students.moreFilter.placeholders.time")}
                 className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
             </div>
@@ -218,7 +243,7 @@ const MoreFilterModal = ({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  From Date
+                  {t("students.moreFilter.fields.fromDate")}
                 </label>
                 <ShamsiDatePicker
                   value={fromDate}
@@ -228,7 +253,7 @@ const MoreFilterModal = ({
               </div>
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  To Date
+                  {t("students.moreFilter.fields.toDate")}
                 </label>
                 <ShamsiDatePicker
                   value={toDate}
@@ -241,9 +266,8 @@ const MoreFilterModal = ({
             {/* Info Note */}
             <div className="rounded-lg bg-blue-50 p-3">
               <p className="text-xs text-blue-700">
-                <strong>Note:</strong> Only students with at least one
-                enrollment will appear. New students without enrollments are
-                excluded.
+                <strong>{t("students.moreFilter.note.label")}</strong>{" "}
+                {t("students.moreFilter.note.text")}
               </p>
             </div>
           </div>
@@ -256,7 +280,7 @@ const MoreFilterModal = ({
             disabled={loading}
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Clear All
+            {t("students.moreFilter.buttons.clearAll")}
           </button>
           <div className="flex items-center gap-2">
             <button
@@ -264,14 +288,16 @@ const MoreFilterModal = ({
               disabled={loading}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               onClick={handleApply}
               disabled={loading}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Applying..." : "Apply Filters"}
+              {loading
+                ? t("students.moreFilter.buttons.applying")
+                : t("students.moreFilter.buttons.applyFilters")}
             </button>
           </div>
         </div>

@@ -1,5 +1,7 @@
 // src/pages/Students/EnrollStudent.tsx
 import { FormEvent, useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   useCreateEnrollmentWithPayment,
@@ -16,6 +18,9 @@ import { formatMiladiISO } from "@/utils/dateConverter";
 const EnrollStudent = () => {
   const navigate = useNavigate();
   const { studentId } = useParams<{ studentId: string }>();
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
 
   // ✅ Hooks replace every imperative fetch
   const { data: studentData, loading: studentLoading } = useStudentById(
@@ -126,31 +131,31 @@ const EnrollStudent = () => {
 
     // Validate required fields
     if (!formData.bookId) {
-      setLocalError("Please select a book");
+      setLocalError(t("students.enrollStudent.errors.bookRequired"));
       return;
     }
     if (!formData.classId) {
-      setLocalError("Please select a class");
+      setLocalError(t("students.enrollStudent.errors.classRequired"));
       return;
     }
     if (!formData.teacherId) {
-      setLocalError("Please select a teacher");
+      setLocalError(t("students.enrollStudent.errors.teacherRequired"));
       return;
     }
     if (!formData.startDate) {
-      setLocalError("Please select start date");
+      setLocalError(t("students.enrollStudent.errors.startDateRequired"));
       return;
     }
     if (!formData.endDate) {
-      setLocalError("Please select end date");
+      setLocalError(t("students.enrollStudent.errors.endDateRequired"));
       return;
     }
     if (!formData.fee || formData.fee <= 0) {
-      setLocalError("Please enter a valid fee amount");
+      setLocalError(t("students.enrollStudent.errors.feeRequired"));
       return;
     }
     if (!formData.date) {
-      setLocalError("Please select payment date");
+      setLocalError(t("students.enrollStudent.errors.paymentDateRequired"));
       return;
     }
 
@@ -190,7 +195,7 @@ const EnrollStudent = () => {
     const ok = await createEnrollmentWithPayment(submitData);
     if (!ok) return; // error surfaces via `error`
 
-    setSuccess("Student enrolled successfully!");
+    setSuccess(t("students.enrollStudent.success"));
     setTimeout(() => {
       navigate("/students/all");
     }, 1500);
@@ -201,20 +206,26 @@ const EnrollStudent = () => {
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-          <p className="mt-4 text-sm text-gray-500">Loading data...</p>
+          <p className="mt-4 text-sm text-gray-500">
+            {t("students.enrollStudent.loadingData")}
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       <div className="mx-auto max-w-4xl">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Enroll Student</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("students.enrollStudent.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Enroll {studentName || "Student"} in a new course with payment
+            {t("students.enrollStudent.subtitle", {
+              name: studentName || t("students.enrollStudent.studentFallback"),
+            })}
           </p>
         </div>
 
@@ -240,13 +251,13 @@ const EnrollStudent = () => {
           {/* Course Selection */}
           <div className="mb-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Course Selection
+              {t("students.enrollStudent.sections.courseSelection")}
             </h2>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {/* Book */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Book *
+                  {t("students.enrollStudent.fields.book")} *
                 </label>
                 <select
                   name="bookId"
@@ -255,10 +266,15 @@ const EnrollStudent = () => {
                   required
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Select book</option>
+                  <option value="">
+                    {t("students.enrollStudent.placeholders.selectBook")}
+                  </option>
                   {books.map((book) => (
                     <option key={book.id} value={book.id}>
-                      {book.name} ({book.code}) - Level {book.level}
+                      {book.name} ({book.code}) -{" "}
+                      {t("students.enrollStudent.bookOption.levelLabel", {
+                        level: book.level,
+                      })}
                     </option>
                   ))}
                 </select>
@@ -267,7 +283,7 @@ const EnrollStudent = () => {
               {/* Class */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Class *
+                  {t("students.enrollStudent.fields.class")} *
                 </label>
                 <select
                   name="classId"
@@ -276,7 +292,9 @@ const EnrollStudent = () => {
                   required
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Select class</option>
+                  <option value="">
+                    {t("students.enrollStudent.placeholders.selectClass")}
+                  </option>
                   {classes.map((classItem) => (
                     <option key={classItem.id} value={classItem.id}>
                       {classItem.className} - {classItem.block}
@@ -288,7 +306,7 @@ const EnrollStudent = () => {
               {/* Teacher */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Teacher *
+                  {t("students.enrollStudent.fields.teacher")} *
                 </label>
                 <select
                   name="teacherId"
@@ -297,7 +315,9 @@ const EnrollStudent = () => {
                   required
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Select teacher</option>
+                  <option value="">
+                    {t("students.enrollStudent.placeholders.selectTeacher")}
+                  </option>
                   {teachers.map((teacher) => (
                     <option key={teacher.id} value={teacher.id}>
                       {teacher.firstName} {teacher.lastName}
@@ -309,7 +329,7 @@ const EnrollStudent = () => {
               {/* Status */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Status
+                  {t("students.enrollStudent.fields.status")}
                 </label>
                 <select
                   name="status"
@@ -317,17 +337,25 @@ const EnrollStudent = () => {
                   onChange={handleChange}
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="Studying">Studying</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Dropped">Dropped</option>
+                  <option value="Studying">
+                    {t("students.enrollStudent.statusOptions.studying")}
+                  </option>
+                  <option value="Pending">
+                    {t("students.enrollStudent.statusOptions.pending")}
+                  </option>
+                  <option value="Completed">
+                    {t("students.enrollStudent.statusOptions.completed")}
+                  </option>
+                  <option value="Dropped">
+                    {t("students.enrollStudent.statusOptions.dropped")}
+                  </option>
                 </select>
               </div>
 
               {/* Result */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Result
+                  {t("students.enrollStudent.fields.result")}
                 </label>
                 <select
                   name="result"
@@ -335,10 +363,18 @@ const EnrollStudent = () => {
                   onChange={handleChange}
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="In Progress">In Progress</option>
-                  <option value="Passed">Passed</option>
-                  <option value="Failed">Failed</option>
-                  <option value="Pending">Pending</option>
+                  <option value="In Progress">
+                    {t("students.enrollStudent.resultOptions.inProgress")}
+                  </option>
+                  <option value="Passed">
+                    {t("students.enrollStudent.resultOptions.passed")}
+                  </option>
+                  <option value="Failed">
+                    {t("students.enrollStudent.resultOptions.failed")}
+                  </option>
+                  <option value="Pending">
+                    {t("students.enrollStudent.resultOptions.pending")}
+                  </option>
                 </select>
               </div>
             </div>
@@ -347,12 +383,12 @@ const EnrollStudent = () => {
           {/* Course Dates — Shamsi pickers */}
           <div className="mb-8 border-t border-gray-200 pt-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Course Dates
+              {t("students.enrollStudent.sections.courseDates")}
             </h2>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Start Date *
+                  {t("students.enrollStudent.fields.startDate")} *
                 </label>
                 <ShamsiDatePicker
                   value={formData.startDate || ""}
@@ -362,13 +398,15 @@ const EnrollStudent = () => {
                       startDate: miladiISO,
                     }))
                   }
-                  placeholder="انتخاب تاریخ شروع"
+                  placeholder={t(
+                    "students.enrollStudent.placeholders.startDate",
+                  )}
                 />
               </div>
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  End Date *
+                  {t("students.enrollStudent.fields.endDate")} *
                 </label>
                 <ShamsiDatePicker
                   value={formData.endDate || ""}
@@ -378,7 +416,7 @@ const EnrollStudent = () => {
                       endDate: miladiISO,
                     }))
                   }
-                  placeholder="انتخاب تاریخ ختم"
+                  placeholder={t("students.enrollStudent.placeholders.endDate")}
                 />
               </div>
             </div>
@@ -387,12 +425,12 @@ const EnrollStudent = () => {
           {/* Payment Information */}
           <div className="mb-8 border-t border-gray-200 pt-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Payment Information
+              {t("students.enrollStudent.sections.paymentInformation")}
             </h2>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Fee ($) *
+                  {t("students.enrollStudent.fields.fee")} *
                 </label>
                 <input
                   name="fee"
@@ -408,7 +446,7 @@ const EnrollStudent = () => {
               </div>
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Discount ($)
+                  {t("students.enrollStudent.fields.discount")}
                 </label>
                 <input
                   name="discount"
@@ -423,7 +461,7 @@ const EnrollStudent = () => {
               </div>
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Final Fee ($)
+                  {t("students.enrollStudent.fields.finalFee")}
                 </label>
                 <input
                   type="number"
@@ -432,26 +470,28 @@ const EnrollStudent = () => {
                   className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Auto-calculated: Fee - Discount
+                  {t("students.enrollStudent.hints.finalFeeAutoCalc")}
                 </p>
               </div>
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Payment Date *
+                  {t("students.enrollStudent.fields.paymentDate")} *
                 </label>
                 <ShamsiDatePicker
                   value={formData.date || ""}
                   onChange={(miladiISO) =>
                     setFormData((prev) => ({ ...prev, date: miladiISO }))
                   }
-                  placeholder="انتخاب تاریخ پرداخت"
+                  placeholder={t(
+                    "students.enrollStudent.placeholders.paymentDate",
+                  )}
                 />
               </div>
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Payment Status
+                  {t("students.enrollStudent.fields.paymentStatus")}
                 </label>
                 <select
                   name="paymentStatus"
@@ -459,10 +499,20 @@ const EnrollStudent = () => {
                   onChange={handleChange}
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="Paid">Paid</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Partially Paid">Partially Paid</option>
-                  <option value="Overdue">Overdue</option>
+                  <option value="Paid">
+                    {t("students.enrollStudent.paymentStatusOptions.paid")}
+                  </option>
+                  <option value="Pending">
+                    {t("students.enrollStudent.paymentStatusOptions.pending")}
+                  </option>
+                  <option value="Partially Paid">
+                    {t(
+                      "students.enrollStudent.paymentStatusOptions.partiallyPaid",
+                    )}
+                  </option>
+                  <option value="Overdue">
+                    {t("students.enrollStudent.paymentStatusOptions.overdue")}
+                  </option>
                 </select>
               </div>
             </div>
@@ -471,15 +521,15 @@ const EnrollStudent = () => {
           {/* Score Information (Optional) */}
           <div className="mb-8 border-t border-gray-200 pt-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Score Information{" "}
+              {t("students.enrollStudent.sections.scoreInformation")}{" "}
               <span className="text-sm font-normal text-gray-500">
-                (Optional)
+                {t("students.enrollStudent.fields.optional")}
               </span>
             </h2>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Score
+                  {t("students.enrollStudent.fields.score")}
                 </label>
                 <input
                   name="score"
@@ -496,20 +546,22 @@ const EnrollStudent = () => {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Score Date
+                  {t("students.enrollStudent.fields.scoreDate")}
                 </label>
                 <ShamsiDatePicker
                   value={formData.scoreDate || ""}
                   onChange={(miladiISO) =>
                     setFormData((prev) => ({ ...prev, scoreDate: miladiISO }))
                   }
-                  placeholder="انتخاب تاریخ نمبر"
+                  placeholder={t(
+                    "students.enrollStudent.placeholders.scoreDate",
+                  )}
                 />
               </div>
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Score Time
+                  {t("students.enrollStudent.fields.scoreTime")}
                 </label>
                 <input
                   name="scoreTime"
@@ -521,14 +573,16 @@ const EnrollStudent = () => {
               </div>
               <div className="md:col-span-2">
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Score Notes
+                  {t("students.enrollStudent.fields.scoreNotes")}
                 </label>
                 <textarea
                   name="scoreNotes"
                   value={formData.scoreNotes || ""}
                   onChange={handleChange}
                   rows={2}
-                  placeholder="Additional notes about the score (optional)"
+                  placeholder={t(
+                    "students.enrollStudent.placeholders.scoreNotes",
+                  )}
                   className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
               </div>
@@ -543,14 +597,16 @@ const EnrollStudent = () => {
               disabled={creatingEnrollment}
               className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={creatingEnrollment}
               className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {creatingEnrollment ? "Enrolling..." : "Enroll Student"}
+              {creatingEnrollment
+                ? t("students.enrollStudent.buttons.enrolling")
+                : t("students.enrollStudent.buttons.enroll")}
             </button>
           </div>
         </form>

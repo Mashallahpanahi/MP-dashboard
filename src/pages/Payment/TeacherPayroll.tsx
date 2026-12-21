@@ -1,5 +1,7 @@
 // src/pages/Payment/TeacherPayroll.tsx
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useTeacherPayrolls,
   useUnpaidSalaries,
@@ -29,6 +31,10 @@ import {
 } from "@/utils/dateConverter";
 
 const TeacherPayrollPage = () => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ List hooks
   const {
     data: payrollsData,
@@ -123,7 +129,7 @@ const TeacherPayrollPage = () => {
       refetchPayrolls();
       refetchUnpaid();
     } else {
-      setLocalError("Failed to delete payroll");
+      setLocalError(t("teacherPayroll.errors.deleteFailed"));
     }
   };
 
@@ -147,7 +153,7 @@ const TeacherPayrollPage = () => {
   ) => {
     const ok = await updateTeacherPayroll(id, data);
     if (!ok) {
-      throw new Error("Failed to update payroll");
+      throw new Error(t("teacherPayroll.errors.updateFailed"));
     }
     setShowUpdateModal(false);
     setUpdatePayrollId(null);
@@ -191,10 +197,16 @@ const TeacherPayrollPage = () => {
     }
 
     const noteText = isPerStudent
-      ? `Salary for ${record.month} ${record.year} — ${calculated} from ${
-          record.enrolledStudents ?? 0
-        } students`
-      : `Salary for ${record.month} ${record.year}`;
+      ? t("teacherPayroll.notes.perStudentSalary", {
+          month: record.month,
+          year: record.year,
+          calculated,
+          students: record.enrolledStudents ?? 0,
+        })
+      : t("teacherPayroll.notes.fixedSalary", {
+          month: record.month,
+          year: record.year,
+        });
 
     console.log("📤 Prefilling payroll:", {
       teacher: `${record.firstName} ${record.lastName}`,
@@ -224,7 +236,7 @@ const TeacherPayrollPage = () => {
   const handleCreatePayroll = async (data: CreateTeacherPayrollData) => {
     const ok = await createTeacherPayroll(data);
     if (!ok) {
-      throw new Error("Failed to create payroll");
+      throw new Error(t("teacherPayroll.errors.createFailed"));
     }
     setShowCreateModal(false);
     setPrefillData(null);
@@ -248,7 +260,7 @@ const TeacherPayrollPage = () => {
   const handleAddPayment = async (id: string, data: AddPaymentData) => {
     const ok = await addPaymentToPayroll(id, data);
     if (!ok) {
-      throw new Error("Failed to add payment");
+      throw new Error(t("teacherPayroll.errors.addPaymentFailed"));
     }
     setShowAddPaymentModal(false);
     setPayrollToAddPayment(null);
@@ -310,11 +322,11 @@ const TeacherPayrollPage = () => {
   };
 
   const formatDate = (date: string) => {
-    if (!date) return "N/A";
+    if (!date) return t("common.na");
     try {
       return formatShamsi(date, "YYYY/MM/DD");
     } catch {
-      return "Invalid date";
+      return t("teacherPayroll.invalidDate");
     }
   };
 
@@ -332,6 +344,14 @@ const TeacherPayrollPage = () => {
     }
   };
 
+  // ✅ Display-only label — DB value stays English
+  const getSalaryTypeLabel = (salaryType: string): string => {
+    if (salaryType === "Fixed") return t("teacherPayroll.salaryTypes.fixed");
+    if (salaryType === "PerStudent")
+      return t("teacherPayroll.salaryTypes.perStudent");
+    return salaryType;
+  };
+
   // Filter unpaid records by search
   const filteredUnpaidRecords = unpaidRecords.filter((record) => {
     if (searchTerm === "") return true;
@@ -345,11 +365,14 @@ const TeacherPayrollPage = () => {
 
   if (loadingUnpaid) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center">
+      <div
+        className="flex min-h-[400px] items-center justify-center"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
           <p className="mt-4 text-sm text-gray-500">
-            Loading unpaid salaries...
+            {t("teacherPayroll.loading")}
           </p>
         </div>
       </div>
@@ -357,13 +380,15 @@ const TeacherPayrollPage = () => {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Teacher Payroll</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("teacherPayroll.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Teachers who haven't received their salary
+            {t("teacherPayroll.subtitle")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -384,7 +409,7 @@ const TeacherPayrollPage = () => {
                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            See History of Payment
+            {t("teacherPayroll.buttons.history")}
           </button>
           <button
             onClick={() => refetchUnpaid()}
@@ -404,7 +429,7 @@ const TeacherPayrollPage = () => {
                 d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
               />
             </svg>
-            Refresh
+            {t("teacherPayroll.buttons.refresh")}
           </button>
         </div>
       </div>
@@ -422,7 +447,7 @@ const TeacherPayrollPage = () => {
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search by name, month, or year..."
+          placeholder={t("teacherPayroll.search.placeholder")}
           className="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
@@ -433,13 +458,13 @@ const TeacherPayrollPage = () => {
           <div className="mb-4 text-4xl">✅</div>
           <h3 className="text-lg font-semibold text-gray-900">
             {unpaidRecords.length === 0
-              ? "All Teachers Are Paid!"
-              : "No Results Match Your Search"}
+              ? t("teacherPayroll.empty.allPaidTitle")
+              : t("teacherPayroll.empty.noMatchTitle")}
           </h3>
           <p className="mt-2 text-sm text-gray-500">
             {unpaidRecords.length === 0
-              ? "All active teachers have received their salaries for all months."
-              : "Try adjusting your search criteria."}
+              ? t("teacherPayroll.empty.allPaidSubtitle")
+              : t("teacherPayroll.empty.noMatchSubtitle")}
           </p>
         </div>
       )}
@@ -451,20 +476,20 @@ const TeacherPayrollPage = () => {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr className="border-b border-gray-200">
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Teacher Name
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("teacherPayroll.table.teacherName")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Type
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("teacherPayroll.table.type")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Month
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("teacherPayroll.table.month")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Amount Due
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("teacherPayroll.table.amountDue")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Action
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("teacherPayroll.table.action")}
                   </th>
                 </tr>
               </thead>
@@ -510,7 +535,7 @@ const TeacherPayrollPage = () => {
                               : "bg-blue-100 text-blue-700"
                           }`}
                         >
-                          {record.salaryType}
+                          {getSalaryTypeLabel(record.salaryType)}
                         </span>
                       </td>
 
@@ -529,14 +554,15 @@ const TeacherPayrollPage = () => {
                           </span>
                           {isPerStudent && (
                             <span className="text-[11px] text-purple-600">
-                              {studentsCount} student
-                              {studentsCount !== 1 ? "s" : ""} •{" "}
-                              {safeNumber(record.feePercentage)}% share
+                              {t("teacherPayroll.amountCell.perStudentInfo", {
+                                count: studentsCount,
+                                percentage: safeNumber(record.feePercentage),
+                              })}
                             </span>
                           )}
                           {isPerStudent && studentsCount === 0 && (
                             <span className="text-[11px] text-gray-500">
-                              No students enrolled this month
+                              {t("teacherPayroll.amountCell.noStudents")}
                             </span>
                           )}
                         </div>
@@ -549,8 +575,8 @@ const TeacherPayrollPage = () => {
                           disabled={isPerStudent && amountDue <= 0}
                           title={
                             isPerStudent && amountDue <= 0
-                              ? "Nothing to pay — no students enrolled this month"
-                              : "Pay Salary"
+                              ? t("teacherPayroll.payButton.titleNoStudents")
+                              : t("teacherPayroll.payButton.titleDefault")
                           }
                           className="inline-flex items-center rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
@@ -567,7 +593,7 @@ const TeacherPayrollPage = () => {
                               d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
                             />
                           </svg>
-                          Pay Salary
+                          {t("teacherPayroll.buttons.paySalary")}
                         </button>
                       </td>
                     </tr>

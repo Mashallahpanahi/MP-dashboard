@@ -149,12 +149,12 @@ const Sidebar = () => {
       subItems: [
         {
           path: "/payment/teacher",
-          label: "Teacher Payroll",
+          label: "sidebar.teacherPayroll",
           icon: <FaWallet />,
         },
         {
           path: "/payment/expenses",
-          label: "Other Expenses",
+          label: "sidebar.otherExpenses",
           icon: <FaReceipt />,
         },
       ],

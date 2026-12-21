@@ -1,5 +1,7 @@
 // src/components/students/StudentEnrollmentsModal.tsx
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useNavigate } from "react-router-dom";
 import {
   useStudentEnrollments,
@@ -22,6 +24,9 @@ const StudentEnrollmentsModal = ({
   onClose,
 }: StudentEnrollmentsModalProps) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
 
   const {
     data: rawEnrollments,
@@ -87,6 +92,7 @@ const StudentEnrollmentsModal = ({
 
   if (!isOpen) return null;
 
+  // Color logic — DB values, unchanged
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Studying":
@@ -102,6 +108,7 @@ const StudentEnrollmentsModal = ({
     }
   };
 
+  // Icon logic — DB values, unchanged
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "Studying":
@@ -117,8 +124,24 @@ const StudentEnrollmentsModal = ({
     }
   };
 
+  // Display-only label — DB value stays English
+  const getStatusLabel = (status: string): string => {
+    switch (status) {
+      case "Studying":
+        return t("students.enrollmentsModal.statusOptions.studying");
+      case "Completed":
+        return t("students.enrollmentsModal.statusOptions.completed");
+      case "Dropped":
+        return t("students.enrollmentsModal.statusOptions.dropped");
+      case "Pending":
+        return t("students.enrollmentsModal.statusOptions.pending");
+      default:
+        return status;
+    }
+  };
+
   const formatDate = (date: string) => {
-    if (!date) return "N/A";
+    if (!date) return t("common.na");
     try {
       return new Date(date).toLocaleDateString("en-US", {
         year: "numeric",
@@ -126,26 +149,29 @@ const StudentEnrollmentsModal = ({
         day: "numeric",
       });
     } catch {
-      return "Invalid date";
+      return t("students.enrollmentsModal.invalidDate");
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {/* Header */}
         <div className="mb-4 flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-3">
               <h3 className="text-xl font-semibold text-gray-900">
-                Enrollments
+                {t("students.enrollmentsModal.title")}
               </h3>
               <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
                 {enrollments.length}
               </span>
             </div>
             <p className="mt-1 text-sm text-gray-500">
-              {studentName} - All course enrollments
+              {t("students.enrollmentsModal.subtitle", { name: studentName })}
             </p>
           </div>
           <button
@@ -190,7 +216,7 @@ const StudentEnrollmentsModal = ({
                 d="M12 4v16m8-8H4"
               />
             </svg>
-            New Enrollment
+            {t("students.enrollmentsModal.buttons.newEnrollment")}
           </button>
           <button
             onClick={handleRefresh}
@@ -211,7 +237,7 @@ const StudentEnrollmentsModal = ({
                 d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
               />
             </svg>
-            Refresh
+            {t("students.enrollmentsModal.buttons.refresh")}
           </button>
         </div>
 
@@ -234,10 +260,10 @@ const StudentEnrollmentsModal = ({
           <div className="rounded-lg bg-gray-50 p-8 text-center">
             <div className="mb-4 text-4xl">📚</div>
             <h4 className="text-lg font-semibold text-gray-900">
-              No Enrollments Yet
+              {t("students.enrollmentsModal.empty.title")}
             </h4>
             <p className="mt-2 text-sm text-gray-500">
-              This student hasn't been enrolled in any courses yet.
+              {t("students.enrollmentsModal.empty.subtitle")}
             </p>
             <button
               onClick={handleNewEnrollment}
@@ -257,7 +283,7 @@ const StudentEnrollmentsModal = ({
                   d="M12 4v16m8-8H4"
                 />
               </svg>
-              Enroll Now
+              {t("students.enrollmentsModal.empty.enrollNow")}
             </button>
           </div>
         )}
@@ -278,51 +304,66 @@ const StudentEnrollmentsModal = ({
                       </span>
                       <div>
                         <h4 className="font-semibold text-gray-900">
-                          {enrollment.book?.name || "Unknown Book"}
+                          {enrollment.book?.name ||
+                            t("students.enrollmentsModal.unknownBook")}
                         </h4>
                         <div className="mt-1 flex flex-wrap items-center gap-2">
                           <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800">
-                            {enrollment.book?.code || "N/A"}
+                            {enrollment.book?.code || t("common.na")}
                           </span>
                           <span className="text-xs text-gray-500">
-                            Level: {enrollment.book?.level || "N/A"}
+                            {t("students.enrollmentsModal.labels.level")}:{" "}
+                            {enrollment.book?.level || t("common.na")}
                           </span>
                           <span className="text-xs text-gray-500">
-                            Category: {enrollment.book?.category || "N/A"}
+                            {t("students.enrollmentsModal.labels.category")}:{" "}
+                            {enrollment.book?.category || t("common.na")}
                           </span>
                         </div>
                       </div>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-4 text-sm text-gray-600">
                       <span>
-                        <span className="font-medium">Teacher:</span>{" "}
-                        {enrollment.teacher?.firstName || "N/A"}{" "}
+                        <span className="font-medium">
+                          {t("students.enrollmentsModal.labels.teacher")}:
+                        </span>{" "}
+                        {enrollment.teacher?.firstName || t("common.na")}{" "}
                         {enrollment.teacher?.lastName || ""}
                       </span>
                       <span>
-                        <span className="font-medium">Timetable:</span>{" "}
-                        {enrollment.timetable || "N/A"}
+                        <span className="font-medium">
+                          {t("students.enrollmentsModal.labels.timetable")}:
+                        </span>{" "}
+                        {enrollment.timetable || t("common.na")}
                       </span>
                     </div>
                     <div className="mt-1 flex flex-wrap gap-4 text-sm text-gray-600">
                       <span>
-                        <span className="font-medium">Start:</span>{" "}
+                        <span className="font-medium">
+                          {t("students.enrollmentsModal.labels.start")}:
+                        </span>{" "}
                         {formatDate(enrollment.startDate)}
                       </span>
                       <span>
-                        <span className="font-medium">Expected End:</span>{" "}
+                        <span className="font-medium">
+                          {t("students.enrollmentsModal.labels.expectedEnd")}:
+                        </span>{" "}
                         {formatDate(enrollment.expectedEndDate)}
                       </span>
                       {enrollment.completedDate && (
                         <span>
-                          <span className="font-medium">Completed:</span>{" "}
+                          <span className="font-medium">
+                            {t("students.enrollmentsModal.labels.completed")}:
+                          </span>{" "}
                           {formatDate(enrollment.completedDate)}
                         </span>
                       )}
                     </div>
                     {enrollment.remarks && (
                       <div className="mt-2 text-sm text-gray-500">
-                        <span className="font-medium">Remarks:</span>{" "}
+                        <span className="font-medium">
+                          {t("students.enrollmentsModal.labels.remarks")}:
+                        </span>{" "}
                         {enrollment.remarks}
                       </div>
                     )}
@@ -334,7 +375,7 @@ const StudentEnrollmentsModal = ({
                       )}`}
                     >
                       <span className="mr-2 h-2 w-2 rounded-full bg-current" />
-                      {enrollment.status}
+                      {getStatusLabel(enrollment.status)}
                     </span>
                     <div className="text-sm">
                       <span className="font-medium text-gray-900">
@@ -349,23 +390,26 @@ const StudentEnrollmentsModal = ({
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       {enrollment.finalScore && enrollment.finalScore > 0 && (
                         <span className="rounded-full bg-blue-100 px-2.5 py-1 font-medium text-blue-700">
-                          Score:{" "}
-                          {typeof enrollment.finalScore === "number"
-                            ? enrollment.finalScore
-                            : parseFloat(enrollment.finalScore || "0")}
-                          %
+                          {t("students.enrollmentsModal.badges.score", {
+                            value:
+                              typeof enrollment.finalScore === "number"
+                                ? enrollment.finalScore
+                                : parseFloat(enrollment.finalScore || "0"),
+                          })}
                         </span>
                       )}
                       {enrollment.attendancePercentage &&
                         enrollment.attendancePercentage > 0 && (
                           <span className="rounded-full bg-green-100 px-2.5 py-1 font-medium text-green-700">
-                            Attendance:{" "}
-                            {typeof enrollment.attendancePercentage === "number"
-                              ? enrollment.attendancePercentage
-                              : parseFloat(
-                                  enrollment.attendancePercentage || "0",
-                                )}
-                            %
+                            {t("students.enrollmentsModal.badges.attendance", {
+                              value:
+                                typeof enrollment.attendancePercentage ===
+                                "number"
+                                  ? enrollment.attendancePercentage
+                                  : parseFloat(
+                                      enrollment.attendancePercentage || "0",
+                                    ),
+                            })}
                           </span>
                         )}
                     </div>
@@ -383,7 +427,7 @@ const StudentEnrollmentsModal = ({
             onClick={onClose}
             className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
           >
-            Close
+            {t("common.close")}
           </button>
         </div>
       </div>

@@ -1,25 +1,33 @@
 // src/pages/Books/AddBook.tsx
 import { FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useCreateBook, type CreateBookData } from "@/api/bookApi";
 import { useNavigate } from "react-router-dom";
 
 // ✅ Preserves the original friendly-error mapping for Prisma constraints
-const mapDuplicateError = (msg: string): string => {
+const mapDuplicateError = (
+  msg: string,
+  t: (key: string) => string,
+): string => {
   if (!msg) return msg;
   if (msg.includes("duplicate key") || msg.includes("UQ_")) {
     if (msg.includes("code")) {
-      return "This book code is already taken. Please use a different code.";
+      return t("books.addBook.duplicateError.code");
     }
     if (msg.includes("isbn")) {
-      return "This ISBN is already registered. Please use a different ISBN.";
+      return t("books.addBook.duplicateError.isbn");
     }
-    return "A book with this information already exists. Please check your inputs.";
+    return t("books.addBook.duplicateError.generic");
   }
   return msg;
 };
 
 const AddBook = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
 
   // ✅ Hook replaces createBook + local loading/error state
   const { create: createBook, loading, error: hookError } = useCreateBook();
@@ -32,7 +40,7 @@ const AddBook = () => {
   const [showOptional, setShowOptional] = useState(false);
 
   // Combined error: local validation first, then hook error (with mapping)
-  const error = localError || mapDuplicateError(hookError || "");
+  const error = localError || mapDuplicateError(hookError || "", t);
 
   const [formData, setFormData] = useState<Partial<CreateBookData>>({
     name: "",
@@ -78,22 +86,22 @@ const AddBook = () => {
 
     // Validate required fields
     if (!formData.name || formData.name.trim() === "") {
-      setLocalError("Book name is required");
+      setLocalError(t("books.addBook.errors.bookNameRequired"));
       return;
     }
 
     if (!formData.levelOrder || formData.levelOrder <= 0) {
-      setLocalError("Level order is required and must be greater than 0");
+      setLocalError(t("books.addBook.errors.levelOrderRequired"));
       return;
     }
 
     if (!formData.durationWeeks || formData.durationWeeks <= 0) {
-      setLocalError("Duration weeks is required and must be greater than 0");
+      setLocalError(t("books.addBook.errors.durationWeeksRequired"));
       return;
     }
 
     if (!formData.passingScore || formData.passingScore <= 0) {
-      setLocalError("Passing score is required and must be greater than 0");
+      setLocalError(t("books.addBook.errors.passingScoreRequired"));
       return;
     }
 
@@ -136,7 +144,7 @@ const AddBook = () => {
     const ok = await createBook(submitData as CreateBookData);
     if (!ok) return; // error surfaces via `error`
 
-    setSuccess("Book created successfully!");
+    setSuccess(t("books.addBook.success"));
     setTimeout(() => {
       navigate("/books/all");
     }, 1500);
@@ -152,15 +160,34 @@ const AddBook = () => {
     "C2 - Proficiency",
   ];
 
+  // Categories — value stays English (DB-safe), label is translated
+  const categoryOptions: { value: string; labelKey: string }[] = [
+    { value: "Grammar", labelKey: "books.addBook.categories.grammar" },
+    { value: "Vocabulary", labelKey: "books.addBook.categories.vocabulary" },
+    { value: "Reading", labelKey: "books.addBook.categories.reading" },
+    { value: "Writing", labelKey: "books.addBook.categories.writing" },
+    { value: "Listening", labelKey: "books.addBook.categories.listening" },
+    { value: "Speaking", labelKey: "books.addBook.categories.speaking" },
+    { value: "IELTS", labelKey: "books.addBook.categories.ielts" },
+    { value: "TOEFL", labelKey: "books.addBook.categories.toefl" },
+    { value: "Business", labelKey: "books.addBook.categories.business" },
+    { value: "Academic", labelKey: "books.addBook.categories.academic" },
+    { value: "Children", labelKey: "books.addBook.categories.children" },
+    { value: "Other", labelKey: "books.addBook.categories.other" },
+  ];
+
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       <div className="mx-auto max-w-4xl">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Add New Book</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("books.addBook.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Add a new book to the system <span className="text-red-500">*</span>{" "}
-            indicates required field
+            {t("books.addBook.subtitle")}{" "}
+            <span className="text-red-500">*</span>{" "}
+            {t("books.addBook.requiredNote")}
           </p>
         </div>
 
@@ -186,33 +213,35 @@ const AddBook = () => {
           {/* ===== REQUIRED FIELDS SECTION ===== */}
           <div className="mb-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Required Information{" "}
+              {t("books.addBook.requiredInformation")}{" "}
               <span className="text-sm font-normal text-red-500">*</span>
             </h2>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {/* Name - Required */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Book Name <span className="text-red-500">*</span>
+                  {t("books.addBook.bookName")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   name="name"
                   type="text"
                   value={formData.name || ""}
                   onChange={handleChange}
-                  placeholder="Enter book name"
+                  placeholder={t("books.addBook.bookNamePlaceholder")}
                   required
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  This field is required
+                  {t("books.addBook.thisFieldRequired")}
                 </p>
               </div>
 
               {/* Level Order - Required */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Level Order <span className="text-red-500">*</span>
+                  {t("books.addBook.levelOrder")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   name="levelOrder"
@@ -226,14 +255,15 @@ const AddBook = () => {
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Higher number = higher level (Required)
+                  {t("books.addBook.levelOrderHint")}
                 </p>
               </div>
 
               {/* Duration Weeks - Required */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Duration (Weeks) <span className="text-red-500">*</span>
+                  {t("books.addBook.durationWeeks")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   name="durationWeeks"
@@ -247,14 +277,15 @@ const AddBook = () => {
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Estimated weeks to complete (Required)
+                  {t("books.addBook.durationWeeksHint")}
                 </p>
               </div>
 
               {/* Passing Score - Required */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Passing Score (%) <span className="text-red-500">*</span>
+                  {t("books.addBook.passingScore")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   name="passingScore"
@@ -269,20 +300,20 @@ const AddBook = () => {
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Score required to pass the book (Required)
+                  {t("books.addBook.passingScoreHint")}
                 </p>
               </div>
 
               {/* Book Fee - moved into Required section */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Book Fee (af)
+                  {t("books.addBook.bookFee")}
                 </label>
                 <input
                   name="bookFee"
                   value={formData.bookFee || ""}
                   onChange={handleChange}
-                  placeholder="Book fee (optional)"
+                  placeholder={t("books.addBook.bookFeePlaceholder")}
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
               </div>
@@ -295,7 +326,7 @@ const AddBook = () => {
                     onClick={() => setShowOptional(true)}
                     className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                   >
-                    See Optional Information
+                    {t("books.addBook.seeOptional")}
                   </button>
                 </div>
               )}
@@ -312,7 +343,7 @@ const AddBook = () => {
                 </div>
                 <div className="relative flex justify-center">
                   <span className="bg-white px-4 text-sm text-gray-500">
-                    Optional Information
+                    {t("books.addBook.optionalInformation")}
                   </span>
                 </div>
               </div>
@@ -320,13 +351,13 @@ const AddBook = () => {
               {/* ===== OPTIONAL FIELDS SECTION ===== */}
               <div className="mb-8">
                 <p className="mb-4 text-sm text-gray-500">
-                  These fields are optional and can be left empty
+                  {t("books.addBook.optionalHint")}
                 </p>
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   {/* Category - Optional */}
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-700">
-                      Category
+                      {t("books.addBook.category")}
                     </label>
                     <select
                       name="category"
@@ -334,33 +365,28 @@ const AddBook = () => {
                       onChange={handleChange}
                       className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     >
-                      <option value="">Select category (optional)</option>
-                      <option value="Grammar">Grammar</option>
-                      <option value="Vocabulary">Vocabulary</option>
-                      <option value="Reading">Reading</option>
-                      <option value="Writing">Writing</option>
-                      <option value="Listening">Listening</option>
-                      <option value="Speaking">Speaking</option>
-                      <option value="IELTS">IELTS</option>
-                      <option value="TOEFL">TOEFL</option>
-                      <option value="Business">Business</option>
-                      <option value="Academic">Academic</option>
-                      <option value="Children">Children</option>
-                      <option value="Other">Other</option>
+                      <option value="">
+                        {t("books.addBook.selectCategory")}
+                      </option>
+                      {categoryOptions.map((c) => (
+                        <option key={c.value} value={c.value}>
+                          {t(c.labelKey)}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
                   {/* Level - Optional with Datalist */}
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-700">
-                      Level
+                      {t("books.addBook.level")}
                     </label>
                     <input
                       name="level"
                       type="text"
                       value={formData.level || ""}
                       onChange={handleChange}
-                      placeholder="Type or select level (optional)"
+                      placeholder={t("books.addBook.levelPlaceholder")}
                       list="level-options"
                       className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
@@ -370,14 +396,14 @@ const AddBook = () => {
                       ))}
                     </datalist>
                     <p className="mt-1 text-xs text-gray-500">
-                      Type any value or select from dropdown
+                      {t("books.addBook.levelHint")}
                     </p>
                   </div>
 
                   {/* Book Price - Optional */}
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-700">
-                      Price ($)
+                      {t("books.addBook.price")}
                     </label>
                     <input
                       name="bookPrice"
@@ -390,14 +416,14 @@ const AddBook = () => {
                       className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
                     <p className="mt-1 text-xs text-gray-500">
-                      Leave empty if not applicable
+                      {t("books.addBook.leaveEmpty")}
                     </p>
                   </div>
 
                   {/* Total Lessons - Optional */}
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-700">
-                      Total Lessons
+                      {t("books.addBook.totalLessons")}
                     </label>
                     <input
                       name="totalLessons"
@@ -412,7 +438,7 @@ const AddBook = () => {
                       className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
                     <p className="mt-1 text-xs text-gray-500">
-                      Leave empty if not applicable
+                      {t("books.addBook.leaveEmpty")}
                     </p>
                   </div>
                 </div>
@@ -422,7 +448,9 @@ const AddBook = () => {
 
           {/* Status */}
           <div className="mb-8 border-t border-gray-200 pt-8">
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">Status</h2>
+            <h2 className="mb-4 text-lg font-semibold text-gray-900">
+              {t("books.addBook.status")}
+            </h2>
             <label className="flex cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
@@ -439,7 +467,7 @@ const AddBook = () => {
                 className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
               <span className="text-sm font-medium text-gray-700">
-                Book is active
+                {t("books.addBook.bookIsActive")}
               </span>
             </label>
           </div>
@@ -452,14 +480,16 @@ const AddBook = () => {
               disabled={loading}
               className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("books.addBook.cancel")}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Creating..." : "Create Book"}
+              {loading
+                ? t("books.addBook.creating")
+                : t("books.addBook.createBook")}
             </button>
           </div>
         </form>

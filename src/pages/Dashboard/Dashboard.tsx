@@ -1,5 +1,7 @@
 // src/pages/Dashboard/Dashboard.tsx
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useDashboardReport,
   type DashboardReportParams,
@@ -33,13 +35,22 @@ import GenerateReportModal from "@/components/dashboard/GenerateReportModal";
 // HELPERS
 // ============================================
 const formatCurrency = (v: number) =>
-  `AF ${v.toLocaleString("en-US", {
+  v.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
 
 const formatCompact = (v: number) =>
   v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : `${v}`;
+
+// ✅ Shrinks the font based on number length so the full value always fits
+const valueSizeClass = (value: string) => {
+  const digits = value.replace(/[^0-9]/g, "").length;
+  if (digits <= 6) return "text-lg sm:text-xl";
+  if (digits <= 9) return "text-base sm:text-lg";
+  if (digits <= 12) return "text-sm sm:text-base";
+  return "text-xs sm:text-sm";
+};
 
 // English weekday names for Miladi
 const MILADI_DAY_NAMES = [
@@ -93,8 +104,15 @@ const SummaryCard = ({
     </div>
     <div className="min-w-0 flex-1">
       <p className="text-xs font-medium text-gray-500">{title}</p>
-      <p className="mt-1 truncate text-xl font-semibold text-gray-900 sm:text-2xl">
-        {value}
+      <p
+        className={`mt-1 font-semibold text-gray-900 ${valueSizeClass(value)}`}
+      >
+        <span
+          dir="ltr"
+          className="inline-block whitespace-nowrap [overflow-wrap:anywhere]"
+        >
+          {value}
+        </span>
       </p>
     </div>
   </div>
@@ -104,6 +122,7 @@ const SummaryCard = ({
 // TODAY'S DATE CARD (Miladi + Shamsi)
 // ============================================
 const TodayDateCard = () => {
+  const { t } = useTranslation();
   const now = new Date();
   const sh = todayShamsi();
 
@@ -126,9 +145,11 @@ const TodayDateCard = () => {
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm xl:col-span-2">
       <div className="mb-5 flex items-center justify-between">
-        <h3 className="text-base font-semibold text-gray-900">Today's Date</h3>
+        <h3 className="text-base font-semibold text-gray-900">
+          {t("dashboard.todayDate")}
+        </h3>
         <span className="rounded-full bg-blue-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-700">
-          Live
+          {t("dashboard.live")}
         </span>
       </div>
 
@@ -153,9 +174,11 @@ const TodayDateCard = () => {
             </div>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-600">
-                Miladi
+                {t("dashboard.miladi")}
               </p>
-              <p className="text-xs text-blue-500">Gregorian Calendar</p>
+              <p className="text-xs text-blue-500">
+                {t("dashboard.gregorianCalendar")}
+              </p>
             </div>
           </div>
 
@@ -193,9 +216,11 @@ const TodayDateCard = () => {
             </div>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600">
-                Shamsi
+                {t("dashboard.shamsi")}
               </p>
-              <p className="text-xs text-emerald-500">Solar Hijri Calendar</p>
+              <p className="text-xs text-emerald-500">
+                {t("dashboard.solarHijriCalendar")}
+              </p>
             </div>
           </div>
 
@@ -205,7 +230,9 @@ const TodayDateCard = () => {
           <p className="mt-0.5 text-sm font-semibold text-emerald-800">
             {shamsiMonthName} {sh.year}
           </p>
-          <p className="mt-0.5 text-xs text-emerald-600">تقویم هجری شمسی</p>
+          <p className="mt-0.5 text-xs text-emerald-600">
+            {t("dashboard.shamsiCalendarFarsi")}
+          </p>
 
           <p className="mt-4 border-t border-emerald-100 pt-3 text-xs font-medium text-emerald-700">
             {shamsiShort}
@@ -223,6 +250,7 @@ const TodayDateCard = () => {
 // MINI CALENDAR (Shamsi)
 // ============================================
 const MiniCalendar = () => {
+  const { t } = useTranslation();
   const todayS = todayShamsi();
   const [currentYear, setCurrentYear] = useState(todayS.year);
   const [currentMonth, setCurrentMonth] = useState(todayS.month); // 1..12
@@ -276,7 +304,9 @@ const MiniCalendar = () => {
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-base font-semibold text-gray-900">Calendar</h3>
+        <h3 className="text-base font-semibold text-gray-900">
+          {t("dashboard.calendar")}
+        </h3>
         <div className="flex items-center gap-1">
           <button
             onClick={prevMonth}
@@ -355,6 +385,10 @@ const MiniCalendar = () => {
 // MAIN DASHBOARD
 // ============================================
 const Dashboard = () => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
@@ -446,7 +480,7 @@ const Dashboard = () => {
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-          <p className="mt-4 text-sm text-gray-500">Loading dashboard...</p>
+          <p className="mt-4 text-sm text-gray-500">{t("dashboard.loading")}</p>
         </div>
       </div>
     );
@@ -456,12 +490,17 @@ const Dashboard = () => {
   // RENDER
   // ============================================
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6">
+    <div
+      className="min-h-screen bg-slate-50 p-4 sm:p-6"
+      dir={isRtl ? "rtl" : "ltr"}
+    >
       {/* TOP BAR */}
       <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5">
-            <label className="text-xs font-medium text-gray-500">From:</label>
+            <label className="text-xs font-medium text-gray-500">
+              {t("dashboard.from")}:
+            </label>
             <ShamsiDatePicker
               value={fromDate}
               onChange={setFromDate}
@@ -470,7 +509,9 @@ const Dashboard = () => {
           </div>
 
           <div className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5">
-            <label className="text-xs font-medium text-gray-500">To:</label>
+            <label className="text-xs font-medium text-gray-500">
+              {t("dashboard.to")}:
+            </label>
             <ShamsiDatePicker
               value={toDate}
               onChange={setToDate}
@@ -483,7 +524,7 @@ const Dashboard = () => {
             disabled={loading}
             className="rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Apply
+            {t("dashboard.apply")}
           </button>
 
           {/* ✅ Report button */}
@@ -491,7 +532,7 @@ const Dashboard = () => {
             onClick={() => setShowReportModal(true)}
             disabled={loading}
             className="inline-flex items-center gap-1.5 rounded-full border border-purple-300 bg-white px-4 py-2 text-sm font-medium text-purple-700 transition hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-50"
-            title="Generate a report"
+            title={t("dashboard.generateReport")}
           >
             <svg
               className="h-4 w-4"
@@ -506,7 +547,7 @@ const Dashboard = () => {
                 d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               />
             </svg>
-            Report
+            {t("dashboard.report")}
           </button>
 
           <button
@@ -514,14 +555,14 @@ const Dashboard = () => {
             disabled={loading}
             className="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Clear
+            {t("dashboard.clear")}
           </button>
 
           <button
             onClick={handleRefresh}
             disabled={loading}
             className="rounded-full border border-gray-300 bg-white p-2.5 text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            title="Refresh"
+            title={t("dashboard.refresh")}
           >
             <svg
               className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -545,19 +586,21 @@ const Dashboard = () => {
         <div className="mb-4 text-xs text-gray-500">
           {report.filters.effectiveFrom || report.filters.effectiveTo ? (
             <>
-              Showing:{" "}
+              {t("dashboard.showing")}:{" "}
               <span className="font-medium text-gray-700">
                 {report.filters.effectiveFrom
                   ? formatShamsi(report.filters.effectiveFrom, "YYYY/MM/DD")
-                  : "Beginning"}{" "}
-                →{" "}
+                  : t("dashboard.beginning")}{" "}
+                --{" "}
                 {report.filters.effectiveTo
                   ? formatShamsi(report.filters.effectiveTo, "YYYY/MM/DD")
-                  : "Now"}
+                  : t("dashboard.now")}
               </span>
             </>
           ) : (
-            <span className="font-medium text-gray-700">All-time totals</span>
+            <span className="font-medium text-gray-700">
+              {t("dashboard.allTimeTotals")}
+            </span>
           )}
         </div>
       )}
@@ -574,7 +617,7 @@ const Dashboard = () => {
         {/* Donut */}
         <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
           <h3 className="mb-4 text-base font-semibold text-gray-900">
-            Total Students by Status
+            {t("dashboard.totalStudentsByStatus")}
           </h3>
 
           <div className="relative h-56 sm:h-64">
@@ -602,7 +645,7 @@ const Dashboard = () => {
               <p className="text-3xl font-bold text-gray-900">
                 {totalStudentsForDonut.toLocaleString()}
               </p>
-              <p className="text-xs text-gray-500">Total</p>
+              <p className="text-xs text-gray-500">{t("dashboard.total")}</p>
             </div>
           </div>
 
@@ -614,7 +657,10 @@ const Dashboard = () => {
                   style={{ backgroundColor: d.color }}
                 />
                 <span className="text-xs font-medium text-gray-600">
-                  {d.name}: {d.value}
+                  {d.name === "Active"
+                    ? t("dashboard.active")
+                    : t("dashboard.inactive")}
+                  : {d.value}
                 </span>
               </div>
             ))}
@@ -625,19 +671,19 @@ const Dashboard = () => {
         <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm xl:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-base font-semibold text-gray-900">
-              Financial Activity
+              {t("dashboard.financialActivity")}
             </h3>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-blue-500" />
                 <span className="text-xs font-medium text-gray-600">
-                  Income
+                  {t("dashboard.income")}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-emerald-400" />
                 <span className="text-xs font-medium text-gray-600">
-                  Expenses
+                  {t("dashboard.expenses")}
                 </span>
               </div>
             </div>
@@ -690,7 +736,7 @@ const Dashboard = () => {
       {/* SUMMARY CARDS */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <SummaryCard
-          title="Total Students"
+          title={t("dashboard.cards.totalStudents")}
           value={formatCompact(data?.totalStudents || 0)}
           color="bg-blue-100"
           iconColor="text-blue-600"
@@ -712,7 +758,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Active Students"
+          title={t("dashboard.cards.activeStudents")}
           value={formatCompact(data?.totalActiveStudents || 0)}
           color="bg-emerald-100"
           iconColor="text-emerald-600"
@@ -734,7 +780,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Inactive Students"
+          title={t("dashboard.cards.inactiveStudents")}
           value={formatCompact(data?.totalInactiveStudents || 0)}
           color="bg-orange-100"
           iconColor="text-orange-600"
@@ -756,7 +802,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Enrolled Students"
+          title={t("dashboard.cards.enrolledStudents")}
           value={formatCompact(data?.totalEnrolledStudents || 0)}
           color="bg-purple-100"
           iconColor="text-purple-600"
@@ -778,7 +824,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Active Teachers"
+          title={t("dashboard.cards.activeTeachers")}
           value={formatCompact(data?.totalActiveTeachers || 0)}
           color="bg-indigo-100"
           iconColor="text-indigo-600"
@@ -800,7 +846,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Total Income"
+          title={t("dashboard.cards.totalIncome")}
           value={formatCurrency(data?.totalIncome || 0)}
           color="bg-green-100"
           iconColor="text-green-600"
@@ -822,7 +868,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Payroll Expenses"
+          title={t("dashboard.cards.payrollExpenses")}
           value={formatCurrency(data?.totalPayrollExpenses || 0)}
           color="bg-amber-100"
           iconColor="text-amber-600"
@@ -844,7 +890,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Other Expenses"
+          title={t("dashboard.cards.otherExpenses")}
           value={formatCurrency(data?.totalOtherExpenses || 0)}
           color="bg-rose-100"
           iconColor="text-rose-600"
@@ -866,7 +912,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Total Expenses"
+          title={t("dashboard.cards.totalExpenses")}
           value={formatCurrency(data?.totalExpenses || 0)}
           color="bg-red-100"
           iconColor="text-red-600"
@@ -888,7 +934,7 @@ const Dashboard = () => {
         />
 
         <SummaryCard
-          title="Total Benefit"
+          title={t("dashboard.cards.totalBenefit")}
           value={formatCurrency(data?.totalBenefit || 0)}
           color={
             (data?.totalBenefit || 0) >= 0 ? "bg-emerald-100" : "bg-red-100"

@@ -1,5 +1,7 @@
 // src/pages/Payment/OtherExpenses.tsx
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useExpenseHistory,
   useTotalLastMonth,
@@ -22,6 +24,10 @@ import {
 } from "@/utils/dateConverter";
 
 const OtherExpensesPage = () => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Default date range: last 1 month (Miladi ISO for backend)
   const getDefaultDates = () => {
     const today = new Date();
@@ -105,20 +111,21 @@ const OtherExpensesPage = () => {
     return isNaN(num) ? 0 : num;
   };
 
+  // ✅ Currency now uses "af " prefix (was "$")
   const formatCurrency = (
     amount: number | string | null | undefined,
   ): string => {
     const num = safeNumber(amount);
-    return `$${num.toFixed(2)}`;
+    return `af ${num.toFixed(2)}`;
   };
 
   // ✅ Shamsi date — replaces toLocaleDateString
   const formatDate = (date: string): string => {
-    if (!date) return "N/A";
+    if (!date) return t("common.na");
     try {
       return formatShamsi(date, "YYYY/MM/DD");
     } catch {
-      return "Invalid date";
+      return t("otherExpenses.invalidDate");
     }
   };
 
@@ -127,7 +134,7 @@ const OtherExpensesPage = () => {
     monthName: string | undefined,
     year: number | string | undefined,
   ): string => {
-    if (!monthName || !year) return "Last Month";
+    if (!monthName || !year) return t("otherExpenses.lastMonthFallback");
     const monthNames = [
       "January",
       "February",
@@ -157,13 +164,11 @@ const OtherExpensesPage = () => {
   // Handle date range change — triggers a re-fetch via the hook
   const handleDateRangeSearch = () => {
     if (fromDate > toDate) {
-      setLocalError("From date must be before To date");
+      setLocalError(t("otherExpenses.errors.fromBeforeTo"));
       return;
     }
     setLocalError("");
     setHasSearched(true);
-    // Hook auto-refetches when fromDate/toDate change; if they didn't,
-    // call refetch explicitly to re-trigger.
     refetchHistory();
   };
 
@@ -185,7 +190,7 @@ const OtherExpensesPage = () => {
       refetchHistory();
       refetchTotal();
     } else {
-      setLocalError("Failed to delete expense");
+      setLocalError(t("otherExpenses.errors.deleteFailed"));
     }
   };
 
@@ -226,23 +231,30 @@ const OtherExpensesPage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center">
+      <div
+        className="flex min-h-[400px] items-center justify-center"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-          <p className="mt-4 text-sm text-gray-500">Loading expenses...</p>
+          <p className="mt-4 text-sm text-gray-500">
+            {t("otherExpenses.loading")}
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Other Expenses</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("otherExpenses.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Track and manage all other expenses
+            {t("otherExpenses.subtitle")}
           </p>
         </div>
         <button
@@ -262,22 +274,22 @@ const OtherExpensesPage = () => {
               d="M12 4v16m8-8H4"
             />
           </svg>
-          Add New Expense
+          {t("otherExpenses.buttons.addNew")}
         </button>
       </div>
 
-      {/* ✅ Last Month Total Card — label now Shamsi */}
+      {/* ✅ Last Month Total Card */}
       <div className="mb-6">
         <div className="rounded-xl border border-gray-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-gray-600">
-                Total Expenses for{" "}
-                {formatLastMonthLabel(
-                  lastMonthTotal?.month,
-                  lastMonthTotal?.year,
-                )}{" "}
-                (preview month)
+                {t("otherExpenses.lastMonthCard.totalLabel", {
+                  month: formatLastMonthLabel(
+                    lastMonthTotal?.month,
+                    lastMonthTotal?.year,
+                  ),
+                })}
               </p>
               {loadingTotal ? (
                 <div className="mt-2 h-8 w-32 animate-pulse rounded bg-gray-200" />
@@ -287,7 +299,9 @@ const OtherExpensesPage = () => {
                 </p>
               )}
               <p className="mt-1 text-xs text-gray-500">
-                {lastMonthTotal?.count || 0} expense(s) in this period
+                {t("otherExpenses.lastMonthCard.expenseCount", {
+                  count: lastMonthTotal?.count || 0,
+                })}
               </p>
             </div>
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
@@ -309,30 +323,30 @@ const OtherExpensesPage = () => {
         </div>
       </div>
 
-      {/* ✅ Date Range Filter — Shamsi pickers */}
+      {/* ✅ Date Range Filter */}
       <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
         <h3 className="mb-3 text-sm font-semibold text-gray-700">
-          Filter by Date Range
+          {t("otherExpenses.filter.heading")}
         </h3>
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-gray-600">
-              From Date
+              {t("otherExpenses.filter.fromDate")}
             </label>
             <ShamsiDatePicker
               value={fromDate}
               onChange={setFromDate}
-              placeholder="انتخاب تاریخ"
+              placeholder={t("otherExpenses.placeholders.date")}
             />
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-medium text-gray-600">
-              To Date
+              {t("otherExpenses.filter.toDate")}
             </label>
             <ShamsiDatePicker
               value={toDate}
               onChange={setToDate}
-              placeholder="انتخاب تاریخ"
+              placeholder={t("otherExpenses.placeholders.date")}
             />
           </div>
           <button
@@ -353,10 +367,12 @@ const OtherExpensesPage = () => {
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
             </svg>
-            Search
+            {t("otherExpenses.buttons.search")}
           </button>
           <div className="ml-auto rounded-lg border border-gray-200 bg-gray-50 px-4 py-2">
-            <p className="text-xs text-gray-600">Total in Range</p>
+            <p className="text-xs text-gray-600">
+              {t("otherExpenses.totalInRange.label")}
+            </p>
             <p className="text-lg font-bold text-gray-900">
               {formatCurrency(totalForRange)}
             </p>
@@ -376,16 +392,19 @@ const OtherExpensesPage = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
           <div className="mb-4 text-4xl">💸</div>
           <h3 className="text-lg font-semibold text-gray-900">
-            No Expenses Found
+            {t("otherExpenses.empty.title")}
           </h3>
           <p className="mt-2 text-sm text-gray-500">
-            No expenses between {formatDate(fromDate)} and {formatDate(toDate)}
+            {t("otherExpenses.empty.subtitle", {
+              from: formatDate(fromDate),
+              to: formatDate(toDate),
+            })}
           </p>
           <button
             onClick={handleAddClick}
             className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
-            Add First Expense
+            {t("otherExpenses.buttons.addFirst")}
           </button>
         </div>
       )}
@@ -397,17 +416,17 @@ const OtherExpensesPage = () => {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr className="border-b border-gray-200">
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Date
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("otherExpenses.table.date")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Description
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("otherExpenses.table.description")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Amount
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("otherExpenses.table.amount")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Actions
+                  <th className="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    {t("otherExpenses.table.actions")}
                   </th>
                 </tr>
               </thead>
@@ -449,7 +468,7 @@ const OtherExpensesPage = () => {
                               d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                             />
                           </svg>
-                          Edit
+                          {t("common.edit")}
                         </button>
                         <button
                           onClick={() => handleDeleteClick(expense)}
@@ -469,7 +488,7 @@ const OtherExpensesPage = () => {
                               d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                             />
                           </svg>
-                          Delete
+                          {t("common.delete")}
                         </button>
                       </div>
                     </td>

@@ -1,5 +1,7 @@
 // src/components/students/StudentEditModal.tsx
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import type { Student } from "@/api/studentApi";
 import {
   useEnrollmentsByStudent,
@@ -29,6 +31,10 @@ const StudentEditModal = ({
   onUpdate,
   isLoading = false,
 }: StudentEditModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   const [showEnrollments, setShowEnrollments] = useState(false);
   const [showPersonalInfo, setShowPersonalInfo] = useState(false);
 
@@ -230,7 +236,7 @@ const StudentEditModal = ({
       return;
     }
 
-    setEditEnrollmentSuccess("✅ Enrollment updated successfully!");
+    setEditEnrollmentSuccess(t("students.editModal.messages.updateSuccess"));
 
     setTimeout(async () => {
       await refetchEnrollments();
@@ -248,11 +254,7 @@ const StudentEditModal = ({
   };
 
   const handleDeleteEnrollment = async (enrollmentId: string) => {
-    if (
-      !confirm(
-        "Are you sure you want to delete this enrollment? This will also delete the associated payment.",
-      )
-    ) {
+    if (!confirm(t("students.editModal.messages.deleteConfirm"))) {
       return;
     }
 
@@ -260,10 +262,10 @@ const StudentEditModal = ({
     const ok = await removeEnrollment(enrollmentId);
 
     if (ok) {
-      alert("Enrollment deleted successfully!");
+      alert(t("students.editModal.messages.deleteSuccess"));
       await refetchEnrollments();
     } else {
-      alert("Failed to delete enrollment");
+      alert(t("students.editModal.messages.deleteFailed"));
     }
 
     setDeletingId(null);
@@ -271,11 +273,11 @@ const StudentEditModal = ({
 
   // ✅ Shamsi date display
   const formatDate = (date: string) => {
-    if (!date) return "N/A";
+    if (!date) return t("common.na");
     try {
       return formatShamsi(date, "YYYY/MM/DD");
     } catch {
-      return "Invalid date";
+      return t("students.editModal.invalidDate");
     }
   };
 
@@ -320,21 +322,64 @@ const StudentEditModal = ({
     }
   };
 
+  // ✅ Display-only label helpers — DB values stay English
+  const getEnrollmentStatusLabel = (status: string): string => {
+    switch (status) {
+      case "Studying":
+        return t("students.editModal.enrollmentStatusOptions.studying");
+      case "Completed":
+        return t("students.editModal.enrollmentStatusOptions.completed");
+      case "Passed":
+        return t("students.editModal.enrollmentStatusOptions.passed");
+      case "Dropped":
+        return t("students.editModal.enrollmentStatusOptions.dropped");
+      case "Pending":
+        return t("students.editModal.enrollmentStatusOptions.pending");
+      default:
+        return status;
+    }
+  };
+
+  const getPaymentStatusLabel = (status: string): string => {
+    switch (status) {
+      case "Paid":
+        return t("students.editModal.paymentStatusOptions.paid");
+      case "Pending":
+        return t("students.editModal.paymentStatusOptions.pending");
+      case "Partial":
+        return t("students.editModal.paymentStatusOptions.partial");
+      case "Unpaid":
+        return t("students.editModal.paymentStatusOptions.unpaid");
+      case "Overdue":
+        return t("students.editModal.paymentStatusOptions.overdue");
+      default:
+        return status;
+    }
+  };
+
   if (!isOpen || !student) return null;
 
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+        <div
+          className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+          dir={isRtl ? "rtl" : "ltr"}
+        >
           {/* Header */}
           <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
             <div>
               <h3 className="text-xl font-semibold text-gray-900">
-                {showEnrollments ? "All Enrollments" : "Edit Student"}
+                {showEnrollments
+                  ? t("students.editModal.titleEnrollments")
+                  : t("students.editModal.title")}
               </h3>
               <p className="mt-1 text-sm text-gray-500">
                 {student.firstName} {student.lastName || ""}
-                {showEnrollments && ` - ${enrollments.length} enrollment(s)`}
+                {showEnrollments &&
+                  ` - ${t("students.editModal.enrollmentsCount", {
+                    count: enrollments.length,
+                  })}`}
               </p>
             </div>
             <button
@@ -376,7 +421,7 @@ const StudentEditModal = ({
                   d="M15 19l-7-7 7-7"
                 />
               </svg>
-              Back to menu
+              {t("students.editModal.backToMenu")}
             </button>
           )}
 
@@ -398,7 +443,7 @@ const StudentEditModal = ({
                   d="M15 19l-7-7 7-7"
                 />
               </svg>
-              Back to menu
+              {t("students.editModal.backToMenu")}
             </button>
           )}
 
@@ -424,12 +469,12 @@ const StudentEditModal = ({
                     />
                   </svg>
                 </div>
-                <div className="flex-1 text-left">
+                <div className="flex-1 text-start">
                   <h4 className="font-semibold text-gray-900">
-                    All Enrollments
+                    {t("students.editModal.menu.allEnrollments.title")}
                   </h4>
                   <p className="text-sm text-gray-500">
-                    View all course enrollments and payments
+                    {t("students.editModal.menu.allEnrollments.subtitle")}
                   </p>
                 </div>
                 <svg
@@ -466,12 +511,12 @@ const StudentEditModal = ({
                     />
                   </svg>
                 </div>
-                <div className="flex-1 text-left">
+                <div className="flex-1 text-start">
                   <h4 className="font-semibold text-gray-900">
-                    Edit Personal Info
+                    {t("students.editModal.menu.personalInfo.title")}
                   </h4>
                   <p className="text-sm text-gray-500">
-                    Update student's personal information
+                    {t("students.editModal.menu.personalInfo.subtitle")}
                   </p>
                 </div>
                 <svg
@@ -495,7 +540,7 @@ const StudentEditModal = ({
                   onClick={onClose}
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                 >
-                  Close
+                  {t("common.close")}
                 </button>
               </div>
             </div>
@@ -522,10 +567,10 @@ const StudentEditModal = ({
                 <div className="rounded-lg bg-gray-50 p-8 text-center">
                   <div className="mb-4 text-4xl">📚</div>
                   <h4 className="text-lg font-semibold text-gray-900">
-                    No Enrollments Yet
+                    {t("students.editModal.enrollments.empty.title")}
                   </h4>
                   <p className="mt-2 text-sm text-gray-500">
-                    This student hasn't been enrolled in any courses yet.
+                    {t("students.editModal.enrollments.empty.subtitle")}
                   </p>
                 </div>
               )}
@@ -536,26 +581,26 @@ const StudentEditModal = ({
                     <table className="w-full">
                       <thead className="bg-gray-50">
                         <tr className="border-b border-gray-200">
-                          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Book
+                          <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            {t("students.editModal.enrollments.book")}
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Teacher
+                          <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            {t("students.editModal.enrollments.teacher")}
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Dates
+                          <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            {t("students.editModal.enrollments.dates")}
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Status
+                          <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            {t("students.editModal.enrollments.status")}
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Fee
+                          <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            {t("students.editModal.enrollments.fee")}
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Payment
+                          <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            {t("students.editModal.enrollments.payment")}
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Actions
+                          <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            {t("students.editModal.enrollments.actions")}
                           </th>
                         </tr>
                       </thead>
@@ -565,6 +610,8 @@ const StudentEditModal = ({
                           const payment = item.payment || {};
                           const isEditing =
                             editingEnrollmentId === enrollment.id;
+                          const paymentStatus =
+                            payment.status || enrollment.paymentStatus;
 
                           return (
                             <tr
@@ -577,7 +624,10 @@ const StudentEditModal = ({
                                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Book *
+                                          {t(
+                                            "students.editModal.enrollments.editForm.book",
+                                          )}{" "}
+                                          *
                                         </label>
                                         <select
                                           value={
@@ -593,7 +643,11 @@ const StudentEditModal = ({
                                           }
                                           className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
                                         >
-                                          <option value="">Select book</option>
+                                          <option value="">
+                                            {t(
+                                              "students.editModal.enrollments.editForm.selectBook",
+                                            )}
+                                          </option>
                                           {books.map((book) => (
                                             <option
                                               key={book.id}
@@ -606,7 +660,10 @@ const StudentEditModal = ({
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Teacher *
+                                          {t(
+                                            "students.editModal.enrollments.editForm.teacher",
+                                          )}{" "}
+                                          *
                                         </label>
                                         <select
                                           value={
@@ -623,7 +680,9 @@ const StudentEditModal = ({
                                           className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
                                         >
                                           <option value="">
-                                            Select teacher
+                                            {t(
+                                              "students.editModal.enrollments.editForm.selectTeacher",
+                                            )}
                                           </option>
                                           {teachers.map((teacher) => (
                                             <option
@@ -638,7 +697,10 @@ const StudentEditModal = ({
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Class *
+                                          {t(
+                                            "students.editModal.enrollments.editForm.class",
+                                          )}{" "}
+                                          *
                                         </label>
                                         <select
                                           value={
@@ -654,21 +716,30 @@ const StudentEditModal = ({
                                           }
                                           className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
                                         >
-                                          <option value="">Select class</option>
+                                          <option value="">
+                                            {t(
+                                              "students.editModal.enrollments.editForm.selectClass",
+                                            )}
+                                          </option>
                                           {classes.map((classItem) => (
                                             <option
                                               key={classItem.id}
                                               value={classItem.id}
                                             >
                                               {classItem.className} -{" "}
-                                              {classItem.block || "No block"}
+                                              {classItem.block ||
+                                                t(
+                                                  "students.editModal.enrollments.editForm.noBlock",
+                                                )}
                                             </option>
                                           ))}
                                         </select>
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Status
+                                          {t(
+                                            "students.editModal.enrollments.status",
+                                          )}
                                         </label>
                                         <select
                                           value={
@@ -685,23 +756,37 @@ const StudentEditModal = ({
                                           className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
                                         >
                                           <option value="Studying">
-                                            Studying
+                                            {t(
+                                              "students.editModal.enrollmentStatusOptions.studying",
+                                            )}
                                           </option>
                                           <option value="Completed">
-                                            Completed
+                                            {t(
+                                              "students.editModal.enrollmentStatusOptions.completed",
+                                            )}
                                           </option>
-                                          <option value="Passed">Passed</option>
+                                          <option value="Passed">
+                                            {t(
+                                              "students.editModal.enrollmentStatusOptions.passed",
+                                            )}
+                                          </option>
                                           <option value="Dropped">
-                                            Dropped
+                                            {t(
+                                              "students.editModal.enrollmentStatusOptions.dropped",
+                                            )}
                                           </option>
                                           <option value="Pending">
-                                            Pending
+                                            {t(
+                                              "students.editModal.enrollmentStatusOptions.pending",
+                                            )}
                                           </option>
                                         </select>
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Result
+                                          {t(
+                                            "students.editModal.enrollments.result",
+                                          )}
                                         </label>
                                         <input
                                           type="text"
@@ -716,14 +801,18 @@ const StudentEditModal = ({
                                               e.target.value,
                                             )
                                           }
-                                          placeholder="e.g., 85%, Passed"
+                                          placeholder={t(
+                                            "students.editModal.enrollments.editForm.resultPlaceholder",
+                                          )}
                                           className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
                                         />
                                       </div>
 
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Start Date
+                                          {t(
+                                            "students.editModal.enrollments.editForm.startDate",
+                                          )}
                                         </label>
                                         <ShamsiDatePicker
                                           value={
@@ -737,13 +826,17 @@ const StudentEditModal = ({
                                               miladiISO,
                                             )
                                           }
-                                          placeholder="انتخاب تاریخ"
+                                          placeholder={t(
+                                            "students.editModal.enrollments.editForm.datePlaceholder",
+                                          )}
                                         />
                                       </div>
 
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          End Date
+                                          {t(
+                                            "students.editModal.enrollments.editForm.endDate",
+                                          )}
                                         </label>
                                         <ShamsiDatePicker
                                           value={
@@ -757,13 +850,17 @@ const StudentEditModal = ({
                                               miladiISO,
                                             )
                                           }
-                                          placeholder="انتخاب تاریخ"
+                                          placeholder={t(
+                                            "students.editModal.enrollments.editForm.datePlaceholder",
+                                          )}
                                         />
                                       </div>
 
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Fee (af)
+                                          {t(
+                                            "students.editModal.enrollments.editForm.fee",
+                                          )}
                                         </label>
                                         <input
                                           type="number"
@@ -796,7 +893,9 @@ const StudentEditModal = ({
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Discount (af)
+                                          {t(
+                                            "students.editModal.enrollments.editForm.discount",
+                                          )}
                                         </label>
                                         <input
                                           type="number"
@@ -828,7 +927,9 @@ const StudentEditModal = ({
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Final Fee
+                                          {t(
+                                            "students.editModal.enrollments.editForm.finalFee",
+                                          )}
                                         </label>
                                         <input
                                           type="number"
@@ -841,12 +942,16 @@ const StudentEditModal = ({
                                           className="mt-1 w-full cursor-not-allowed rounded border border-gray-200 bg-gray-100 px-2 py-1 text-sm text-gray-700"
                                         />
                                         <p className="text-xs text-gray-400">
-                                          Auto-calculated: Fee - Discount
+                                          {t(
+                                            "students.editModal.enrollments.editForm.autoCalculated",
+                                          )}
                                         </p>
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Payment Status
+                                          {t(
+                                            "students.editModal.enrollments.editForm.paymentStatus",
+                                          )}
                                         </label>
                                         <select
                                           value={
@@ -862,23 +967,39 @@ const StudentEditModal = ({
                                           }
                                           className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
                                         >
-                                          <option value="Paid">Paid</option>
+                                          <option value="Paid">
+                                            {t(
+                                              "students.editModal.paymentStatusOptions.paid",
+                                            )}
+                                          </option>
                                           <option value="Pending">
-                                            Pending
+                                            {t(
+                                              "students.editModal.paymentStatusOptions.pending",
+                                            )}
                                           </option>
                                           <option value="Partial">
-                                            Partial
+                                            {t(
+                                              "students.editModal.paymentStatusOptions.partial",
+                                            )}
                                           </option>
-                                          <option value="Unpaid">Unpaid</option>
+                                          <option value="Unpaid">
+                                            {t(
+                                              "students.editModal.paymentStatusOptions.unpaid",
+                                            )}
+                                          </option>
                                           <option value="Overdue">
-                                            Overdue
+                                            {t(
+                                              "students.editModal.paymentStatusOptions.overdue",
+                                            )}
                                           </option>
                                         </select>
                                       </div>
 
                                       <div>
                                         <label className="block text-xs font-medium text-gray-500">
-                                          Payment Date
+                                          {t(
+                                            "students.editModal.enrollments.editForm.paymentDate",
+                                          )}
                                         </label>
                                         <ShamsiDatePicker
                                           value={
@@ -892,7 +1013,9 @@ const StudentEditModal = ({
                                               miladiISO,
                                             )
                                           }
-                                          placeholder="انتخاب تاریخ"
+                                          placeholder={t(
+                                            "students.editModal.enrollments.editForm.datePlaceholder",
+                                          )}
                                         />
                                       </div>
                                     </div>
@@ -913,14 +1036,14 @@ const StudentEditModal = ({
                                         className="rounded bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                                       >
                                         {savingEnrollment
-                                          ? "Saving..."
-                                          : "Save"}
+                                          ? t("common.saving")
+                                          : t("common.save")}
                                       </button>
                                       <button
                                         onClick={handleCancelEnrollmentEdit}
                                         className="rounded border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
                                       >
-                                        Cancel
+                                        {t("common.cancel")}
                                       </button>
                                     </div>
                                   </div>
@@ -929,12 +1052,13 @@ const StudentEditModal = ({
                                 <>
                                   <td className="px-4 py-3">
                                     <p className="font-medium text-gray-900">
-                                      {enrollment.book?.name || "N/A"}
+                                      {enrollment.book?.name || t("common.na")}
                                     </p>
                                   </td>
                                   <td className="px-4 py-3">
                                     <p className="text-sm text-gray-900">
-                                      {enrollment.teacher?.firstName || "N/A"}{" "}
+                                      {enrollment.teacher?.firstName ||
+                                        t("common.na")}{" "}
                                       {enrollment.teacher?.lastName || ""}
                                     </p>
                                   </td>
@@ -942,13 +1066,17 @@ const StudentEditModal = ({
                                     <div className="text-sm">
                                       <p>
                                         <span className="text-xs text-gray-500">
-                                          Start:
+                                          {t(
+                                            "students.editModal.enrollments.start",
+                                          )}
                                         </span>{" "}
                                         {formatDate(enrollment.startDate)}
                                       </p>
                                       <p>
                                         <span className="text-xs text-gray-500">
-                                          End:
+                                          {t(
+                                            "students.editModal.enrollments.end",
+                                          )}
                                         </span>{" "}
                                         {formatDate(enrollment.endDate)}
                                       </p>
@@ -960,11 +1088,16 @@ const StudentEditModal = ({
                                         enrollment.status,
                                       )}`}
                                     >
-                                      {enrollment.status}
+                                      {getEnrollmentStatusLabel(
+                                        enrollment.status,
+                                      )}
                                     </span>
                                     {enrollment.result && (
                                       <p className="mt-1 text-xs text-gray-500">
-                                        Result: {enrollment.result}
+                                        {t(
+                                          "students.editModal.enrollments.result",
+                                        )}
+                                        : {enrollment.result}
                                       </p>
                                     )}
                                   </td>
@@ -981,13 +1114,12 @@ const StudentEditModal = ({
                                   <td className="px-4 py-3">
                                     <span
                                       className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${getPaymentStatusColor(
-                                        payment.status ||
-                                          enrollment.paymentStatus,
+                                        paymentStatus || "",
                                       )}`}
                                     >
-                                      {payment.status ||
-                                        enrollment.paymentStatus ||
-                                        "N/A"}
+                                      {paymentStatus
+                                        ? getPaymentStatusLabel(paymentStatus)
+                                        : t("common.na")}
                                     </span>
                                   </td>
                                   <td className="px-4 py-3">
@@ -998,7 +1130,7 @@ const StudentEditModal = ({
                                         }
                                         className="rounded bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600 hover:bg-blue-100"
                                       >
-                                        Edit
+                                        {t("common.edit")}
                                       </button>
                                       <button
                                         onClick={() =>
@@ -1008,8 +1140,8 @@ const StudentEditModal = ({
                                         className="rounded bg-red-50 px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                                       >
                                         {deletingId === enrollment.id
-                                          ? "Deleting..."
-                                          : "Delete"}
+                                          ? t("common.deleting")
+                                          : t("common.delete")}
                                       </button>
                                     </div>
                                   </td>

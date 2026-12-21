@@ -1,5 +1,7 @@
 // src/components/dashboard/GenerateReportModal.tsx
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useDashboardReportByMonth,
   type DashboardByMonthResponse,
@@ -44,6 +46,10 @@ const GenerateReportModal = ({
   fromDate: initialFromDate,
   toDate: initialToDate,
 }: GenerateReportModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   const [mode, setMode] = useState<"month" | "range">("month");
 
   const todayShamsi = convertToShamsi(new Date());
@@ -131,11 +137,11 @@ const GenerateReportModal = ({
 
     if (mode === "range") {
       if (!rangeFrom || !rangeTo) {
-        setError("Please pick both From and To dates.");
+        setError(t("dashboard.reportModal.errorPickDates"));
         return;
       }
       if (rangeFrom > rangeTo) {
-        setError("From date must be before To date.");
+        setError(t("dashboard.reportModal.errorDateOrder"));
         return;
       }
       setSubmittedParams({ fromDate: rangeFrom, toDate: rangeTo });
@@ -209,7 +215,11 @@ const GenerateReportModal = ({
       pdf.save(`${name}.pdf`);
     } catch (err) {
       console.error("Failed to download PDF:", err);
-      setError(err instanceof Error ? err.message : "Failed to download PDF");
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("dashboard.reportModal.errorPdfFailed"),
+      );
     } finally {
       setPdfLoading(false);
     }
@@ -226,8 +236,11 @@ const GenerateReportModal = ({
 
   const periodLabel = filters
     ? filters.mode === "range"
-      ? "Custom Range Report"
-      : `${filters.monthName} ${filters.year} Report`
+      ? t("dashboard.reportModal.customRangeReport")
+      : t("dashboard.reportModal.monthlyReport", {
+          month: filters.monthName,
+          year: filters.year,
+        })
     : "";
 
   const rangeLabel =
@@ -245,7 +258,9 @@ const GenerateReportModal = ({
   });
 
   const isBenefit = (data?.totalBenefit ?? 0) >= 0;
-  const resultLabel = isBenefit ? "(Benefit)" : "(Loss)";
+  const resultLabel = isBenefit
+    ? t("dashboard.reportModal.benefit")
+    : t("dashboard.reportModal.loss");
 
   return (
     <div
@@ -255,8 +270,9 @@ const GenerateReportModal = ({
       <div
         className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
+        dir={isRtl ? "rtl" : "ltr"}
       >
-        {/* HEADER — unchanged */}
+        {/* HEADER */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600">
@@ -276,10 +292,10 @@ const GenerateReportModal = ({
             </div>
             <div>
               <h3 className="text-lg font-semibold text-gray-900">
-                Generate Report
+                {t("dashboard.reportModal.title")}
               </h3>
               <p className="text-xs text-gray-500">
-                Pick a month or a date range, then generate
+                {t("dashboard.reportModal.subtitle")}
               </p>
             </div>
           </div>
@@ -288,7 +304,7 @@ const GenerateReportModal = ({
             onClick={onClose}
             disabled={pdfLoading}
             className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50"
-            title="Close"
+            title={t("dashboard.reportModal.close")}
           >
             <svg
               className="h-5 w-5"
@@ -311,7 +327,7 @@ const GenerateReportModal = ({
           {/* Mode toggle */}
           <div className="mb-4">
             <label className="mb-1.5 block text-sm font-medium text-gray-700">
-              Report Period
+              {t("dashboard.reportModal.reportPeriod")}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -324,7 +340,7 @@ const GenerateReportModal = ({
                     : "border-gray-300 text-gray-700 hover:bg-gray-50"
                 } disabled:cursor-not-allowed disabled:opacity-50`}
               >
-                By Month
+                {t("dashboard.reportModal.byMonth")}
               </button>
               <button
                 type="button"
@@ -336,7 +352,7 @@ const GenerateReportModal = ({
                     : "border-gray-300 text-gray-700 hover:bg-gray-50"
                 } disabled:cursor-not-allowed disabled:opacity-50`}
               >
-                By Date Range
+                {t("dashboard.reportModal.byDateRange")}
               </button>
             </div>
           </div>
@@ -346,7 +362,7 @@ const GenerateReportModal = ({
             <div className="mb-4 grid grid-cols-2 gap-4">
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Month (Shamsi)
+                  {t("dashboard.reportModal.monthShamsi")}
                 </label>
                 <select
                   value={shamsiMonth}
@@ -363,7 +379,7 @@ const GenerateReportModal = ({
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Year
+                  {t("dashboard.reportModal.year")}
                 </label>
                 <input
                   type="number"
@@ -383,7 +399,7 @@ const GenerateReportModal = ({
             <div className="mb-4 grid grid-cols-2 gap-4">
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  From
+                  {t("dashboard.reportModal.from")}
                 </label>
                 <ShamsiDatePicker
                   value={rangeFrom}
@@ -393,7 +409,7 @@ const GenerateReportModal = ({
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  To
+                  {t("dashboard.reportModal.to")}
                 </label>
                 <ShamsiDatePicker
                   value={rangeTo}
@@ -407,8 +423,8 @@ const GenerateReportModal = ({
           {/* Format notice */}
           <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50 p-3">
             <p className="text-xs text-blue-700">
-              <strong>Format:</strong> PDF (report will be formatted for
-              download)
+              <strong>{t("dashboard.reportModal.format")}:</strong>{" "}
+              {t("dashboard.reportModal.formatPdfNote")}
             </p>
           </div>
 
@@ -431,81 +447,90 @@ const GenerateReportModal = ({
                 lineHeight: 1.7,
               }}
             >
-              <h1 className="text-2xl font-bold tracking-wide">CEO Report</h1>
+              <h1 className="text-2xl font-bold tracking-wide">
+                {t("dashboard.reportModal.ceoReport")}
+              </h1>
               <p className="mt-1 text-lg font-semibold">{periodLabel}</p>
               <p className="mt-1 text-xs text-gray-600">
                 {rangeLabel}
                 {rangeLabel && " · "}
-                Generated on {generatedOn}
+                {t("dashboard.reportModal.generatedOn", { date: generatedOn })}
               </p>
               <hr className="my-5 border-gray-300" />
 
               <div className="space-y-3 text-[15px]">
                 <p>
-                  <span className="font-semibold">Total Students = </span>
+                  <span className="font-semibold">
+                    {t("dashboard.reportModal.totalStudents")} ={" "}
+                  </span>
                   {formatNumber(data.totalStudents)}
                 </p>
                 <p>
-                  <span className="font-semibold">Active Students = </span>
+                  <span className="font-semibold">
+                    {t("dashboard.reportModal.activeStudents")} ={" "}
+                  </span>
                   {formatNumber(data.totalActiveStudents)}
                 </p>
                 <p>
-                  <span className="font-semibold">Inactive Students = </span>
+                  <span className="font-semibold">
+                    {t("dashboard.reportModal.inactiveStudents")} ={" "}
+                  </span>
                   {formatNumber(data.totalInactiveStudents)}
                 </p>
                 <p>
                   <span className="font-semibold">
-                    All students which enrolled (Enrolled Students) ={" "}
+                    {t("dashboard.reportModal.enrolledStudents")} ={" "}
                   </span>
                   {formatNumber(data.totalEnrolledStudents)}
                 </p>
                 <p>
-                  <span className="font-semibold">Active Teachers = </span>
+                  <span className="font-semibold">
+                    {t("dashboard.reportModal.activeTeachers")} ={" "}
+                  </span>
                   {formatNumber(data.totalActiveTeachers)}
                 </p>
                 <p>
-                  <span className="font-semibold">Total Income = </span>
+                  <span className="font-semibold">
+                    {t("dashboard.reportModal.totalIncome")} ={" "}
+                  </span>
                   {formatCurrency(data.totalIncome)}
                 </p>
                 <p>
                   <span className="font-semibold">
-                    The total salary we payed for our teachers (Payroll
-                    Expenses) ={" "}
+                    {t("dashboard.reportModal.payrollExpenses")} ={" "}
                   </span>
                   {formatCurrency(data.totalPayrollExpenses)}
                 </p>
                 <p>
                   <span className="font-semibold">
-                    All other expenses in center we did (Other Expenses) ={" "}
+                    {t("dashboard.reportModal.otherExpenses")} ={" "}
                   </span>
                   {formatCurrency(data.totalOtherExpenses)}
                 </p>
                 <p>
                   <span className="font-semibold">
-                    Teacher salary + other expenses (Total Expenses) ={" "}
+                    {t("dashboard.reportModal.totalExpenses")} ={" "}
                   </span>
                   {formatCurrency(data.totalExpenses)}
                 </p>
                 <p>
                   <span className="font-semibold">
-                    If we subtract our expenses from our income, the result is
-                    (Total Benefit) ={" "}
+                    {t("dashboard.reportModal.totalBenefit")} ={" "}
                   </span>
                   {formatCurrency(data.totalBenefit)}
                 </p>
               </div>
 
               <p className="mt-8 text-sm leading-relaxed text-gray-800">
-                If anything is not completely clear for you, please feel free to
-                ask — I will explain it and provide more information.
+                {t("dashboard.reportModal.closingNote")}
               </p>
               <p className="mt-4 text-sm font-semibold text-gray-900">
-                By regard, Manager of Center.
+                {t("dashboard.reportModal.closingSignature")}
               </p>
 
               <div className="mt-10 border-t border-gray-300 pt-6">
                 <p className="text-sm font-bold tracking-widest text-gray-700">
-                  Result
+                  {t("dashboard.reportModal.result")}
                 </p>
                 <p className="mt-2 text-3xl font-extrabold text-black">
                   {formatCurrency(data.totalBenefit)}
@@ -526,7 +551,7 @@ const GenerateReportModal = ({
             disabled={loading || pdfLoading}
             className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Cancel
+            {t("dashboard.reportModal.cancel")}
           </button>
 
           {/* ✅ Same visibility rule as preview */}
@@ -558,7 +583,7 @@ const GenerateReportModal = ({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                     />
                   </svg>
-                  Preparing PDF...
+                  {t("dashboard.reportModal.preparingPdf")}
                 </>
               ) : (
                 <>
@@ -575,7 +600,7 @@ const GenerateReportModal = ({
                       d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                     />
                   </svg>
-                  Download PDF
+                  {t("dashboard.reportModal.downloadPdf")}
                 </>
               )}
             </button>
@@ -608,7 +633,7 @@ const GenerateReportModal = ({
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                   />
                 </svg>
-                Generating...
+                {t("dashboard.reportModal.generating")}
               </>
             ) : (
               <>
@@ -625,7 +650,7 @@ const GenerateReportModal = ({
                     d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
                   />
                 </svg>
-                Generate Report
+                {t("dashboard.reportModal.generateReport")}
               </>
             )}
           </button>

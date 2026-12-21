@@ -1,4 +1,6 @@
 // src/components/students/StudentDetailModal.tsx
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import type { Student } from "@/api/studentApi";
 // ✅ Shamsi formatter
 import { formatShamsi } from "@/utils/dateConverter";
@@ -14,6 +16,10 @@ const StudentDetailModal = ({
   student,
   onClose,
 }: StudentDetailModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   if (!isOpen || !student) return null;
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -33,6 +39,22 @@ const StudentDetailModal = ({
   };
 
   const imageUrl = getImageUrl(studentAny.image);
+
+  // Display-only helpers: DB value stays English, label is translated
+  const getGenderLabel = (gender: string) => {
+    if (gender === "Male") return t("students.register.gender.male");
+    if (gender === "Female") return t("students.register.gender.female");
+    return gender;
+  };
+
+  const getStatusLabel = (status: string) => {
+    if (status === "Active") return t("students.register.statusOptions.active");
+    if (status === "Inactive")
+      return t("students.register.statusOptions.inactive");
+    if (status === "Graduated")
+      return t("students.register.statusOptions.graduated");
+    return status;
+  };
 
   const InfoRow = ({ label, value }: { label: string; value: any }) => (
     <div className="flex items-start border-b border-gray-100 py-3 last:border-0">
@@ -70,16 +92,19 @@ const StudentDetailModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl">
+      <div
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {/* Header */}
         <div className="sticky top-0 rounded-t-xl border-b border-gray-200 bg-white px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-xl font-semibold text-gray-900">
-                Student Details
+                {t("students.detailModal.title")}
               </h3>
               <p className="mt-1 text-sm text-gray-500">
-                Complete information for this student
+                {t("students.detailModal.subtitle")}
               </p>
             </div>
             <button
@@ -138,11 +163,15 @@ const StudentDetailModal = ({
                 {student.firstName} {student.lastName || ""}
               </h2>
               <p className="text-sm text-blue-700">
-                Student #{student.studentNumber || "N/A"}
+                {t("students.detailModal.studentNumberLabel", {
+                  number: student.studentNumber || t("common.na"),
+                })}
               </p>
               {/* ✅ Shamsi registration date */}
               <p className="text-xs text-blue-600">
-                Registered: {formatShamsiDate(student.registrationDate)}
+                {t("students.detailModal.registeredLabel", {
+                  date: formatShamsiDate(student.registrationDate),
+                })}
               </p>
             </div>
           </div>
@@ -151,15 +180,27 @@ const StudentDetailModal = ({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="rounded-lg bg-gray-50 p-4">
               <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-                Personal Information
+                {t("students.detailModal.sections.personal")}
               </h4>
-              <InfoRow label="First Name" value={student.firstName} />
-              <InfoRow label="Last Name" value={student.lastName} />
-              <InfoRow label="Gender" value={student.gender} />
-              <InfoRow label="Phone" value={student.phone} />
+              <InfoRow
+                label={t("students.detailModal.fields.firstName")}
+                value={student.firstName}
+              />
+              <InfoRow
+                label={t("students.detailModal.fields.lastName")}
+                value={student.lastName}
+              />
+              <InfoRow
+                label={t("students.detailModal.fields.gender")}
+                value={student.gender ? getGenderLabel(student.gender) : null}
+              />
+              <InfoRow
+                label={t("students.detailModal.fields.phone")}
+                value={student.phone}
+              />
               {/* ✅ Shamsi birth date */}
               <InfoRow
-                label="Birth Date"
+                label={t("students.detailModal.fields.birthDate")}
                 value={
                   student.birthDate ? formatShamsiDate(student.birthDate) : null
                 }
@@ -168,35 +209,50 @@ const StudentDetailModal = ({
 
             <div className="rounded-lg bg-gray-50 p-4">
               <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-                Family & Status
+                {t("students.detailModal.sections.familyStatus")}
               </h4>
-              <InfoRow label="Father's Name" value={studentAny.fatherName} />
               <InfoRow
-                label="Father's Phone"
+                label={t("students.detailModal.fields.fatherName")}
+                value={studentAny.fatherName}
+              />
+              <InfoRow
+                label={t("students.detailModal.fields.fatherPhone")}
                 value={studentAny.fatherPhone ?? student.parentPhone}
               />
-              <InfoRow label="Status" value={student.status} />
-              <InfoRow label="Address" value={student.address} />
-              <InfoRow label="Notes" value={student.notes} />
+              <InfoRow
+                label={t("students.detailModal.fields.status")}
+                value={student.status ? getStatusLabel(student.status) : null}
+              />
+              <InfoRow
+                label={t("students.detailModal.fields.address")}
+                value={student.address}
+              />
+              <InfoRow
+                label={t("students.detailModal.fields.notes")}
+                value={student.notes}
+              />
             </div>
           </div>
 
           {/* Timestamps */}
           <div className="mt-4 rounded-lg bg-gray-50 p-4">
             <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              System Information
+              {t("students.detailModal.sections.system")}
             </h4>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {/* ✅ Shamsi created/updated */}
               <InfoRow
-                label="Created At"
+                label={t("students.detailModal.fields.createdAt")}
                 value={formatShamsiDateTime(student.createdAt)}
               />
               <InfoRow
-                label="Updated At"
+                label={t("students.detailModal.fields.updatedAt")}
                 value={formatShamsiDateTime(student.updatedAt)}
               />
-              <InfoRow label="ID" value={student.id} />
+              <InfoRow
+                label={t("students.detailModal.fields.id")}
+                value={student.id}
+              />
             </div>
           </div>
         </div>
@@ -209,7 +265,7 @@ const StudentDetailModal = ({
               onClick={onClose}
               className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
             >
-              Close
+              {t("common.close")}
             </button>
           </div>
         </div>

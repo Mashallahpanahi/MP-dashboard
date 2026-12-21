@@ -1,5 +1,7 @@
 // src/components/teacher-payroll/TeacherPayrollHistoryEditModal.tsx
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useUpdateTeacherPayroll } from "@/api/teacherPayrollApi";
 import type {
   TeacherPayroll,
@@ -26,8 +28,11 @@ const TeacherPayrollHistoryEditModal = ({
   onClose,
   onSuccess,
 }: TeacherPayrollHistoryEditModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Hook replaces updateTeacherPayroll + local loading/error state
-  // Note: teacherPayrollApi's useUpdateTeacherPayroll() exposes `.updateTeacherPayroll`
   const {
     updateTeacherPayroll,
     loading: updateLoading,
@@ -53,7 +58,7 @@ const TeacherPayrollHistoryEditModal = ({
     amount: number | string | null | undefined,
   ): string => {
     const num = safeNumber(amount);
-    return `$${num.toFixed(2)}`;
+    return `af ${num.toFixed(2)}`;
   };
 
   // ✅ Load payroll data into form — convert Miladi month/year to Shamsi for display
@@ -155,25 +160,29 @@ const TeacherPayrollHistoryEditModal = ({
       setSuccess("");
 
       if (!formData.baseSalary || formData.baseSalary <= 0) {
-        setError("Base salary must be greater than 0");
+        setError(
+          t("teacherPayroll.historyEditModal.errors.baseSalaryPositive"),
+        );
         setIsSubmitting(false);
         return;
       }
 
       if (formData.paidAmount === undefined || formData.paidAmount < 0) {
-        setError("Paid amount cannot be negative");
+        setError(
+          t("teacherPayroll.historyEditModal.errors.paidAmountNonNegative"),
+        );
         setIsSubmitting(false);
         return;
       }
 
       if (!formData.month || formData.month < 1 || formData.month > 12) {
-        setError("Please select a valid month");
+        setError(t("teacherPayroll.historyEditModal.errors.invalidMonth"));
         setIsSubmitting(false);
         return;
       }
 
       if (!formData.year || formData.year < 2000) {
-        setError("Please enter a valid year");
+        setError(t("teacherPayroll.historyEditModal.errors.invalidYear"));
         setIsSubmitting(false);
         return;
       }
@@ -194,10 +203,13 @@ const TeacherPayrollHistoryEditModal = ({
       // ✅ Hook returns boolean — throw to keep the existing catch block behaviour
       const ok = await updateTeacherPayroll(payroll.id, submitData);
       if (!ok) {
-        throw new Error(updateError || "Failed to update payroll");
+        throw new Error(
+          updateError ||
+            t("teacherPayroll.historyEditModal.errors.updateFailed"),
+        );
       }
 
-      setSuccess("Payroll updated successfully!");
+      setSuccess(t("teacherPayroll.historyEditModal.success"));
 
       setTimeout(() => {
         onSuccess();
@@ -206,7 +218,9 @@ const TeacherPayrollHistoryEditModal = ({
     } catch (error) {
       console.error("Failed to update payroll:", error);
       setError(
-        error instanceof Error ? error.message : "Failed to update payroll",
+        error instanceof Error
+          ? error.message
+          : t("teacherPayroll.historyEditModal.errors.updateFailed"),
       );
     } finally {
       setIsSubmitting(false);
@@ -223,12 +237,15 @@ const TeacherPayrollHistoryEditModal = ({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {/* Header */}
         <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Edit Payment Record
+              {t("teacherPayroll.historyEditModal.title")}
             </h3>
             <p className="mt-1 text-sm text-gray-500">
               {payroll.teacher?.firstName} {payroll.teacher?.lastName}
@@ -306,7 +323,8 @@ const TeacherPayrollHistoryEditModal = ({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Month <span className="text-red-500">*</span>
+                  {t("teacherPayroll.historyEditModal.fields.month")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={shamsiMonth}
@@ -325,7 +343,8 @@ const TeacherPayrollHistoryEditModal = ({
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Year <span className="text-red-500">*</span>
+                  {t("teacherPayroll.historyEditModal.fields.year")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -344,7 +363,8 @@ const TeacherPayrollHistoryEditModal = ({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Base Salary ($) <span className="text-red-500">*</span>
+                  {t("teacherPayroll.historyEditModal.fields.baseSalary")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -361,7 +381,8 @@ const TeacherPayrollHistoryEditModal = ({
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Paid Amount ($) <span className="text-red-500">*</span>
+                  {t("teacherPayroll.historyEditModal.fields.paidAmount")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -381,7 +402,7 @@ const TeacherPayrollHistoryEditModal = ({
             {/* Remaining Salary */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Remaining Salary ($)
+                {t("teacherPayroll.historyEditModal.fields.remainingSalary")}
               </label>
               <input
                 type="number"
@@ -394,28 +415,30 @@ const TeacherPayrollHistoryEditModal = ({
                 }`}
               />
               <p className="mt-1 text-xs text-gray-500">
-                Auto-calculated: Base Salary - Paid Amount
+                {t("teacherPayroll.historyEditModal.hints.remainingAutoCalc")}
               </p>
             </div>
 
             {/* Payment Date */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Payment Date
+                {t("teacherPayroll.historyEditModal.fields.paymentDate")}
               </label>
               <ShamsiDatePicker
                 value={formData.date || ""}
                 onChange={(miladiISO) =>
                   setFormData((prev) => ({ ...prev, date: miladiISO }))
                 }
-                placeholder="انتخاب تاریخ"
+                placeholder={t(
+                  "teacherPayroll.historyEditModal.placeholders.date",
+                )}
               />
             </div>
 
             {/* Status */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Status
+                {t("teacherPayroll.historyEditModal.fields.status")}
               </label>
               <select
                 name="status"
@@ -424,25 +447,33 @@ const TeacherPayrollHistoryEditModal = ({
                 disabled={isSubmitting}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <option value="Completed">Completed</option>
-                <option value="Not Completed">Not Completed</option>
+                <option value="Completed">
+                  {t("teacherPayroll.historyEditModal.statusOptions.completed")}
+                </option>
+                <option value="Not Completed">
+                  {t(
+                    "teacherPayroll.historyEditModal.statusOptions.notCompleted",
+                  )}
+                </option>
               </select>
               <p className="mt-1 text-xs text-gray-500">
-                Auto-updated based on remaining salary
+                {t("teacherPayroll.historyEditModal.hints.statusAutoUpdate")}
               </p>
             </div>
 
             {/* Notes */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Notes
+                {t("teacherPayroll.historyEditModal.fields.notes")}
               </label>
               <textarea
                 name="notes"
                 value={formData.notes || ""}
                 onChange={handleChange}
                 rows={3}
-                placeholder="Additional notes (optional)"
+                placeholder={t(
+                  "teacherPayroll.historyEditModal.placeholders.notes",
+                )}
                 disabled={isSubmitting}
                 className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               />
@@ -476,10 +507,10 @@ const TeacherPayrollHistoryEditModal = ({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  Saving...
+                  {t("common.saving")}
                 </>
               ) : (
-                "Save Changes"
+                t("common.saveChanges")
               )}
             </button>
             <button
@@ -488,7 +519,7 @@ const TeacherPayrollHistoryEditModal = ({
               disabled={isSubmitting}
               className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </form>

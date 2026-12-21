@@ -1,5 +1,7 @@
 // src/pages/Students/AddScores.tsx
 import { useEffect, useState, useMemo } from "react";
+import { useTranslation, Trans } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useFindStudentsForScoring,
   useBulkUpdateStudentScores,
@@ -22,6 +24,7 @@ const getImageUrl = (imagePath: string | null | undefined) => {
   return `${API_URL}${imagePath}`;
 };
 
+// Color helper — uses raw DB values, unchanged
 const getResultBadge = (result: string) => {
   switch (result) {
     case "Passed":
@@ -39,6 +42,10 @@ const getResultBadge = (result: string) => {
 // MAIN PAGE
 // ============================================
 const AddScores = () => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Dropdowns from hooks (replaces getTeachers / getBooks / getClasses)
   const { data: teachersData, loading: loadingTeachers } = useTeachers();
   const { data: booksData, loading: loadingBooks } = useBooks();
@@ -101,7 +108,6 @@ const AddScores = () => {
 
   // ============================================
   // SYNC find-students hook result → local students state
-  // (Preserves the original "students is local state" model)
   // ============================================
   useEffect(() => {
     if (!findData) return;
@@ -127,11 +133,11 @@ const AddScores = () => {
   }, [findData]);
 
   // ============================================
-  // FETCH STUDENTS (triggered by "Find Students" button)
+  // FETCH STUDENTS
   // ============================================
   const handleFindStudents = async () => {
     if (!teacherId || !bookId) {
-      setError("Please select both a teacher and a book");
+      setError(t("students.addScores.errors.teacherAndBookRequired"));
       return;
     }
 
@@ -140,8 +146,6 @@ const AddScores = () => {
     setSuccess("");
     setHasSearched(true);
 
-    // If filter values didn't change since last search, the hook won't refire
-    // on its own — trigger refetch explicitly.
     refetchFind();
   };
 
@@ -198,15 +202,15 @@ const AddScores = () => {
     const finalScore = edit.final === "" ? null : parseFloat(edit.final);
 
     if (midterm === null && finalScore === null) {
-      setError("Please enter at least one score (midterm or final)");
+      setError(t("students.addScores.errors.atLeastOneScore"));
       return;
     }
     if (midterm !== null && (midterm < 0 || midterm > 100)) {
-      setError("Midterm score must be between 0 and 100");
+      setError(t("students.addScores.errors.midtermRange"));
       return;
     }
     if (finalScore !== null && (finalScore < 0 || finalScore > 100)) {
-      setError("Final score must be between 0 and 100");
+      setError(t("students.addScores.errors.finalRange"));
       return;
     }
 
@@ -226,13 +230,15 @@ const AddScores = () => {
     ]);
 
     if (!ok) {
-      setError("Failed to save score. Please try again.");
+      setError(t("students.addScores.errors.saveFailed"));
       setSavingId(null);
       return;
     }
 
     setSuccess(
-      `Score saved for ${student.studentName} ${student.studentLastName}`,
+      t("students.addScores.success.savedFor", {
+        name: `${student.studentName} ${student.studentLastName}`,
+      }),
     );
 
     setStudents((prev) =>
@@ -308,11 +314,15 @@ const AddScores = () => {
     }
 
     if (invalid.length > 0) {
-      setError(`Invalid scores for: ${invalid.join(", ")}`);
+      setError(
+        t("students.addScores.errors.invalidScoresFor", {
+          names: invalid.join(", "),
+        }),
+      );
       return;
     }
     if (scores.length === 0) {
-      setError("Please enter at least one score before saving");
+      setError(t("students.addScores.errors.noScoresToSave"));
       return;
     }
 
@@ -323,15 +333,13 @@ const AddScores = () => {
     const ok = await bulkUpdateStudentScores(scores);
 
     if (!ok) {
-      setError("Failed to save scores. Please try again.");
+      setError(t("students.addScores.errors.saveAllFailed"));
       setSavingId(null);
       return;
     }
 
     setSuccess(
-      `Successfully saved ${scores.length} score${
-        scores.length !== 1 ? "s" : ""
-      }`,
+      t("students.addScores.success.savedCount", { count: scores.length }),
     );
 
     await handleFindStudents();
@@ -353,15 +361,30 @@ const AddScores = () => {
     }).length;
   }, [students, editedScores]);
 
+  // Display-only label helper — DB value stays English
+  const getResultLabel = (result: string): string => {
+    if (!result) return "";
+    switch (result) {
+      case "Passed":
+        return t("students.addScores.resultOptions.passed");
+      case "Failed":
+        return t("students.addScores.resultOptions.failed");
+      case "In Progress":
+        return t("students.addScores.resultOptions.inProgress");
+      default:
+        return result;
+    }
+  };
+
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       {/* HEADER */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">
-          Add Students Scores
+          {t("students.addScores.title")}
         </h1>
         <p className="mt-1 text-sm text-gray-500">
-          Find students by teacher, book and class, then enter their scores
+          {t("students.addScores.subtitle")}
         </p>
       </div>
 
@@ -409,7 +432,9 @@ const AddScores = () => {
 
       {/* FILTERS */}
       <div className="mb-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <h2 className="mb-4 text-base font-semibold text-gray-900">Filters</h2>
+        <h2 className="mb-4 text-base font-semibold text-gray-900">
+          {t("students.addScores.filtersHeading")}
+        </h2>
 
         {loadingDropdowns ? (
           <div className="flex justify-center py-8">
@@ -421,14 +446,17 @@ const AddScores = () => {
               {/* Teacher */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Teacher <span className="text-red-500">*</span>
+                  {t("students.addScores.fields.teacher")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={teacherId}
                   onChange={(e) => setTeacherId(e.target.value)}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Select teacher</option>
+                  <option value="">
+                    {t("students.addScores.placeholders.selectTeacher")}
+                  </option>
                   {teachers.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.firstName} {t.lastName || ""}
@@ -440,14 +468,17 @@ const AddScores = () => {
               {/* Book */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Book <span className="text-red-500">*</span>
+                  {t("students.addScores.fields.book")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={bookId}
                   onChange={(e) => setBookId(e.target.value)}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Select book</option>
+                  <option value="">
+                    {t("students.addScores.placeholders.selectBook")}
+                  </option>
                   {books.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}
@@ -460,9 +491,9 @@ const AddScores = () => {
               {/* Class */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Class{" "}
+                  {t("students.addScores.fields.class")}{" "}
                   <span className="text-xs font-normal text-gray-400">
-                    (optional)
+                    {t("students.addScores.fields.optional")}
                   </span>
                 </label>
                 <select
@@ -470,7 +501,9 @@ const AddScores = () => {
                   onChange={(e) => setClassId(e.target.value)}
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Any class</option>
+                  <option value="">
+                    {t("students.addScores.placeholders.anyClass")}
+                  </option>
                   {classes.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.className}
@@ -483,16 +516,16 @@ const AddScores = () => {
               {/* Time */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  Time{" "}
+                  {t("students.addScores.fields.time")}{" "}
                   <span className="text-xs font-normal text-gray-400">
-                    (optional)
+                    {t("students.addScores.fields.optional")}
                   </span>
                 </label>
                 <input
                   type="text"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  placeholder='e.g., "4-6"'
+                  placeholder={t("students.addScores.placeholders.time")}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
               </div>
@@ -500,30 +533,30 @@ const AddScores = () => {
               {/* ✅ From Date — Shamsi picker */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  From Date{" "}
+                  {t("students.addScores.fields.fromDate")}{" "}
                   <span className="text-xs font-normal text-gray-400">
-                    (optional)
+                    {t("students.addScores.fields.optional")}
                   </span>
                 </label>
                 <ShamsiDatePicker
                   value={fromDate}
                   onChange={setFromDate}
-                  placeholder="انتخاب تاریخ"
+                  placeholder={t("students.addScores.placeholders.date")}
                 />
               </div>
 
               {/* ✅ To Date — Shamsi picker */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                  To Date{" "}
+                  {t("students.addScores.fields.toDate")}{" "}
                   <span className="text-xs font-normal text-gray-400">
-                    (optional)
+                    {t("students.addScores.fields.optional")}
                   </span>
                 </label>
                 <ShamsiDatePicker
                   value={toDate}
                   onChange={setToDate}
-                  placeholder="انتخاب تاریخ"
+                  placeholder={t("students.addScores.placeholders.date")}
                 />
               </div>
             </div>
@@ -535,7 +568,7 @@ const AddScores = () => {
                 disabled={loading}
                 className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Clear
+                {t("students.addScores.buttons.clear")}
               </button>
               <button
                 type="button"
@@ -543,7 +576,9 @@ const AddScores = () => {
                 disabled={loading || !canSearch}
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {loading ? "Searching..." : "Find Students"}
+                {loading
+                  ? t("students.addScores.buttons.searching")
+                  : t("students.addScores.buttons.find")}
               </button>
             </div>
           </>
@@ -554,10 +589,10 @@ const AddScores = () => {
       {noResults && (
         <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
           <h3 className="text-base font-semibold text-gray-900">
-            No students found
+            {t("students.addScores.empty.title")}
           </h3>
           <p className="mt-2 text-sm text-gray-500">
-            Try adjusting the filters above.
+            {t("students.addScores.empty.subtitle")}
           </p>
         </div>
       )}
@@ -593,19 +628,28 @@ const AddScores = () => {
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                     />
                   </svg>
-                  Saving All...
+                  {t("students.addScores.buttons.savingAll")}
                 </>
               ) : (
-                <>💾 Save All ({rowsWithInput})</>
+                <>
+                  {t("students.addScores.buttons.saveAll", {
+                    count: rowsWithInput,
+                  })}
+                </>
               )}
             </button>
 
             <p className="text-sm text-gray-700">
-              Found <strong>{students.length}</strong> student
-              {students.length !== 1 ? "s" : ""}
+              <Trans
+                i18nKey="students.addScores.table.found"
+                count={students.length}
+                components={{ b: <strong /> }}
+              />
               {rowsWithInput > 0 && (
                 <span className="ml-2 text-xs text-blue-600">
-                  · {rowsWithInput} edited
+                  {t("students.addScores.table.edited", {
+                    count: rowsWithInput,
+                  })}
                 </span>
               )}
             </p>
@@ -615,32 +659,32 @@ const AddScores = () => {
             <table className="w-full min-w-[1100px] border-collapse">
               <thead className="bg-gray-50">
                 <tr className="border-b border-gray-200">
-                  <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    #
+                  <th className="px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    {t("students.addScores.table.hash")}
                   </th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Student Name
+                  <th className="px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    {t("students.addScores.table.studentName")}
                   </th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Teacher Name
+                  <th className="px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    {t("students.addScores.table.teacherName")}
                   </th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Class / Time
+                  <th className="px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    {t("students.addScores.table.classTime")}
                   </th>
-                  <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Status
+                  <th className="px-4 py-3 text-start text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    {t("students.addScores.table.status")}
                   </th>
-                  <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Midterm
+                  <th className="px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    {t("students.addScores.table.midterm")}
                   </th>
-                  <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Final
+                  <th className="px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    {t("students.addScores.table.final")}
                   </th>
-                  <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Total
+                  <th className="px-4 py-3 text-end text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    {t("students.addScores.table.total")}
                   </th>
                   <th className="px-4 py-3 text-center text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                    Save
+                    {t("students.addScores.table.save")}
                   </th>
                 </tr>
               </thead>
@@ -689,7 +733,7 @@ const AddScores = () => {
                               {s.studentName} {s.studentLastName}
                             </p>
                             <p className="text-[11px] text-gray-500">
-                              {s.studentNumber || "No ID"}
+                              {s.studentNumber || t("students.addScores.noId")}
                             </p>
                           </div>
                         </div>
@@ -716,11 +760,11 @@ const AddScores = () => {
                             s.result,
                           )}`}
                         >
-                          {s.result}
+                          {getResultLabel(s.result)}
                         </span>
                       </td>
 
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-end">
                         <input
                           type="text"
                           inputMode="decimal"
@@ -734,11 +778,11 @@ const AddScores = () => {
                           }
                           placeholder="—"
                           disabled={anySaving}
-                          className="w-20 rounded-lg border border-gray-300 px-2 py-1.5 text-right text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50 disabled:opacity-60"
+                          className="w-20 rounded-lg border border-gray-300 px-2 py-1.5 text-end text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50 disabled:opacity-60"
                         />
                       </td>
 
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-end">
                         <input
                           type="text"
                           inputMode="decimal"
@@ -752,11 +796,11 @@ const AddScores = () => {
                           }
                           placeholder="—"
                           disabled={anySaving}
-                          className="w-20 rounded-lg border border-gray-300 px-2 py-1.5 text-right text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50 disabled:opacity-60"
+                          className="w-20 rounded-lg border border-gray-300 px-2 py-1.5 text-end text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50 disabled:opacity-60"
                         />
                       </td>
 
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-end">
                         {total !== null ? (
                           <span
                             className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -800,12 +844,12 @@ const AddScores = () => {
                                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                                 />
                               </svg>
-                              Saving
+                              {t("students.addScores.buttons.saving")}
                             </>
                           ) : isExisting ? (
-                            "Update"
+                            t("students.addScores.buttons.update")
                           ) : (
-                            "Save"
+                            t("students.addScores.buttons.save")
                           )}
                         </button>
                       </td>

@@ -1,5 +1,7 @@
 // src/pages/Teachers/TeacherRegister.tsx
 import { FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import { useCreateTeacher, type CreateTeacherData } from "@/api/teacherApi";
 import { useNavigate } from "react-router-dom";
 // ✅ Shamsi date picker
@@ -7,6 +9,9 @@ import ShamsiDatePicker from "@/utils/ShamsiDatePicker";
 
 const TeacherRegister = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
 
   // ✅ Hook replaces createTeacher + local loading/error state
   const { createTeacher, loading, error: apiError } = useCreateTeacher();
@@ -86,7 +91,7 @@ const TeacherRegister = () => {
     const ok = await createTeacher(payload as CreateTeacherData);
 
     if (ok) {
-      setSuccess("Teacher registered successfully.");
+      setSuccess(t("teachers.register.success"));
 
       setTimeout(() => {
         navigate("/teachers/all");
@@ -97,13 +102,15 @@ const TeacherRegister = () => {
   const currentSalaryType = formData.salaryType;
 
   return (
-    <div className="p-6">
+    <div className="p-6" dir={isRtl ? "rtl" : "ltr"}>
       <div className="mx-auto max-w-5xl">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Register Teacher</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("teachers.register.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Add a new teacher to the system
+            {t("teachers.register.subtitle")}
           </p>
         </div>
 
@@ -137,7 +144,7 @@ const TeacherRegister = () => {
                 {(error.includes("phone number") ||
                   error.includes("email address")) && (
                   <p className="mt-1 text-sm text-red-600">
-                    Please check the phone number you entered.
+                    {t("teachers.register.errorPhoneHint")}
                   </p>
                 )}
               </div>
@@ -153,7 +160,7 @@ const TeacherRegister = () => {
           {/* Personal Information */}
           <div className="mb-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Personal Information
+              {t("teachers.register.sections.personal")}
             </h2>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -163,7 +170,8 @@ const TeacherRegister = () => {
                   htmlFor="firstName"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  First Name <span className="text-red-500">*</span>
+                  {t("teachers.register.fields.firstName")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <input
@@ -172,7 +180,7 @@ const TeacherRegister = () => {
                   type="text"
                   value={formData.firstName}
                   onChange={handleChange}
-                  placeholder="Enter first name"
+                  placeholder={t("teachers.register.placeholders.firstName")}
                   required
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
@@ -184,7 +192,8 @@ const TeacherRegister = () => {
                   htmlFor="lastName"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  Last Name <span className="text-red-500">*</span>
+                  {t("teachers.register.fields.lastName")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <input
@@ -193,7 +202,7 @@ const TeacherRegister = () => {
                   type="text"
                   value={formData.lastName}
                   onChange={handleChange}
-                  placeholder="Enter last name"
+                  placeholder={t("teachers.register.placeholders.lastName")}
                   required
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
@@ -205,7 +214,8 @@ const TeacherRegister = () => {
                   htmlFor="gender"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  Gender <span className="text-red-500">*</span>
+                  {t("teachers.register.fields.gender")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <select
@@ -216,9 +226,15 @@ const TeacherRegister = () => {
                   required
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Select gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
+                  <option value="">
+                    {t("teachers.register.gender.select")}
+                  </option>
+                  <option value="Male">
+                    {t("teachers.register.gender.male")}
+                  </option>
+                  <option value="Female">
+                    {t("teachers.register.gender.female")}
+                  </option>
                 </select>
               </div>
 
@@ -228,7 +244,8 @@ const TeacherRegister = () => {
                   htmlFor="phone"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  Phone <span className="text-red-500">*</span>
+                  {t("teachers.register.fields.phone")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <input
@@ -237,12 +254,12 @@ const TeacherRegister = () => {
                   type="tel"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="+937XXXXXXXX"
+                  placeholder={t("teachers.register.placeholders.phone")}
                   required
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Phone number must be unique in the system
+                  {t("teachers.register.hints.phoneUnique")}
                 </p>
               </div>
 
@@ -252,7 +269,7 @@ const TeacherRegister = () => {
                   htmlFor="email"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  Email
+                  {t("teachers.register.fields.email")}
                 </label>
 
                 <input
@@ -261,24 +278,25 @@ const TeacherRegister = () => {
                   type="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="teacher@example.com (optional)"
+                  placeholder={t("teachers.register.placeholders.email")}
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Can be left empty
+                  {t("teachers.register.hints.optional")}
                 </p>
               </div>
 
               {/* ✅ Hire Date — Shamsi picker (Miladi sent to backend) */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Hire Date (تاریخ شمسی) <span className="text-red-500">*</span>
+                  {t("teachers.register.fields.hireDate")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <ShamsiDatePicker
                   value={formData.hireDate}
                   onChange={handleHireDateChange}
-                  placeholder="تاریخ"
+                  placeholder={t("teachers.register.placeholders.hireDate")}
                 />
               </div>
 
@@ -288,7 +306,7 @@ const TeacherRegister = () => {
                   htmlFor="address"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  Address
+                  {t("teachers.register.fields.address")}
                 </label>
 
                 <textarea
@@ -296,12 +314,12 @@ const TeacherRegister = () => {
                   name="address"
                   value={formData.address}
                   onChange={handleChange}
-                  placeholder="Enter teacher address (optional)"
+                  placeholder={t("teachers.register.placeholders.address")}
                   rows={3}
                   className="w-full resize-none rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  Optional - Can be left empty
+                  {t("teachers.register.hints.optional")}
                 </p>
               </div>
             </div>
@@ -310,7 +328,7 @@ const TeacherRegister = () => {
           {/* Salary Information */}
           <div className="mb-8 border-t border-gray-200 pt-8">
             <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Salary Information
+              {t("teachers.register.sections.salary")}
             </h2>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -320,7 +338,8 @@ const TeacherRegister = () => {
                   htmlFor="salaryType"
                   className="mb-2 block text-sm font-medium text-gray-700"
                 >
-                  Salary Type <span className="text-red-500">*</span>
+                  {t("teachers.register.fields.salaryType")}{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <select
@@ -331,13 +350,18 @@ const TeacherRegister = () => {
                   required
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Select salary type</option>
-                  <option value="Fixed">Fixed</option>
-                  <option value="PerStudent">Per Student</option>
+                  <option value="">
+                    {t("teachers.register.salaryTypeOptions.select")}
+                  </option>
+                  <option value="Fixed">
+                    {t("teachers.register.salaryTypeOptions.fixed")}
+                  </option>
+                  <option value="PerStudent">
+                    {t("teachers.register.salaryTypeOptions.perStudent")}
+                  </option>
                 </select>
                 <p className="mt-1 text-xs text-gray-500">
-                  Select "Fixed" for monthly salary or "Per Student" for
-                  percentage-based
+                  {t("teachers.register.hints.salaryType")}
                 </p>
               </div>
 
@@ -348,7 +372,8 @@ const TeacherRegister = () => {
                     htmlFor="salaryAmount"
                     className="mb-2 block text-sm font-medium text-gray-700"
                   >
-                    Salary Amount <span className="text-red-500">*</span>
+                    {t("teachers.register.fields.salaryAmount")}{" "}
+                    <span className="text-red-500">*</span>
                   </label>
 
                   <input
@@ -361,12 +386,14 @@ const TeacherRegister = () => {
                       formData.salaryAmount === 0 ? "" : formData.salaryAmount
                     }
                     onChange={handleChange}
-                    placeholder="Enter fixed salary amount"
+                    placeholder={t(
+                      "teachers.register.placeholders.salaryAmount",
+                    )}
                     required={currentSalaryType === "Fixed"}
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                   <p className="mt-1 text-xs text-gray-500">
-                    Fixed salary amount per month
+                    {t("teachers.register.hints.salaryAmount")}
                   </p>
                 </div>
               )}
@@ -378,7 +405,8 @@ const TeacherRegister = () => {
                     htmlFor="feePercentage"
                     className="mb-2 block text-sm font-medium text-gray-700"
                   >
-                    Fee Percentage (%) <span className="text-red-500">*</span>
+                    {t("teachers.register.fields.feePercentage")}{" "}
+                    <span className="text-red-500">*</span>
                   </label>
 
                   <input
@@ -392,12 +420,14 @@ const TeacherRegister = () => {
                       formData.feePercentage === 0 ? "" : formData.feePercentage
                     }
                     onChange={handleChange}
-                    placeholder="Enter percentage"
+                    placeholder={t(
+                      "teachers.register.placeholders.feePercentage",
+                    )}
                     required={currentSalaryType === "PerStudent"}
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                   <p className="mt-1 text-xs text-gray-500">
-                    Percentage of student fee
+                    {t("teachers.register.hints.feePercentage")}
                   </p>
                 </div>
               )}
@@ -405,7 +435,7 @@ const TeacherRegister = () => {
               {!currentSalaryType && (
                 <div className="col-span-2">
                   <p className="text-sm italic text-gray-500">
-                    Please select a salary type to configure salary details
+                    {t("teachers.register.hints.selectSalaryTypeFirst")}
                   </p>
                 </div>
               )}
@@ -414,7 +444,9 @@ const TeacherRegister = () => {
 
           {/* Status */}
           <div className="mb-8 border-t border-gray-200 pt-8">
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">Status</h2>
+            <h2 className="mb-4 text-lg font-semibold text-gray-900">
+              {t("teachers.register.sections.status")}
+            </h2>
 
             <label className="flex cursor-pointer items-center gap-3">
               <input
@@ -431,7 +463,7 @@ const TeacherRegister = () => {
               />
 
               <span className="text-sm font-medium text-gray-700">
-                Teacher is active
+                {t("teachers.register.checkbox.isActive")}
               </span>
             </label>
           </div>
@@ -458,7 +490,7 @@ const TeacherRegister = () => {
               disabled={loading}
               className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Clear
+              {t("teachers.register.buttons.clear")}
             </button>
 
             <button
@@ -466,7 +498,9 @@ const TeacherRegister = () => {
               disabled={loading}
               className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Registering..." : "Register Teacher"}
+              {loading
+                ? t("teachers.register.buttons.registering")
+                : t("teachers.register.buttons.register")}
             </button>
           </div>
         </form>

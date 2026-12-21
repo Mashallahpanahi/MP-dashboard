@@ -1,5 +1,7 @@
 // src/components/students/ScoreUpdateModal.tsx
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useUpdateStudentScore,
   type StudentScore,
@@ -21,6 +23,10 @@ const ScoreUpdateModal = ({
   onClose,
   onUpdate,
 }: ScoreUpdateModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ Hook replaces updateStudentScore + local saving/error state
   const {
     update: updateStudentScore,
@@ -109,7 +115,7 @@ const ScoreUpdateModal = ({
       formData.midtermScore !== undefined &&
       (formData.midtermScore < 0 || formData.midtermScore > 100)
     ) {
-      setLocalError("Midterm score must be between 0 and 50");
+      setLocalError(t("students.scoreUpdate.errors.midtermRange"));
       return;
     }
 
@@ -117,7 +123,7 @@ const ScoreUpdateModal = ({
       formData.finalScore !== undefined &&
       (formData.finalScore < 0 || formData.finalScore > 100)
     ) {
-      setLocalError("Final score must be between 0 and 50");
+      setLocalError(t("students.scoreUpdate.errors.finalRange"));
       return;
     }
 
@@ -134,7 +140,7 @@ const ScoreUpdateModal = ({
 
     if (!ok) return; // error is surfaced via `error`
 
-    setSuccess("Score updated successfully!");
+    setSuccess(t("students.scoreUpdate.success"));
 
     setTimeout(() => {
       if (onUpdate) onUpdate();
@@ -150,15 +156,18 @@ const ScoreUpdateModal = ({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+      <div
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {/* Header */}
         <div className="mb-4 flex items-center justify-between border-b border-gray-200 pb-4">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">
-              Update Score
+              {t("students.scoreUpdate.title")}
             </h3>
             <p className="mt-1 text-sm text-gray-500">
-              Edit score details for this student
+              {t("students.scoreUpdate.subtitle")}
             </p>
           </div>
           <button
@@ -230,7 +239,7 @@ const ScoreUpdateModal = ({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Midterm Score
+                {t("students.scoreUpdate.fields.midtermScore")}
               </label>
               <input
                 type="number"
@@ -248,7 +257,7 @@ const ScoreUpdateModal = ({
 
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Final Score
+                {t("students.scoreUpdate.fields.finalScore")}
               </label>
               <input
                 type="number"
@@ -266,7 +275,7 @@ const ScoreUpdateModal = ({
 
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Total Score
+                {t("students.scoreUpdate.fields.totalScore")}
               </label>
               <input
                 type="number"
@@ -276,7 +285,7 @@ const ScoreUpdateModal = ({
                 className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-gray-700"
               />
               <p className="mt-1 text-xs text-gray-400">
-                Auto-calculated: Midterm + Final
+                {t("students.scoreUpdate.hints.autoCalculated")}
               </p>
             </div>
           </div>
@@ -285,27 +294,27 @@ const ScoreUpdateModal = ({
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Date
+                {t("students.scoreUpdate.fields.date")}
               </label>
               <ShamsiDatePicker
                 value={formData.date || ""}
                 onChange={(miladiISO) =>
                   setFormData((prev) => ({ ...prev, date: miladiISO }))
                 }
-                placeholder="انتخاب تاریخ"
+                placeholder={t("students.scoreUpdate.placeholders.date")}
               />
             </div>
 
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Time
+                {t("students.scoreUpdate.fields.time")}
               </label>
               <input
                 type="text"
                 name="time"
                 value={formData.time || ""}
                 onChange={handleInputChange}
-                placeholder="e.g., 3-4 PM"
+                placeholder={t("students.scoreUpdate.placeholders.time")}
                 disabled={saving}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               />
@@ -315,14 +324,14 @@ const ScoreUpdateModal = ({
           {/* Notes */}
           <div className="mt-4">
             <label className="mb-1.5 block text-sm font-medium text-gray-700">
-              Notes
+              {t("students.scoreUpdate.fields.notes")}
             </label>
             <textarea
               name="notes"
               value={formData.notes || ""}
               onChange={handleInputChange}
               rows={3}
-              placeholder="Additional notes (optional)"
+              placeholder={t("students.scoreUpdate.placeholders.notes")}
               disabled={saving}
               className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
             />
@@ -335,7 +344,7 @@ const ScoreUpdateModal = ({
               disabled={saving}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {saving ? "Saving..." : "Save Changes"}
+              {saving ? t("common.saving") : t("common.saveChanges")}
             </button>
             <button
               type="button"
@@ -343,7 +352,7 @@ const ScoreUpdateModal = ({
               disabled={saving}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </form>

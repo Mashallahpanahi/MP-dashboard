@@ -1,6 +1,8 @@
 // src/components/students/StudentEnrollmentModal.tsx
 //
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useLanguageStore } from "@store/languageStore";
 import {
   useCreateEnrollmentWithPayment,
   type CreateEnrollmentWithPaymentData,
@@ -75,6 +77,10 @@ const StudentEnrollmentModal = ({
   onClose,
   onSuccess,
 }: StudentEnrollmentModalProps) => {
+  const { t } = useTranslation();
+  const { language } = useLanguageStore();
+  const isRtl = language === "fa";
+
   // ✅ history opens as a separate modal (rendered below the enrollment modal)
   const [showHistory, setShowHistory] = useState(false);
 
@@ -250,31 +256,31 @@ const StudentEnrollmentModal = ({
 
     // Validation
     if (!formData.bookId) {
-      setLocalError("Please select a book");
+      setLocalError(t("students.enrollmentModal.errors.bookRequired"));
       return;
     }
     if (!formData.classId) {
-      setLocalError("Please select a class");
+      setLocalError(t("students.enrollmentModal.errors.classRequired"));
       return;
     }
     if (!formData.teacherId) {
-      setLocalError("Please select a teacher");
+      setLocalError(t("students.enrollmentModal.errors.teacherRequired"));
       return;
     }
     if (!formData.startDate) {
-      setLocalError("Please select start date");
+      setLocalError(t("students.enrollmentModal.errors.startDateRequired"));
       return;
     }
     if (!formData.endDate) {
-      setLocalError("Please select end date");
+      setLocalError(t("students.enrollmentModal.errors.endDateRequired"));
       return;
     }
     if (!formData.fee || formData.fee <= 0) {
-      setLocalError("Please enter a valid fee amount");
+      setLocalError(t("students.enrollmentModal.errors.feeRequired"));
       return;
     }
     if (!formData.date) {
-      setLocalError("Please select payment date");
+      setLocalError(t("students.enrollmentModal.errors.paymentDateRequired"));
       return;
     }
 
@@ -327,12 +333,16 @@ const StudentEnrollmentModal = ({
 
     if (response?.success === false) {
       // Soft failure — backend returned HTTP 200 with success:false
-      setLocalError(response?.message || "Failed to enroll student");
+      setLocalError(
+        response?.message || t("students.enrollmentModal.errors.enrollFailed"),
+      );
       return;
     }
 
     // Success — show the backend's own message
-    setSuccess(response?.message || "Student enrolled successfully!");
+    setSuccess(
+      response?.message || t("students.enrollmentModal.success.enrolled"),
+    );
     setTimeout(() => {
       if (onSuccess) onSuccess();
       onClose();
@@ -356,7 +366,10 @@ const StudentEnrollmentModal = ({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-        <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div
+          className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+          dir={isRtl ? "rtl" : "ltr"}
+        >
           {/* HEADER */}
           <div className="flex items-center justify-between border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-4">
             <div className="flex items-center gap-3">
@@ -377,11 +390,13 @@ const StudentEnrollmentModal = ({
               </div>
               <div>
                 <h3 className="text-lg font-bold text-gray-900">
-                  Enroll Student
+                  {t("students.enrollmentModal.title")}
                 </h3>
                 <p className="mt-0.5 text-xs text-gray-600">
-                  Enroll {student?.firstName || ""} {student?.lastName || ""} in
-                  a new course
+                  {t("students.enrollmentModal.subtitle", {
+                    firstName: student?.firstName || "",
+                    lastName: student?.lastName || "",
+                  })}
                 </p>
               </div>
             </div>
@@ -392,9 +407,9 @@ const StudentEnrollmentModal = ({
                 onClick={handleOpenHistory}
                 disabled={saving}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
-                title="View enrollment & payment history"
+                title={t("students.enrollmentModal.historyButtonTitle")}
               >
-                📋 History
+                {t("students.enrollmentModal.historyButton")}
               </button>
 
               <button
@@ -426,7 +441,9 @@ const StudentEnrollmentModal = ({
               <div className="flex items-center justify-center py-16">
                 <div className="text-center">
                   <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-                  <p className="mt-4 text-sm text-gray-500">Loading data...</p>
+                  <p className="mt-4 text-sm text-gray-500">
+                    {t("students.enrollmentModal.loadingData")}
+                  </p>
                 </div>
               </div>
             ) : (
@@ -435,8 +452,10 @@ const StudentEnrollmentModal = ({
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                   <SectionHeader
                     color="blue"
-                    title="Course Information"
-                    subtitle="Select the course, class, and teacher"
+                    title={t("students.enrollmentModal.sections.course.title")}
+                    subtitle={t(
+                      "students.enrollmentModal.sections.course.subtitle",
+                    )}
                     icon={
                       <svg
                         className="h-5 w-5"
@@ -456,7 +475,8 @@ const StudentEnrollmentModal = ({
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Book <span className="text-red-500">*</span>
+                        {t("students.enrollmentModal.fields.book")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <select
                         name="bookId"
@@ -465,7 +485,11 @@ const StudentEnrollmentModal = ({
                         required
                         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       >
-                        <option value="">Select book</option>
+                        <option value="">
+                          {t(
+                            "students.enrollmentModal.placeholders.selectBook",
+                          )}
+                        </option>
                         {books.map((book) => (
                           <option key={book.id} value={book.id}>
                             {book.code
@@ -478,7 +502,8 @@ const StudentEnrollmentModal = ({
 
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Class <span className="text-red-500">*</span>
+                        {t("students.enrollmentModal.fields.class")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <select
                         name="classId"
@@ -487,7 +512,11 @@ const StudentEnrollmentModal = ({
                         required
                         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       >
-                        <option value="">Select class</option>
+                        <option value="">
+                          {t(
+                            "students.enrollmentModal.placeholders.selectClass",
+                          )}
+                        </option>
                         {classes.map((classItem) => (
                           <option key={classItem.id} value={classItem.id}>
                             {classItem.className} - {classItem.block || ""}
@@ -498,7 +527,8 @@ const StudentEnrollmentModal = ({
 
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Teacher <span className="text-red-500">*</span>
+                        {t("students.enrollmentModal.fields.teacher")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <select
                         name="teacherId"
@@ -507,7 +537,11 @@ const StudentEnrollmentModal = ({
                         required
                         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       >
-                        <option value="">Select teacher</option>
+                        <option value="">
+                          {t(
+                            "students.enrollmentModal.placeholders.selectTeacher",
+                          )}
+                        </option>
                         {teachers.map((teacher) => (
                           <option key={teacher.id} value={teacher.id}>
                             {teacher.firstName} {teacher.lastName}
@@ -522,8 +556,12 @@ const StudentEnrollmentModal = ({
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                   <SectionHeader
                     color="purple"
-                    title="Course Schedule"
-                    subtitle="When does the course start and end?"
+                    title={t(
+                      "students.enrollmentModal.sections.schedule.title",
+                    )}
+                    subtitle={t(
+                      "students.enrollmentModal.sections.schedule.subtitle",
+                    )}
                     icon={
                       <svg
                         className="h-5 w-5"
@@ -543,7 +581,8 @@ const StudentEnrollmentModal = ({
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Start Date <span className="text-red-500">*</span>
+                        {t("students.enrollmentModal.fields.startDate")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <ShamsiDatePicker
                         value={formData.startDate || ""}
@@ -553,15 +592,18 @@ const StudentEnrollmentModal = ({
                             startDate: miladiISO,
                           }))
                         }
-                        placeholder="انتخاب تاریخ"
+                        placeholder={t(
+                          "students.enrollmentModal.placeholders.date",
+                        )}
                       />
                       <p className="mt-1 text-[10px] text-gray-400">
-                        Default: Today
+                        {t("students.enrollmentModal.hints.defaultToday")}
                       </p>
                     </div>
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        End Date <span className="text-red-500">*</span>
+                        {t("students.enrollmentModal.fields.endDate")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <ShamsiDatePicker
                         value={formData.endDate || ""}
@@ -571,15 +613,18 @@ const StudentEnrollmentModal = ({
                             endDate: miladiISO,
                           }))
                         }
-                        placeholder="انتخاب تاریخ"
+                        placeholder={t(
+                          "students.enrollmentModal.placeholders.date",
+                        )}
                       />
                       <p className="mt-1 text-[10px] text-gray-400">
-                        Default: One month from today
+                        {t("students.enrollmentModal.hints.defaultOneMonth")}
                       </p>
                     </div>
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Time <span className="text-red-500">*</span>
+                        {t("students.enrollmentModal.fields.time")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <input
                         required
@@ -587,11 +632,13 @@ const StudentEnrollmentModal = ({
                         name="time"
                         value={formData.time || ""}
                         onChange={handleInputChange}
-                        placeholder="e.g., 4-6 PM"
+                        placeholder={t(
+                          "students.enrollmentModal.placeholders.time",
+                        )}
                         className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       />
                       <p className="mt-1 text-[10px] text-gray-400">
-                        e.g., 4-6 PM, 10-12 AM
+                        {t("students.enrollmentModal.hints.timeHint")}
                       </p>
                     </div>
                   </div>
@@ -601,8 +648,10 @@ const StudentEnrollmentModal = ({
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                   <SectionHeader
                     color="green"
-                    title="Payment Information"
-                    subtitle="Fee, discount, and payment date"
+                    title={t("students.enrollmentModal.sections.payment.title")}
+                    subtitle={t(
+                      "students.enrollmentModal.sections.payment.subtitle",
+                    )}
                     icon={
                       <svg
                         className="h-5 w-5"
@@ -622,7 +671,8 @@ const StudentEnrollmentModal = ({
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Fee (af) <span className="text-red-500">*</span>
+                        {t("students.enrollmentModal.fields.fee")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="number"
@@ -635,12 +685,12 @@ const StudentEnrollmentModal = ({
                         className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       />
                       <p className="mt-1 text-[10px] text-gray-400">
-                        Auto-filled from book, editable
+                        {t("students.enrollmentModal.hints.feeAutoFilled")}
                       </p>
                     </div>
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Discount (af)
+                        {t("students.enrollmentModal.fields.discount")}
                       </label>
                       <input
                         type="number"
@@ -654,7 +704,7 @@ const StudentEnrollmentModal = ({
                     </div>
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Final Fee
+                        {t("students.enrollmentModal.fields.finalFee")}
                       </label>
                       <input
                         type="number"
@@ -663,14 +713,15 @@ const StudentEnrollmentModal = ({
                         className="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700"
                       />
                       <p className="mt-1 text-[10px] text-gray-400">
-                        Auto-calculated: Fee - Discount
+                        {t("students.enrollmentModal.hints.finalFeeAutoCalc")}
                       </p>
                     </div>
 
                     {/* Payment Date — Shamsi picker */}
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Payment Date <span className="text-red-500">*</span>
+                        {t("students.enrollmentModal.fields.paymentDate")}{" "}
+                        <span className="text-red-500">*</span>
                       </label>
                       <ShamsiDatePicker
                         value={formData.date || ""}
@@ -680,17 +731,19 @@ const StudentEnrollmentModal = ({
                             date: miladiISO,
                           }))
                         }
-                        placeholder="انتخاب تاریخ"
+                        placeholder={t(
+                          "students.enrollmentModal.placeholders.date",
+                        )}
                       />
                       <p className="mt-1 text-[10px] text-gray-400">
-                        Default: Today
+                        {t("students.enrollmentModal.hints.defaultToday")}
                       </p>
                     </div>
 
                     {/* period of payment */}
                     <div>
                       <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                        Period of pay (optional)
+                        {t("students.enrollmentModal.fields.periodOfPay")}
                       </label>
                       <input
                         type="number"
@@ -729,15 +782,13 @@ const StudentEnrollmentModal = ({
                     </svg>
                     <span>
                       {showAdvanced
-                        ? "Hide Advanced Options"
-                        : "Show More (Advanced Options)"}
+                        ? t("students.enrollmentModal.toggle.hideMore")
+                        : t("students.enrollmentModal.toggle.showMore")}
                     </span>
                   </button>
                   {!showAdvanced && (
                     <p className="text-center text-[10px] text-gray-600">
-                      Status, Result, and Payment Status use their defaults
-                      (Studying, In Progress, Paid) it is better not to change
-                      it.
+                      {t("students.enrollmentModal.toggle.hint")}
                     </p>
                   )}
                 </div>
@@ -747,8 +798,12 @@ const StudentEnrollmentModal = ({
                   <div className="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-5 shadow-sm">
                     <SectionHeader
                       color="gray"
-                      title="Advanced Options"
-                      subtitle="Optional — override the default enrollment status"
+                      title={t(
+                        "students.enrollmentModal.sections.advanced.title",
+                      )}
+                      subtitle={t(
+                        "students.enrollmentModal.sections.advanced.subtitle",
+                      )}
                       icon={
                         <svg
                           className="h-5 w-5"
@@ -775,7 +830,7 @@ const StudentEnrollmentModal = ({
                       {/* Status */}
                       <div>
                         <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                          Status
+                          {t("students.enrollmentModal.fields.status")}
                         </label>
                         <select
                           name="status"
@@ -783,20 +838,36 @@ const StudentEnrollmentModal = ({
                           onChange={handleInputChange}
                           className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         >
-                          <option value="Studying">Studying</option>
-                          <option value="Pending">Pending</option>
-                          <option value="Completed">Completed</option>
-                          <option value="Dropped">Dropped</option>
+                          <option value="Studying">
+                            {t(
+                              "students.enrollmentModal.statusOptions.studying",
+                            )}
+                          </option>
+                          <option value="Pending">
+                            {t(
+                              "students.enrollmentModal.statusOptions.pending",
+                            )}
+                          </option>
+                          <option value="Completed">
+                            {t(
+                              "students.enrollmentModal.statusOptions.completed",
+                            )}
+                          </option>
+                          <option value="Dropped">
+                            {t(
+                              "students.enrollmentModal.statusOptions.dropped",
+                            )}
+                          </option>
                         </select>
                         <p className="mt-1 text-[10px] text-gray-400">
-                          Default: Studying
+                          {t("students.enrollmentModal.hints.defaultStudying")}
                         </p>
                       </div>
 
                       {/* Result */}
                       <div>
                         <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                          Result
+                          {t("students.enrollmentModal.fields.result")}
                         </label>
                         <select
                           name="result"
@@ -804,20 +875,34 @@ const StudentEnrollmentModal = ({
                           onChange={handleInputChange}
                           className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         >
-                          <option value="In Progress">In Progress</option>
-                          <option value="Passed">Passed</option>
-                          <option value="Failed">Failed</option>
-                          <option value="Pending">Pending</option>
+                          <option value="In Progress">
+                            {t(
+                              "students.enrollmentModal.resultOptions.inProgress",
+                            )}
+                          </option>
+                          <option value="Passed">
+                            {t("students.enrollmentModal.resultOptions.passed")}
+                          </option>
+                          <option value="Failed">
+                            {t("students.enrollmentModal.resultOptions.failed")}
+                          </option>
+                          <option value="Pending">
+                            {t(
+                              "students.enrollmentModal.resultOptions.pending",
+                            )}
+                          </option>
                         </select>
                         <p className="mt-1 text-[10px] text-gray-400">
-                          Default: In Progress
+                          {t(
+                            "students.enrollmentModal.hints.defaultInProgress",
+                          )}
                         </p>
                       </div>
 
                       {/* Payment Status */}
                       <div>
                         <label className="mb-1.5 block text-xs font-semibold text-gray-700">
-                          Payment Status
+                          {t("students.enrollmentModal.fields.paymentStatus")}
                         </label>
                         <select
                           name="paymentStatus"
@@ -825,14 +910,34 @@ const StudentEnrollmentModal = ({
                           onChange={handleInputChange}
                           className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         >
-                          <option value="Paid">Paid</option>
-                          <option value="Pending">Pending</option>
-                          <option value="Partial">Partial</option>
-                          <option value="Unpaid">Unpaid</option>
-                          <option value="Overdue">Overdue</option>
+                          <option value="Paid">
+                            {t(
+                              "students.enrollmentModal.paymentStatusOptions.paid",
+                            )}
+                          </option>
+                          <option value="Pending">
+                            {t(
+                              "students.enrollmentModal.paymentStatusOptions.pending",
+                            )}
+                          </option>
+                          <option value="Partial">
+                            {t(
+                              "students.enrollmentModal.paymentStatusOptions.partial",
+                            )}
+                          </option>
+                          <option value="Unpaid">
+                            {t(
+                              "students.enrollmentModal.paymentStatusOptions.unpaid",
+                            )}
+                          </option>
+                          <option value="Overdue">
+                            {t(
+                              "students.enrollmentModal.paymentStatusOptions.overdue",
+                            )}
+                          </option>
                         </select>
                         <p className="mt-1 text-[10px] text-gray-400">
-                          Default: Paid
+                          {t("students.enrollmentModal.hints.defaultPaid")}
                         </p>
                       </div>
                     </div>
@@ -896,7 +1001,7 @@ const StudentEnrollmentModal = ({
                     disabled={saving}
                     className="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                   <button
                     type="submit"
@@ -924,10 +1029,10 @@ const StudentEnrollmentModal = ({
                             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                           />
                         </svg>
-                        Enrolling...
+                        {t("students.enrollmentModal.buttons.enrolling")}
                       </>
                     ) : (
-                      "Enroll Student"
+                      t("students.enrollmentModal.buttons.enroll")
                     )}
                   </button>
                 </div>
