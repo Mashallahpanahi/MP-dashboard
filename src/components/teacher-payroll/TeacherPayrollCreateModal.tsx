@@ -487,7 +487,7 @@ const TeacherPayrollCreateModal = ({
                 <p className="mb-2 text-xs font-medium text-blue-600">
                   {t("teacherPayroll.createModal.selectedTeacher.heading")}
                 </p>
-                <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
                   <div>
                     <p className="text-xs text-gray-600">
                       {t("teacherPayroll.createModal.selectedTeacher.name")}
@@ -504,6 +504,20 @@ const TeacherPayrollCreateModal = ({
                     </p>
                     <p className="font-bold text-blue-700">
                       {formatCurrency(selectedTeacher.salaryAmount)}
+                    </p>
+                  </div>
+                  {/* ✅ Teacher's per-student share percentage */}
+                  <div>
+                    <p className="text-xs text-gray-600">
+                      {t(
+                        "teacherPayroll.createModal.selectedTeacher.percentage",
+                      )}
+                    </p>
+                    <p className="font-bold text-purple-700">
+                      {safeNumber(
+                        (selectedTeacher as any).feePercentage,
+                      ).toFixed(0)}
+                      %
                     </p>
                   </div>
                 </div>

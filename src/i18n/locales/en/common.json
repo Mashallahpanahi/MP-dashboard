@@ -1518,7 +1518,8 @@
       "selectedTeacher": {
         "heading": "Selected Teacher",
         "name": "Name",
-        "monthlySalary": "Monthly Salary"
+        "monthlySalary": "Monthly Salary",
+        "percentage": "Percentage(%)"
       },
       "fields": {
         "teacher": "Teacher",
