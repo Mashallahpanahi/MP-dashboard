@@ -9,7 +9,9 @@ import {
   type EnrollmentScore,
 } from "@/api/studentEnrollmentApi";
 import type { Student } from "@/api/studentApi";
-// ✅ Shamsi date formatter
+// ✅ Shamsi date formatter — SINGLE source of truth for Miladi → Shamsi display.
+//    All backend dates are Miladi; every date shown in this modal goes through
+//    formatShamsi() from the shared utils. No inline date math here.
 import { formatShamsi } from "@/utils/dateConverter";
 
 interface EnrollmentHistoryModalProps {
@@ -163,7 +165,9 @@ const EnrollmentHistoryModal = ({
     );
   }, [historyData]);
 
-  // ✅ Shamsi date — needs `t` for the "N/A" fallback
+  // ✅ Shamsi date — the ONLY date conversion point in this modal.
+  //    Uses formatShamsi() from @/utils/dateConverter (single source of truth).
+  //    Backend always stores/sends Miladi; the UI always shows Shamsi.
   const formatDate = (dateStr: string | undefined): string => {
     if (!dateStr) return t("common.na");
     try {

@@ -7,7 +7,7 @@ import type {
   CreateTeacherPayrollData,
   Teacher,
 } from "@/api/teacherPayrollApi";
-// ✅ Shamsi helpers + picker
+// ✅ Shamsi helpers + picker — single source of truth for all date conversion
 import ShamsiDatePicker from "@/utils/ShamsiDatePicker";
 import {
   convertToShamsi,
@@ -30,7 +30,7 @@ const SHAMSI_MONTH_OPTIONS = SHAMSI_MONTHS.map((label, i) => ({
   label,
 }));
 
-// ✅ Get default Shamsi month/year (previous Shamsi month)
+// ✅ Get default Shamsi month/year (previous Shamsi month) — utils only
 const getDefaultShamsiMonthYear = () => {
   try {
     const todayShamsi = convertToShamsi(new Date());
@@ -95,13 +95,14 @@ const TeacherPayrollCreateModal = ({
     return isNaN(num) ? 0 : num;
   };
 
-  // ✅ Keep Miladi month/year in formData synced with the Shamsi month/year
+  // ✅ Keep Miladi month/year in formData synced with the Shamsi month/year.
+  // Uses convertToMillady from the shared utils — no inline math.
   useEffect(() => {
     try {
       const miladi = convertToMillady({
         year: shamsiYear,
         month: shamsiMonth,
-        day: 15,
+        day: 1,
       });
       setFormData((prev) => ({
         ...prev,
@@ -142,17 +143,39 @@ const TeacherPayrollCreateModal = ({
           : baseSalary;
       const remaining = baseSalary - paidAmount;
 
-      // ✅ Convert incoming Miladi month/year to Shamsi for display
+      // ✅ Autofill Shamsi month/year from the incoming Miladi month/year
+      //    using ONLY the shared utils and the SAME anchor as the payroll
+      //    section (formatUnpaidMonth / getUnpaidShamsiParts):
+      //      - Prefer already-converted Shamsi parts if the caller passed them
+      //      - Otherwise use the LAST day of the Gregorian month as the anchor
+      //        (March 31, 2026 → Hamal 11, 1405 ✅ instead of Hoot)
       let sMonth = defaultShamsi.month;
       let sYear = defaultShamsi.year;
       try {
-        const mid = `${prefillData.year}-${String(prefillData.month).padStart(
-          2,
-          "0",
-        )}-15`;
-        const sh = convertToShamsi(mid);
-        sMonth = sh.month;
-        sYear = sh.year;
+        const preShamsiMonth = (prefillData as any).shamsiMonth;
+        const preShamsiYear = (prefillData as any).shamsiYear;
+
+        if (
+          typeof preShamsiMonth === "number" &&
+          typeof preShamsiYear === "number"
+        ) {
+          sMonth = preShamsiMonth;
+          sYear = preShamsiYear;
+        } else {
+          const lastDay = new Date(
+            prefillData.year,
+            prefillData.month,
+            0,
+          ).getDate();
+          const miladiEnd = formatMiladiISO({
+            year: prefillData.year,
+            month: prefillData.month,
+            day: lastDay,
+          });
+          const sh = convertToShamsi(miladiEnd);
+          sMonth = sh.month;
+          sYear = sh.year;
+        }
       } catch {
         /* keep defaults */
       }
