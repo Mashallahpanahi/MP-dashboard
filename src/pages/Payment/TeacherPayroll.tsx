@@ -22,7 +22,7 @@ import {
   TeacherPayrollCreateModal,
   TeacherPayrollHistoryModal,
 } from "@/components/teacher-payroll";
-// ✅ Shamsi helpers
+// ✅ Shamsi helpers — single source of truth for all date conversion
 import {
   formatShamsi,
   formatMiladiISO,
@@ -175,6 +175,48 @@ const TeacherPayrollPage = () => {
   };
 
   // ============================================
+  // ✅ Convert an unpaid record's Gregorian month + year to Shamsi parts
+  //    using ONLY the shared utils. Same anchor rule as formatUnpaidMonth:
+  //    1) hireDate if it falls inside this Gregorian month → exact Shamsi month
+  //    2) the LAST day of the Gregorian month → "current" Shamsi month
+  //       (March 31, 2026 → Hamal 11, 1405 ✅ instead of Hoot)
+  // ============================================
+  const getUnpaidShamsiParts = (
+    record: UnpaidSalaryRecord,
+  ): { month: number; year: number } | null => {
+    const monthNumber = record.monthNumber ?? monthNameToNumber(record.month);
+    if (!monthNumber) return null;
+
+    try {
+      // 1) hireDate anchor
+      if (record.hireDate) {
+        const hire = new Date(record.hireDate);
+        if (
+          !isNaN(hire.getTime()) &&
+          hire.getFullYear() === record.year &&
+          hire.getMonth() + 1 === monthNumber
+        ) {
+          const sh = convertToShamsi(record.hireDate);
+          return { month: sh.month, year: sh.year };
+        }
+      }
+
+      // 2) last-day-of-Gregorian-month anchor — built via formatMiladiISO,
+      //    then converted via convertToShamsi (both from the utils).
+      const lastDay = new Date(record.year, monthNumber, 0).getDate();
+      const miladiEnd = formatMiladiISO({
+        year: record.year,
+        month: monthNumber,
+        day: lastDay,
+      });
+      const sh = convertToShamsi(miladiEnd);
+      return { month: sh.month, year: sh.year };
+    } catch {
+      return null;
+    }
+  };
+
+  // ============================================
   // ✅ Pay salary for an unpaid record
   //   - Fixed: use salaryAmount as before
   //   - PerStudent: use calculatedSalary (from enrolled students)
@@ -208,11 +250,18 @@ const TeacherPayrollPage = () => {
           year: record.year,
         });
 
+    // ✅ Convert the record's Miladi month/year → Shamsi parts via the utils,
+    //    using the same anchor as formatUnpaidMonth. Pass them into prefillData
+    //    so the modal autofills the correct Shamsi month (Hamal, not Hoot).
+    const shamsiParts = getUnpaidShamsiParts(record);
+
     console.log("📤 Prefilling payroll:", {
       teacher: `${record.firstName} ${record.lastName}`,
       type: record.salaryType,
       month: record.month,
       year: record.year,
+      shamsiMonth: shamsiParts?.month,
+      shamsiYear: shamsiParts?.year,
       baseSalary,
       paidAmount,
       calculatedSalary: record.calculatedSalary,
@@ -226,9 +275,16 @@ const TeacherPayrollPage = () => {
       baseSalary,
       paidAmount,
       remainingSalary: 0,
+      // ✅ Always send Miladi ISO to backend
       date: formatMiladiISO(new Date()),
       status: "Completed",
       notes: noteText,
+      // ✅ Shamsi parts for the modal to autofill (same data the table shows)
+      shamsiMonth: shamsiParts?.month,
+      shamsiYear: shamsiParts?.year,
+    } as CreateTeacherPayrollData & {
+      shamsiMonth?: number;
+      shamsiYear?: number;
     });
     setShowCreateModal(true);
   };
@@ -291,10 +347,10 @@ const TeacherPayrollPage = () => {
     amount: number | string | null | undefined,
   ): string => {
     if (amount === null || amount === undefined || amount === "")
-      return "$0.00";
+      return "af 0.00";
     const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
-    if (isNaN(numAmount)) return "$0.00";
-    return `$${numAmount.toFixed(2)}`;
+    if (isNaN(numAmount)) return "af 0.00";
+    return `af ${numAmount.toFixed(2)}`;
   };
 
   const safeNumber = (value: number | string | null | undefined): number => {
@@ -321,6 +377,7 @@ const TeacherPayrollPage = () => {
     return monthNames.indexOf(monthName) + 1;
   };
 
+  // ✅ Display Miladi date from backend as Shamsi using shared util
   const formatDate = (date: string) => {
     if (!date) return t("common.na");
     try {
@@ -330,14 +387,47 @@ const TeacherPayrollPage = () => {
     }
   };
 
-  // ✅ Convert Miladi month name + year to Shamsi label
-  const formatUnpaidMonth = (monthName: string, year: number): string => {
+  // ✅ Convert a Gregorian month name + year to a Shamsi label using shared utils.
+  //
+  // Gregorian months that straddle Nowruz (~March 21) map to TWO Shamsi months
+  // (e.g. March 2026 = Hoot 1404 + Hamal 1405). Mid-month conversion picks the
+  // wrong one for a payroll that started in Hamal.
+  //
+  // We use two anchors, in order of accuracy:
+  //   1) hireDate if it falls inside this Gregorian month → exact Shamsi month
+  //   2) the LAST day of the Gregorian month → "current" Shamsi month
+  //      (March 31, 2026 → Hamal 11, 1405  ✅ instead of Hoot)
+  const formatUnpaidMonth = (
+    monthName: string,
+    year: number,
+    hireDate?: string | null,
+  ): string => {
     const monthNumber = monthNameToNumber(monthName);
     if (!monthNumber) return `${monthName} ${year}`;
 
     try {
-      const miladiMid = `${year}-${String(monthNumber).padStart(2, "0")}-15`;
-      const sh = convertToShamsi(miladiMid);
+      // 1) hireDate anchor
+      if (hireDate) {
+        const hire = new Date(hireDate);
+        if (
+          !isNaN(hire.getTime()) &&
+          hire.getFullYear() === year &&
+          hire.getMonth() + 1 === monthNumber
+        ) {
+          const sh = convertToShamsi(hireDate);
+          return `${SHAMSI_MONTHS[sh.month - 1]} ${sh.year}`;
+        }
+      }
+
+      // 2) last-day-of-Gregorian-month anchor — built via formatMiladiISO
+      //    (shared util) then converted via convertToShamsi (shared util).
+      const lastDay = new Date(year, monthNumber, 0).getDate();
+      const miladiEnd = formatMiladiISO({
+        year,
+        month: monthNumber,
+        day: lastDay,
+      });
+      const sh = convertToShamsi(miladiEnd);
       return `${SHAMSI_MONTHS[sh.month - 1]} ${sh.year}`;
     } catch {
       return `${monthName} ${year}`;

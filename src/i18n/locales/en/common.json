@@ -150,7 +150,7 @@
       "level": "Level",
       "levelPlaceholder": "Type or select level (optional)",
       "levelHint": "Type any value or select from dropdown",
-      "price": "Price ($)",
+      "price": "Price (af)",
       "leaveEmpty": "Leave empty if not applicable",
       "totalLessons": "Total Lessons",
       "status": "Status",
@@ -1352,9 +1352,9 @@
         "result": "Result",
         "startDate": "Start Date",
         "endDate": "End Date",
-        "fee": "Fee ($)",
-        "discount": "Discount ($)",
-        "finalFee": "Final Fee ($)",
+        "fee": "Fee (af)",
+        "discount": "Discount (af)",
+        "finalFee": "Final Fee (af)",
         "paymentDate": "Payment Date",
         "paymentStatus": "Payment Status",
         "score": "Score",
@@ -1518,15 +1518,16 @@
       "selectedTeacher": {
         "heading": "Selected Teacher",
         "name": "Name",
-        "monthlySalary": "Monthly Salary"
+        "monthlySalary": "Monthly Salary",
+        "percentage": "Percentage(%)"
       },
       "fields": {
         "teacher": "Teacher",
         "month": "Month",
         "year": "Year",
-        "baseSalary": "Base Salary ($)",
-        "paidAmount": "Paid Amount ($)",
-        "remainingSalary": "Remaining Salary ($)",
+        "baseSalary": "Base Salary (af)",
+        "paidAmount": "Paid Amount (af)",
+        "remainingSalary": "Remaining Salary (af)",
         "paymentDate": "Payment Date",
         "status": "Status",
         "notes": "Notes"
@@ -1564,9 +1565,9 @@
       "fields": {
         "month": "Month",
         "year": "Year",
-        "baseSalary": "Base Salary ($)",
-        "paidAmount": "Paid Amount ($)",
-        "remainingSalary": "Remaining Salary ($)",
+        "baseSalary": "Base Salary (af)",
+        "paidAmount": "Paid Amount (af)",
+        "remainingSalary": "Remaining Salary (af)",
         "paymentDate": "Payment Date",
         "status": "Status",
         "notes": "Notes"

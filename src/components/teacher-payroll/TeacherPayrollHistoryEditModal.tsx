@@ -7,11 +7,12 @@ import type {
   TeacherPayroll,
   UpdateTeacherPayrollData,
 } from "@/api/teacherPayrollApi";
-// ✅ Shamsi date picker + helpers
+// ✅ Shamsi date picker + helpers — single source of truth for all date conversion
 import ShamsiDatePicker from "@/utils/ShamsiDatePicker";
 import {
   convertToShamsi,
   convertToMillady,
+  formatMiladiISO,
   SHAMSI_MONTHS,
 } from "@/utils/dateConverter";
 
@@ -71,19 +72,25 @@ const TeacherPayrollHistoryEditModal = ({
         baseSalary: safeNumber(payroll.baseSalary),
         paidAmount: safeNumber(payroll.paidAmount),
         remainingSalary: safeNumber(payroll.remainingSalary),
-        date: payroll.date ? payroll.date.split("T")[0] : "",
+        // ✅ Backend sends Miladi ISO — normalize via the shared util (no split("T"))
+        date: payroll.date ? formatMiladiISO(payroll.date) : "",
         status: payroll.status,
         notes: payroll.notes || "",
       });
 
-      // ✅ Compute Shamsi equivalent from the stored Miladi month/year
+      // ✅ Compute Shamsi equivalent from the stored Miladi month/year.
+      //    Uses ONLY the shared utils and the SAME anchor as
+      //    formatUnpaidMonth / formatMonth / CreateModal prefill:
+      //    the LAST day of the Gregorian month.
+      //    (March 31, 2026 → Hamal 11, 1405 ✅ instead of Hoot)
       try {
-        // Use 15th of the month to avoid edge-of-month rollover issues
-        const miladiMid = `${payroll.year}-${String(payroll.month).padStart(
-          2,
-          "0",
-        )}-15`;
-        const sh = convertToShamsi(miladiMid);
+        const lastDay = new Date(payroll.year, payroll.month, 0).getDate();
+        const miladiEnd = formatMiladiISO({
+          year: payroll.year,
+          month: payroll.month,
+          day: lastDay,
+        });
+        const sh = convertToShamsi(miladiEnd);
         setShamsiMonth(sh.month);
         setShamsiYear(sh.year);
       } catch {
@@ -112,14 +119,15 @@ const TeacherPayrollHistoryEditModal = ({
     }
   }, [formData.baseSalary, formData.paidAmount]);
 
-  // ✅ When Shamsi month/year changes → convert to Miladi and store in formData
+  // ✅ When Shamsi month/year changes → convert to Miladi and store in formData.
+  //    Uses convertToMillady from the shared utils — no inline math.
   useEffect(() => {
     try {
-      // Use 15th of the Shamsi month to avoid edge cases
+      // Use day 1 of the Shamsi month to avoid edge cases
       const miladi = convertToMillady({
         year: shamsiYear,
         month: shamsiMonth,
-        day: 15,
+        day: 1,
       });
       setFormData((prev) => ({
         ...prev,

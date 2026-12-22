@@ -119,6 +119,17 @@ const OtherExpensesPage = () => {
     return `af ${num.toFixed(2)}`;
   };
 
+  // ✅ Currency with comma separator (for total in range)
+  const formatCurrencyWithCommas = (
+    amount: number | string | null | undefined,
+  ): string => {
+    const num = safeNumber(amount);
+    return `af ${num.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  };
+
   // ✅ Shamsi date — replaces toLocaleDateString
   const formatDate = (date: string): string => {
     if (!date) return t("common.na");
@@ -307,7 +318,7 @@ const OtherExpensesPage = () => {
                 <div className="mt-2 h-8 w-32 animate-pulse rounded bg-gray-200" />
               ) : (
                 <p className="mt-2 text-3xl font-bold text-blue-700">
-                  {formatCurrency(lastMonthTotal?.totalExpenses || 0)}
+                  {formatCurrencyWithCommas(lastMonthTotal?.totalExpenses || 0)}
                 </p>
               )}
               <p className="mt-1 text-xs text-gray-500">
@@ -386,7 +397,7 @@ const OtherExpensesPage = () => {
               {t("otherExpenses.totalInRange.label")}
             </p>
             <p className="text-lg font-bold text-gray-900">
-              {formatCurrency(totalForRange)}
+              {formatCurrencyWithCommas(totalForRange)}
             </p>
           </div>
         </div>
@@ -458,7 +469,7 @@ const OtherExpensesPage = () => {
                     </td>
                     <td className="px-6 py-4">
                       <span className="font-bold text-red-600">
-                        {formatCurrency(expense.amount)}
+                        {formatCurrencyWithCommas(expense.amount)}
                       </span>
                     </td>
                     <td className="px-6 py-4">

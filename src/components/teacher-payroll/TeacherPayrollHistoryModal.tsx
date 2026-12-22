@@ -5,9 +5,10 @@ import { useLanguageStore } from "@store/languageStore";
 import { useTeachers, usePayrollsByTeacher } from "@/api/teacherPayrollApi";
 import type { TeacherPayroll, Teacher } from "@/api/teacherPayrollApi";
 import TeacherPayrollHistoryEditModal from "./TeacherPayrollHistoryEditModal";
-// ✅ Shamsi helpers
+// ✅ Shamsi helpers — single source of truth for all date conversion
 import {
   formatShamsi,
+  formatMiladiISO,
   convertToShamsi,
   SHAMSI_MONTHS,
 } from "@/utils/dateConverter";
@@ -72,11 +73,16 @@ const TeacherPayrollHistoryModal = ({
     return `af ${num.toFixed(2)}`;
   };
 
-  // ✅ Format Month — Shamsi
+  // ✅ Format Month — Shamsi.
+  // Uses ONLY the shared utils and the SAME anchor as formatUnpaidMonth /
+  // getUnpaidShamsiParts in TeacherPayroll.tsx: the LAST day of the Gregorian
+  // month. That keeps this table in sync with the payroll section at the
+  // Nowruz boundary (March 31, 2026 → Hamal 11, 1405 ✅ instead of Hoot).
   const formatMonth = (month: number, year: number): string => {
     try {
-      const miladiMid = `${year}-${String(month).padStart(2, "0")}-15`;
-      const sh = convertToShamsi(miladiMid);
+      const lastDay = new Date(year, month, 0).getDate(); // month is 1-based
+      const miladiEnd = formatMiladiISO({ year, month, day: lastDay });
+      const sh = convertToShamsi(miladiEnd);
       return `${SHAMSI_MONTHS[sh.month - 1]} ${sh.year}`;
     } catch {
       return `${month}/${year}`;

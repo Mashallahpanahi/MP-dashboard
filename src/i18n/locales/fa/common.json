@@ -1518,7 +1518,8 @@
       "selectedTeacher": {
         "heading": "استاد انتخاب‌شده",
         "name": "نام",
-        "monthlySalary": "معاش ماهانه"
+        "monthlySalary": "معاش ماهانه",
+        "percentage": "فیصدی"
       },
       "fields": {
         "teacher": "استاد",
@@ -1646,7 +1647,7 @@
       "addFirst": "افزودن اولین مصرف"
     },
     "lastMonthCard": {
-      "totalLabel": "مجموع مصارف برای {{month}} (ماه پیش‌نمایش)",
+      "totalLabel": "مجموع مصارف برای {{month}} (ماه قبلی)",
       "expenseCount_one": "{{count}} مصرف در این دوره",
       "expenseCount_other": "{{count}} مصرف در این دوره"
     },
@@ -1659,7 +1660,7 @@
       "date": "انتخاب تاریخ"
     },
     "totalInRange": {
-      "label": "مجموع در بازه"
+      "label": "مجموع مصارف در این رنج "
     },
     "empty": {
       "title": "هیچ مصرفی یافت نشد",
